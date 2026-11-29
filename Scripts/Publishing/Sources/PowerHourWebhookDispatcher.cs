@@ -54,7 +54,7 @@ public partial class PowerHourWebhookDispatcher : Node
 		forcePublishHeadsupTrigger.Enabled = publisher.IsEnabled;
 		forcePublishStartTrigger.Enabled = publisher.IsEnabled;
 		forcePublishFirstEndTrigger.Enabled = publisher.IsEnabled;
-		forcePublishSecondEndTrigger.Enabled = publisher.IsEnabled;
+		forcePublishSecondEndTrigger.Enabled = publisher.IsEnabled; 
 	}
 
 	public override void _ExitTree()
@@ -69,7 +69,7 @@ public partial class PowerHourWebhookDispatcher : Node
 	const string firstEnd = "Heroic Hours have ended, but more should be active {timestamp}.\n(Ongoing missions will keep the modifiers until they end)";
 	const string secondEnd = "Heroic Hours have ended.\n(Ongoing missions will keep the modifiers until they end)";
 
-	const string discordSuffix = "\n-# Try out [PegLeg](<https://peglegfn.com/releases>)";
+	const string discordSuffix = "\n-# [Download](<https://peglegfn.com/releases>) PegLeg or [Support](<https://peglegfn.com/sponsor>) it's development!";
 
 	DateTime currentDispatchEnd;
 	bool hasDispatchedEventStart;

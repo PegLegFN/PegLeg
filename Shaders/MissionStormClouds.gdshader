@@ -2,6 +2,7 @@ shader_type canvas_item;
 
 uniform vec2 ControlSize = vec2(100.0, 100.0);
 uniform vec2 offset = vec2(0.0, 0.0);
+uniform float scale = 1.0;
 uniform sampler2D noise;
 uniform sampler2D swirl;
 uniform sampler2D flow;
@@ -15,7 +16,7 @@ void vertex(){
 }
 
 void fragment() {
-	vec2 adaptedUV = ((UV*ControlSize)-offset)/500.0;
+	vec2 adaptedUV = ((UV*ControlSize)-offset)*scale/500.0;
 	
 	vec2 offsetUV = mod(adaptedUV*0.7+(TIME*vec2(-0.06,-0.05)),1);
 	vec2 swirlDisplace = texture(flow, offsetUV).rg-vec2(0.5);

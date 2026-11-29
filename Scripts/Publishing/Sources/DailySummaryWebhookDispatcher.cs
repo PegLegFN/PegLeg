@@ -41,8 +41,8 @@ public partial class DailySummaryWebhookDispatcher : Node
 		publisher.EnabledChanged -= UpdateEnabled;
 	}
 
-	const string standardText = "DAILY MISSIONS{vbucks}\n\nInstall PegLeg for more features.";
-	const string discordText = "-# Install [PegLeg](<https://peglegfn.com/releases>) for more features.\n-# Follow the `daily-reset` channel in [Archers STW Dump](<https://peglegfn.com/archerdump>) to get these images in your own server.";
+	const string standardText = "DAILY MISSIONS{vbucks}\nInstall PegLeg for more features.";
+	const string discordText = "-# [Download](<https://peglegfn.com/releases>) PegLeg or [Support](<https://peglegfn.com/sponsor>) it's development!\n-# Follow the `daily-reset` channel in [Archers STW Dump](<https://peglegfn.com/archerdump>) to get these images in your own server.";
 
 	async void ExecuteWebhookDelayed()
 	{
@@ -58,20 +58,18 @@ public partial class DailySummaryWebhookDispatcher : Node
 		//}
 
 		//waits for missions to be fetched, times out after 30 seconds
-		var timeout = AppConfig.Get("missions", "summary_timeout", 30);
+		var timeout = AppConfig.Get("missions", "summary_timeout", 90);
 		await Task.WhenAny(
-			GameMission.UpdateMissions(),
+			GameMission.CheckMissions(),
 			Helpers.WaitForTimer(timeout)
 		);
 
-		if (GameMission.MissionList is null)
+		if (GameMission.missionReset < System.DateTime.UtcNow)
 		{
 			GD.Print($"Daily Summary Publisher timed out ({timeout} seconds)");
 			return;
 		}
 
-		if (AppConfig.TryGet("automation", "summary_160_fallback", out string _))
-			await Helpers.WaitForTimer(6);
 		await Helpers.WaitForFrames(3);
 
 		await Publish();
@@ -86,8 +84,7 @@ public partial class DailySummaryWebhookDispatcher : Node
 			if (confirm != true)
 				return;
 		}
-		if (GameMission.MissionList is null)
-			await GameMission.UpdateMissions();
+		await GameMission.CheckMissions();
 		await Helpers.WaitForFrames(3);
 		await Publish();
 	}

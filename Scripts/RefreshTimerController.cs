@@ -46,6 +46,7 @@ public partial class RefreshTimerController : Node
 
 		lastTime = DateTime.UtcNow;
 		AppConfig.OnConfigChanged += OnConfigChanged;
+		targetDelayedOffset = PegLegResourceManager.MagicNumbers?["questErrorDelayNew"]?.GetValue<double>() ?? 2;
 		offset = AppConfig.Get("advanced", "offset_refresh", true) ? targetDelayedOffset : 0;
 		timeTravelDays = AppConfig.Get("advanced", "time_travel", 0);
 		PegLegResourceManager.OnResourcesLoaded += OnResourcesLoaded;
@@ -57,6 +58,7 @@ public partial class RefreshTimerController : Node
 		if (AppConfig.Get("advanced", "offset_refresh", true))
 			offset = targetDelayedOffset;
 	}
+
 	double targetDelayedOffset = 2;
 	double offset = 2;
 	private void OnConfigChanged(string section, string key, JsonNode value)

@@ -31,7 +31,7 @@ public partial class VolumeController : Node
 
 	private void RegisterWindow(Node node)
 	{
-		if (node is not Window window)
+		if (node is not Window window || appWindows.Contains(window))
 			return;
 		appWindows.Add(window);
 		window.FocusEntered += RefreshMusicMuteState;
@@ -41,7 +41,7 @@ public partial class VolumeController : Node
 
 	private void UnregisterWindow(Node node)
 	{
-		if (node is not Window window)
+		if (node is not Window window || !appWindows.Contains(window))
 			return;
 		appWindows.Remove(window);
 		window.FocusEntered -= RefreshMusicMuteState;

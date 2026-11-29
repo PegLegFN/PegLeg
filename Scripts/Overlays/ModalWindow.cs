@@ -26,7 +26,7 @@ public partial class ModalWindow : Control
 	protected Control windowControl;
 
 	[Export]
-	float tweenTime = 0.1f;
+	protected float tweenTime { get; private set; } = 0.1f;
 	[Export]
 	float shrunkScale = 0.5f;
 	[Export]

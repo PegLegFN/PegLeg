@@ -13,6 +13,8 @@ public partial class MissionRewardEntry : Control, IRecyclableEntry, IListEntry<
 	[Export]
 	public bool ignoreLevelCap = false;
 	[Export]
+	public bool invertMapSelection = false;
+	[Export]
 	MissionEntry missionEntry;
 	[Export]
 	GameItemEntry itemEntry;
@@ -147,6 +149,12 @@ public partial class MissionRewardEntry : Control, IRecyclableEntry, IListEntry<
 
 	public void ContextualInspect()
 	{
+		if (Input.IsKeyPressed(Key.Shift) != invertMapSelection && MissionInterfaceNew.Instance is { } map) //when invertMapSelection is true, selects map by default
+		{
+			//select map
+			return;
+		}
+
 		if (missionInspectDependancy is null)
 		{
 			missionEntry?.InspectMission();

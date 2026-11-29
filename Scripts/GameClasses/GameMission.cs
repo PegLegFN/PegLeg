@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection.Metadata.Ecma335;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -177,7 +178,7 @@ public partial class GameMission
 			//edge case where returned missions have expired
 			if (!ignoreExpiry && missionReset < DateTime.UtcNow)
 			{
-				if (totalRetries < 3 && isWithin30sOfReset)
+				if (totalRetries < 10 && isWithin30sOfReset)
 				{
 					totalRetries++;
 					missionData = null;
@@ -185,6 +186,7 @@ public partial class GameMission
 					{
 						GD.Print("lite missions still out of date, pausing 5 more seconds");
 						await Helpers.WaitForTimer(5);
+						totalRetries += 2; // 1/3 retries
 					}
 					else
 					{
@@ -579,7 +581,7 @@ public partial class GameMission
 			foreach (var questDef in activeQuestDefinitions)
 			{
 				var quest = account.GetProfile(FnProfileTypes.AccountItems).GetFirstTemplateItem($"Quest:{ParseItemPath(questDef)}");
-				if (quest?.QuestComplete != true)
+				if (quest?.QuestComplete != false)
 					return false;
 			}
 			return true;
@@ -697,17 +699,18 @@ public partial class GameMission
 	[JsonSerializable(typeof(Tile))]
 	public record class Tile
 	{
-		public string tileType;
-		public string zoneTheme;
+		internal int _tileIndex { get; set; }
+		[JsonIgnore]
+		public int TileIndex => _tileIndex;
+		public string tileType { get; init; }
+		public string zoneTheme { get; init; }
 		public GameItemTemplate GetZoneTheme() => GetZoneTheme(zoneTheme);
 		public static GameItemTemplate GetZoneTheme(string zoneThemePath) => GameItemTemplate.Get($"ZoneTheme:{zoneThemePath[(zoneThemePath.IndexOf('.') + 1)..]}");
 		public Requirements requirements;
-#pragma warning disable CS0649 //Field is never assigned to, and will always have its default value
 		[JsonInclude]
-		int xCoordinate;
+		int xCoordinate { get; init; }
 		[JsonInclude]
-		int yCoordinate;
-#pragma warning restore CS0649 //Field is never assigned to, and will always have its default value
+		int yCoordinate { get; init; }
 		[JsonIgnore]
 		public Vector2I Coordinates => new(xCoordinate, yCoordinate);
 		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
@@ -720,7 +723,8 @@ public partial class GameMission
 		[JsonInclude]
 		int[] tileIndices;
 #pragma warning restore CS0649 //Field is never assigned to, and will always have its default value
-		FrozenSet<int> tileSet;
+		[JsonIgnore]
+		public FrozenSet<int> tileSet { get; private set; }
 		public bool IncludesTile(int idx)
 		{
 			tileSet ??= (tileIndices ?? []).ToFrozenSet();
@@ -799,6 +803,8 @@ public partial class GameMission
 
 			theaterInfo.uniqueId = theater["uniqueId"].ToString();
 			theaterInfo.tiles = theater["tiles"].Deserialize<Tile[]>(Helpers.JsonOptions.Fields);
+			for (int i = 0; i < theaterInfo.tiles.Length; i++)
+				theaterInfo.tiles[i]._tileIndex = i;
 			theaterInfo.regions = theater["regions"].Deserialize<Region[]>(Helpers.JsonOptions.Fields);
 
 			List<GameMission> theaterMissions = [];

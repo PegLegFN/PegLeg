@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using StringDict = Godot.Collections.Dictionary<string, string>;
 using ColorDict = Godot.Collections.Dictionary<string, Godot.Color>;
 using RuleDict = Godot.Collections.Dictionary<string, string[]>;
+using System.Collections.Frozen;
 
 public partial class MissionTheaterTiles : Control
 {
@@ -45,6 +46,8 @@ public partial class MissionTheaterTiles : Control
 	[ExportGroup("Mission Nodes")]
 	[Export]
 	int prespawnNodes = 40;
+	[Export]
+	bool invertVShift = false;
 	[Export]
 	PackedScene missionNodeScene;
 	[Export]
@@ -109,12 +112,15 @@ public partial class MissionTheaterTiles : Control
 		missionNodeList.Add(newMission);
 	}
 
+	public MissionEntry GetNodeWithMission(GameMission mission) => 
+		missionNodeList.FirstOrDefault(entry => entry.currentMission == mission);
+
 	private void OnItemRectChanged()
 	{
 		cloudTarget?.SetShaderVector(-Position, "offset");
 	}
 
-	public async void LoadTiles()
+	public async void LoadTiles(bool playableOnly)
 	{
 		Setup();
 		var theater = GameMission.TheaterList.FirstOrDefault(t => t.category == testTargetCat);
@@ -127,12 +133,26 @@ public partial class MissionTheaterTiles : Control
 		var missions = theater.missions;//filter playable by account
 		var tiles = theater.tiles;
 
+		if (playableOnly)
+		{
+			bool ventures = testTargetCat == "v";
+			missions = [.. missions.Where(m => m.PlayableBy(GameAccount.ActiveAccount))];
+			//var visibleRegions = theater.regions.Where(r => r.requirements.MeetsRequirements(GameAccount.ActiveAccount, ventures)).ToArray();
+			//tiles = [.. tiles.Where(t => visibleRegions.Any(r => r.IncludesTile(t.TileIndex)) && t.requirements.MeetsRequirements(GameAccount.ActiveAccount, ventures))];
+		}
+		else
+		{
+			//hide story missions unless playable filter is active
+			missions = [.. missions.Where(m => !m.IsStoryMission)];
+		}
+
 		var tileCoords = tiles.Select(t => t.Coordinates).ToArray();
 		var xCoords = tileCoords.Select(c => c.X).ToArray();
 		var yCoords = tileCoords.Select(c => c.Y).ToArray();
 
 		Vector2I boundsStart = new(xCoords.Min(), yCoords.Min());
 		Vector2I boundsSize = new Vector2I(xCoords.Max() + 1, yCoords.Max() + 1) - boundsStart;
+		var missionCoords = missions.Select(m => m.tile.Coordinates).ToFrozenSet();
 		//increase bounds in stonewood/canny/twine to compensate for Storm Shield/Storm King landmarks
 
 		Size = envOffset * 2 + (boundsSize * envCellSize * new Vector2(0.75f, 1));
@@ -145,6 +165,24 @@ public partial class MissionTheaterTiles : Control
 		Rect2I? portalRect = null;
 		foreach (var tile in tiles)
 		{
+			if (!missionCoords.Contains(tile.Coordinates))
+			{
+				bool simpleSearch =
+					missionCoords.Contains(tile.Coordinates + Vector2I.Up) ||
+					missionCoords.Contains(tile.Coordinates + Vector2I.Down) ||
+					missionCoords.Contains(tile.Coordinates + Vector2I.Left) ||
+					missionCoords.Contains(tile.Coordinates + Vector2I.Right);
+				if (!simpleSearch)
+				{
+					var offset = tile.Coordinates.X % 2 == 1 ? Vector2I.Down : Vector2I.Up;
+					bool offsetSearch =
+						missionCoords.Contains(tile.Coordinates + offset + Vector2I.Left) ||
+						missionCoords.Contains(tile.Coordinates + offset + Vector2I.Right);
+					if (!offsetSearch)
+						continue;
+				}
+			}
+
 			bool foundBiome = false;
 			var colour = defaultBiomeColour;
 
@@ -171,7 +209,7 @@ public partial class MissionTheaterTiles : Control
 			}
 			var cell = tile.Coordinates - boundsStart;
 			cell.Y = boundsSize.Y - 1 - cell.Y;
-			var rect = GetStampRect(cell);
+			var rect = GetStampRect(cell, tile.Coordinates.X % 2 == 1);
 			var cloudRect = rect;
 			if (zoneTheme == "The Portal")
 			{
@@ -213,7 +251,7 @@ public partial class MissionTheaterTiles : Control
 
 			var tileCell = missions[i].tile.Coordinates - boundsStart;
 			tileCell.Y = boundsSize.Y - 1 - tileCell.Y;
-			var extraOffset = (tileCell.X % 2 == 1) ? nodeSize.Y * 0.5f : 0;
+			var extraOffset = (missions[i].tile.Coordinates.X % 2 == 1) ? nodeSize.Y * -0.5f : 0;
 			missionEntry.Position = (Vector2.Down * extraOffset) + (tileCell * (nodeSize * new Vector2(0.75f, 1) + nodePadding));
 
 			missionEntry.Visible = true;
@@ -226,10 +264,10 @@ public partial class MissionTheaterTiles : Control
 		//}
 	}
 
-	Rect2I GetStampRect(Vector2I cell)
+	Rect2I GetStampRect(Vector2I cell, bool evenTile)
 	{
 		var paddingAmount = envCellSize.X * envPaddingFactor;
-		var extraOffset = (cell.X % 2 == 1) ? envCellSize.Y * 0.5f : 0; ;
+		var extraOffset = evenTile ? envCellSize.Y * -0.5f : 0;
 		var blitPos = envOffset + (Vector2.Down * extraOffset) + (cell * envCellSize * new Vector2(0.75f, 1)) - (Vector2.One * paddingAmount);
 		var blitSize = (int)(envCellSize.X + paddingAmount * 2);
 		return new((Vector2I)blitPos / envDownsampling, Vector2I.One * blitSize / envDownsampling);

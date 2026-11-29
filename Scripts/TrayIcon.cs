@@ -165,35 +165,30 @@ public partial class TrayIcon : StatusIndicator
 
 	void OnCloseAttempt()
 	{
-		if(AppConfig.Get("advanced", "use_tray", true))
-		{
-			Minimise();
-		}
+		if (AppConfig.Get("advanced", "use_tray", true) && !minimised)
+				Minimise();
 		else
-		{
 			GetTree().Quit();
-		}
 	}
 
 	void Minimise()
 	{
-		if (!minimised)
+		if (minimised)
+			return;
+		minimised = true;
+		GetWindow().Win64SetVisible(false);
+		UnregisterResponsiveWindow(mainWindowTag);
+		if (mainAppRoot is not null)
 		{
-			minimised = true;
-			GetWindow().Win64SetVisible(false);
-			UnregisterResponsiveWindow(mainWindowTag);
-			if (mainAppRoot is not null)
-			{
-				mainAppRoot.Visible = false;
-				mainAppRoot.ProcessMode = ProcessModeEnum.Disabled;
-			}
-			if (!hasShownTutorial)
-			{
-				NotificationManager.PushOne(tutorialNotif);
-				hasShownTutorial = true;
-			}
-			Visible = true;
+			mainAppRoot.Visible = false;
+			mainAppRoot.ProcessMode = ProcessModeEnum.Disabled;
 		}
+		if (!hasShownTutorial)
+		{
+			NotificationManager.PushOne(tutorialNotif);
+			hasShownTutorial = true;
+		}
+		Visible = true;
 	}
 
 	public static void UnminimiseDeferred()
@@ -210,36 +205,38 @@ public partial class TrayIcon : StatusIndicator
 	public void Unminimise()
 	{
 		var window = GetWindow();
-		if (minimised)
+		if (!minimised)
 		{
-			minimised = false;
-			window.Win64SetVisible(true);
-			RegisterResponsiveWindow(mainWindowTag);
-			if (mainAppRoot is not null)
-			{
-				mainAppRoot.ProcessMode = ProcessModeEnum.Inherit;
-				mainAppRoot.Visible = true;
-			}
-			if (window.Mode == Window.ModeEnum.Minimized)
-			{
-				var safeRect = DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
-				GD.Print(safeRect);
-				GD.Print(new Rect2I(window.Position - maximisedOffset, window.Size + maximisedOffset));
-				if (safeRect.Position == window.Position - maximisedOffset && safeRect.Size == window.Size + maximisedOffset)
-					window.Mode = Window.ModeEnum.Maximized;
-				else
-					window.Mode = Window.ModeEnum.Windowed;
-			}
-			var mousePos = DisplayServer.MouseGetPosition();
-			var mouseScreen = DisplayServer.GetScreenFromRect(new(mousePos, new(1, 1)));
-			if (window.CurrentScreen != mouseScreen)
-			{
-				window.CurrentScreen = mouseScreen;
-				window.MoveToCenter();
-			}
-			if (OS.HasFeature("editor"))
-				Visible = false;
+			window.GrabFocus();
+			return;
 		}
+		minimised = false;
+		window.Win64SetVisible(true);
+		RegisterResponsiveWindow(mainWindowTag);
+		if (mainAppRoot is not null)
+		{
+			mainAppRoot.ProcessMode = ProcessModeEnum.Inherit;
+			mainAppRoot.Visible = true;
+		}
+		if (window.Mode == Window.ModeEnum.Minimized)
+		{
+			var safeRect = DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
+			GD.Print(safeRect);
+			GD.Print(new Rect2I(window.Position - maximisedOffset, window.Size + maximisedOffset));
+			if (safeRect.Position == window.Position - maximisedOffset && safeRect.Size == window.Size + maximisedOffset)
+				window.Mode = Window.ModeEnum.Maximized;
+			else
+				window.Mode = Window.ModeEnum.Windowed;
+		}
+		var mousePos = DisplayServer.MouseGetPosition();
+		var mouseScreen = DisplayServer.GetScreenFromRect(new(mousePos, new(1, 1)));
+		if (window.CurrentScreen != mouseScreen)
+		{
+			window.CurrentScreen = mouseScreen;
+			window.MoveToCenter();
+		}
+		if (OS.HasFeature("editor"))
+			Visible = false;
 		window.GrabFocus();
 	}
 }

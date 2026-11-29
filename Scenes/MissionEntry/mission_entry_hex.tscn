@@ -3,13 +3,14 @@
 [ext_resource type="Script" uid="uid://xl6hodssfg7i" path="res://Scripts/UserInterface/ListEntries/MissionEntry.cs" id="1_b78nm"]
 [ext_resource type="Shader" uid="uid://bm10xu01bs2lp" path="res://Shaders/MissionPing.gdshader" id="2_4njum"]
 [ext_resource type="Texture2D" uid="uid://kmf5aln2mb6p" path="res://Images/InterfaceIcons/T-Icon-Miniboss-64.png" id="2_umvap"]
-[ext_resource type="Texture2D" uid="uid://c2nggq70clip5" path="res://Images/InterfaceIcons/Elements/Greyscale/T-Icon-Element-Fire.png" id="3_vsb2e"]
-[ext_resource type="Texture2D" uid="uid://dnf333mqjinma" path="res://Images/InterfaceIcons/Elements/Greyscale/T-Icon-Element-Water.png" id="4_18vkm"]
+[ext_resource type="Texture2D" uid="uid://85yrsovbinpw" path="res://Images/InterfaceIcons/Elements/Alerts/T-Icon-Elemental-Fire-128.png" id="3_umvap"]
 [ext_resource type="Shader" uid="uid://s05exwnu1w8b" path="res://Shaders/ShadowImage.gdshader" id="4_sasnl"]
-[ext_resource type="Texture2D" uid="uid://by5pqbi3e65ps" path="res://Images/InterfaceIcons/Elements/Greyscale/T-Icon-Element-Nature.png" id="5_1h5pu"]
+[ext_resource type="Texture2D" uid="uid://c7i27rdskcym5" path="res://Images/InterfaceIcons/Elements/Alerts/T-Icon-Elemental-Water-128.png" id="4_vsb2e"]
 [ext_resource type="Texture2D" uid="uid://byufr1xhmmhxp" path="res://Images/InterfaceIcons/T-Icon-Unknown-128.png" id="5_8x3w4"]
+[ext_resource type="Texture2D" uid="uid://dys2tc2rightm" path="res://Images/InterfaceIcons/Elements/Alerts/T-Icon-Elemental-Nature-128.png" id="5_18vkm"]
 [ext_resource type="Texture2D" uid="uid://c1evt872olbra" path="res://Images/InterfaceIcons/Icon-Mission-Critical-XL.png" id="6_g48d7"]
 [ext_resource type="Script" uid="uid://b0kobrw53uq3d" path="res://Scripts/UIElements/Signal Logic/InvertBoolean.cs" id="6_sasnl"]
+[ext_resource type="Texture2D" uid="uid://cvyni7c77lmpr" path="res://Images/InterfaceIcons/T-Icon-StormZone-128.png" id="6_vsb2e"]
 [ext_resource type="PackedScene" uid="uid://bdpcqsytlgikh" path="res://Scenes/responsive_button_circle.tscn" id="7_4njum"]
 [ext_resource type="Texture2D" uid="uid://0dsm5rygx6qr" path="res://Images/InterfaceIcons/FNIconLib/T_UI_IconLibrary_checkmark_64.png" id="7_sasnl"]
 
@@ -46,12 +47,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_b78nm")
+megaIcon = ExtResource("6_vsb2e")
 minibossIcon = ExtResource("2_umvap")
-fireIcon = ExtResource("3_vsb2e")
-waterIcon = ExtResource("4_18vkm")
-natureIcon = ExtResource("5_1h5pu")
+fireIcon = ExtResource("3_umvap")
+waterIcon = ExtResource("4_vsb2e")
+natureIcon = ExtResource("5_18vkm")
+fallbackIcon = ExtResource("6_vsb2e")
 
 [node name="SelectionPing" type="TextureRect" parent="." unique_id=328298727]
+visible = false
 self_modulate = Color(1, 0.9416766, 0, 1)
 material = SubResource("ShaderMaterial_g48d7")
 custom_minimum_size = Vector2(80, 80)
@@ -73,7 +77,6 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="AlertType" type="TextureRect" parent="Icon" unique_id=1831590389]
-visible = false
 material = SubResource("ShaderMaterial_6q0pf")
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 1
@@ -93,6 +96,7 @@ stretch_mode = 5
 script = ExtResource("6_sasnl")
 
 [node name="AlertComplete" type="TextureRect" parent="Icon" unique_id=24521854]
+visible = false
 self_modulate = Color(0, 1, 0, 1)
 material = SubResource("ShaderMaterial_6q0pf")
 custom_minimum_size = Vector2(16, 16)
@@ -120,8 +124,8 @@ pressLineSize = 5
 
 [connection signal="AlertIconChanged" from="." to="Icon/AlertType" method="set_texture"]
 [connection signal="IconChanged" from="." to="Icon" method="set_texture"]
-[connection signal="MissionComplete" from="." to="Icon/AlertComplete" method="set_visible"]
 [connection signal="MissionComplete" from="." to="Icon/AlertType/InvertVisible" method="EmitInverted"]
+[connection signal="MissionComplete" from="." to="Icon/AlertComplete" method="set_visible"]
 [connection signal="InvertedValue" from="Icon/AlertType/InvertVisible" to="Icon/AlertType" method="set_visible"]
 [connection signal="HoverChanged" from="Responsive Button Circle" to="." method="HoverMissionState"]
 [connection signal="pressed" from="Responsive Button Circle" to="." method="SelectMission"]

@@ -59,11 +59,12 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 
 	CheckButton[] allFilters;
 
+	public event Action FiltersChanged;
+
 	List<MissionRewardPair> todoRewards = [];
 	List<MissionRewardPair> rewards = [];
 
 	IList<MissionRewardPair> IListProvider<MissionRewardPair>.List => rewards;
-
 
 	public MissionRewardPair GetRecycleElement(int index) => index >= 0 && index < rewards.Count ? rewards[index] : default;
 
@@ -455,6 +456,9 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 
 	bool needsRefresh = false;
 
+	public Func<GameMission, bool> MissionPredicate { get => field ??= (_ => true); private set; }
+	public Func<GameItem, bool> ItemPredicate { get => field ??= (_ => true); private set; }
+
 	void FilterMissions()
 	{
 		var missions = GameMission.MissionList;
@@ -472,17 +476,15 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 		int curPL = (int)GameAccount.ActiveAccount.RatingData.PowerLevel;
 		int ventPL = (int)GameAccount.ActiveAccount.VentureRatingData.PowerLevel;
 
-		Func<GameMission, bool> missionPredicate = null;
-		Func<GameItem, bool> itemPredicate = null;
 		if (notableMode)
 		{
-			missionPredicate = m =>
+			MissionPredicate = m =>
 			{
 				if (filterPower?.ButtonPressed == true && !m.PlayableBy(GameAccount.ActiveAccount))
 					return false;
 				return true;
 			};
-			itemPredicate = CreateNotableFilter();
+			ItemPredicate = CreateNotableFilter();
 		}
 		else
 		{
@@ -491,13 +493,13 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 				.Where(result => result is not null)
 			];
 
-			missionPredicate = m =>
+			MissionPredicate = m =>
 			{
 				if (requiredZones.Count > 0 && !requiredZones.Contains(m.TheaterCat))
 					return false;
 				if (filterPower?.ButtonPressed == true && !m.PlayableBy(GameAccount.ActiveAccount))
 					return false;
-				if (filterStory?.ButtonPressed != true && m.IsStoryMission)
+				if (filterPower?.ButtonPressed == false && m.IsStoryMission)
 					return false;
 				if (!PLSearch.EvaluateInstructions(missionSearchInstructions, m.SearchObject))
 					return false;
@@ -521,7 +523,10 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 			];
 			Func<GameItem, bool> notableItemFilter = null;
 
-			bool excludeAccountResources = AppConfig.Get("missions", "excludeAccountResourceAll", false) && string.IsNullOrWhiteSpace(itemSearchBar?.Text);
+			bool excludeAccountResources = AppConfig.Get("missions", "excludeAccountResourceAll", false) &&
+				string.IsNullOrWhiteSpace(itemSearchBar?.Text) &&
+				!repeatabilityFilters[1].ButtonPressed &&
+				!repeatabilityFilters[2].ButtonPressed;
 
 			bool TypeFilter(GameItem i)
 			{
@@ -574,20 +579,20 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 
 				return true;
 			}
-			itemPredicate = StandardFilter;
+			ItemPredicate = StandardFilter;
 		}
 
 		List<MissionRewardPair> filteredRewards = [];
 
 		foreach (var mission in missions)
 		{
-			if (missionPredicate is not null && !missionPredicate(mission))
+			if (!MissionPredicate(mission))
 				continue;
 			foreach (var item in mission.alertRewardItems ?? [])
 			{
 				if (item.template.ItemName == "Venture XP")
 					continue;
-				if (itemPredicate?.Invoke(item) == false)
+				if (!ItemPredicate(item))
 					continue;
 				if (excludeTodo && MissionToDoListController.IsOnToDoList(item))
 					continue;
@@ -602,7 +607,7 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 					item.template.ItemName == "Schematic XP"
 					)
 					continue;
-				if (itemPredicate?.Invoke(item) == false)
+				if (!ItemPredicate(item))
 					continue;
 				if (excludeTodo && MissionToDoListController.IsOnToDoList(item))
 					continue;
@@ -626,6 +631,8 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 			return;
 		missionList.UpdateList(true);
 		missionList.Visible = true;
+
+		FiltersChanged?.Invoke();
 	}
 
 	void BulkAddToDoList()

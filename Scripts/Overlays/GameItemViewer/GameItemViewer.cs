@@ -201,11 +201,10 @@ public partial class GameItemViewer : ModalWindow
 			base.CloseWindowViaInput();
 	}
 
-	public override void SetWindowOpen(bool openState)
+	protected override void OnTweenFinished(bool openState)
 	{
-		if (openState == IsOpen || !IsInstanceValid(this))
-			return;
-		base.SetWindowOpen(openState);
+		base.OnTweenFinished(openState);
+
 		if (!openState)
 		{
 			SetDisplayItem(null);

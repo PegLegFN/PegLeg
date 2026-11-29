@@ -36,7 +36,6 @@ public partial class XpLimitController : Control
 	{
 		content.Visible = false;
 		loading.Visible = true;
-		GD.Print(GetPath());
 		RefreshTimerController.OnHourChanged += UpdateProfiles;
 		GameAccount.ActiveAccountChanged += UpdateAccount;
 		UpdateAccount();

@@ -46,6 +46,10 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 	public delegate void MissionHoveredEventHandler(string guid);
 	[Signal]
 	public delegate void MissionUnhoveredEventHandler(string guid);
+	[Signal]
+	public delegate void InteractableEventHandler(bool interact);
+	[Signal]
+	public delegate void HighlightFadeChangedEventHandler(Color highlightFade);
 
 	[Export]
 	bool controlModifierParentLayoutProps = true;
@@ -55,6 +59,8 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 	bool ignoreAccountStatus = false;
 	[Export]
 	bool useBackgroundTexture = false;
+	[Export]
+	bool isMapNode = false;
 	[Export]
 	bool useBackgroundTextureWithConfig = false;
 
@@ -84,6 +90,8 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 
 	[ExportGroup("Alert Icons")]
 	[Export]
+	Texture2D megaIcon;
+	[Export]
 	Texture2D minibossIcon;
 	[Export]
 	Texture2D fireIcon;
@@ -91,8 +99,6 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 	Texture2D waterIcon;
 	[Export]
 	Texture2D natureIcon;
-	[Export]
-	Texture2D fallbackIcon;
 
 	public GameMission currentMission { get; private set; } = null;
 	IMissionHighlightProvider highlightedItemProvider;
@@ -215,16 +221,23 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 
 		var element = currentMission.alertModifiers.FirstOrDefault(m => m.templateId.StartsWith("GameplayModifier:elementalzone"))?.templateId[30..^10];
 		var isMiniboss = currentMission.alertModifiers.Any(m => m.templateId == "GameplayModifier:minibossenableprimarymissionitem");
-		if (element is not null || isMiniboss)
+		if(currentMission.alertData?.missionAlertRewards.tierGroupName.Contains("megalert", StringComparison.OrdinalIgnoreCase)==true)
+		{
+			EmitSignalAlertIconChanged(megaIcon);
+		}
+		else if (element is not null)
 		{
 			EmitSignalAlertIconChanged(element switch
 			{
 				"fire" => fireIcon,
 				"water" => waterIcon,
 				"nature" => natureIcon,
-				_ when isMiniboss => minibossIcon,
-				_ => fallbackIcon
+				_ => null
 			});
+		}
+		else if (isMiniboss)
+		{
+			EmitSignalAlertIconChanged(minibossIcon);
 		}
 		else
 		{
