@@ -166,6 +166,7 @@ public static class Timeline
 		public int? weekdayOfTarget;
 		public bool restOfWeek;
 		public bool daily;
+		public int[] days;
 		public bool free;
 		public JsonElement questGroup;
 	}

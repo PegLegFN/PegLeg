@@ -214,6 +214,31 @@ public partial class TimelineInterface : Node
 							});
 						}
 					}
+					else if (eData.days is not null)
+					{
+						int dayIndex = 0;
+						for (DateTime d = start; d < end; d = d.AddDays(1))
+						{
+							dayIndex++;
+							if (!eData.days.Contains(dayIndex - 1))
+								continue;
+							seasonEvents.Add(new()
+							{
+								fromDate = d,
+								toDate = d.AddDays(1),
+								priority = eData.priority,
+								eventFlag = eData.eventFlag,
+								displayName = eData.displayName,
+								description = eData.description,
+								eventQuest = eData.eventQuest,
+								keyItems = eData.keyItems,
+								style = eData.style,
+								color = col,
+								free = eData.free,
+								questGroups = qGroups,
+							});
+						}
+					}
 					else
 					{
 						seasonEvents.Add(new()
