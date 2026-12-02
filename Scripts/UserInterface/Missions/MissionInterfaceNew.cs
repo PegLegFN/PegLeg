@@ -8,6 +8,9 @@ public partial class MissionInterfaceNew : Control
 {
 	public static MissionInterfaceNew Instance { get; private set; }
 
+	public static event Action OnSelectedChanged;
+	public static event Action OnHighlightsChanged;
+
 	[Export]
 	float minZoom = 0.5f;
 	[Export]
@@ -59,7 +62,7 @@ public partial class MissionInterfaceNew : Control
 		previewMission?.MouseExited += () =>
 		{
 			previewMissionHovered = false;
-			SetVisibleMission();
+			HoverMission();
 		};
 		theaterContainer.GrowHorizontal = GrowDirection.End;
 		theaterContainer.GrowVertical = GrowDirection.End;
@@ -69,11 +72,12 @@ public partial class MissionInterfaceNew : Control
 		UpdateMapSize();
 		foreach (var theater in theaters)
 		{
-			theater.ItemRectChanged += () => mapUpdateQueued = true;
-			theater.MissionSelected += SelectMission;
-			theater.MissionHovered += HoverMission;
+			theater.ItemRectChanged += () => Helpers.Defer(UpdateMap);
+			theater.OnMissionPressed += SelectMission;
+			theater.OnMissionHovered += HoverMission;
 		}
 		VisibilityChanged += TryLoadMissions;
+		MissionToDoListController.OnToDoListChanged += UpdateToDoList;
 		GameMission.OnMissionsInvalidated += InvalidateMissions;
 		GameMission.OnMissionsUpdated += MarkMissionsForUpdate;
 		GameAccount.ActiveAccountChanged += OnAccountChange;
@@ -84,22 +88,53 @@ public partial class MissionInterfaceNew : Control
 			if (firstVisible)
 				return;
 			firstVisible = true;
-			MapZoom = 0.25f;
-			Helpers.Defer(() => Scroll = (Vector2I)(mapBox.Size - scrollBox.Size) / 2, 1);
+			MapZoom = 0.75f;
+			Helpers.Defer(() =>
+			{
+				if (selectedMission is null)
+					SelectMission(GameMission.MissionList.FirstOrDefault());
+			}, 1);
 		};
 
 		toDoRewardsHighlight.Toggled += value =>
 		{
 			if (value)
 				allRewardsHighlight.ButtonPressed = false;
-			//refresh highlights
+			UpdateHighlights();
 		};
 		allRewardsHighlight.Toggled += value =>
 		{
 			if (value)
 				toDoRewardsHighlight.ButtonPressed = false;
-			//refresh highlights
+			UpdateHighlights();
 		};
+		standardAllRewards.FiltersChanged += () =>
+		{
+			if(allRewardsHighlight.ButtonPressed)
+				UpdateHighlights();
+		};
+		beastAllRewards.FiltersChanged += () =>
+		{
+			if (allRewardsHighlight.ButtonPressed)
+				UpdateHighlights();
+		};
+	}
+
+
+	public override void _ExitTree()
+	{
+		if (Instance == this)
+			Instance = null;
+		MissionToDoListController.OnToDoListChanged -= UpdateToDoList;
+		GameMission.OnMissionsInvalidated -= InvalidateMissions;
+		GameMission.OnMissionsUpdated -= MarkMissionsForUpdate;
+		GameAccount.ActiveAccountChanged -= OnAccountChange;
+	}
+
+	private void UpdateToDoList()
+	{
+		if (toDoRewardsHighlight.ButtonPressed)
+			UpdateHighlights();
 	}
 
 	private void OnAccountChange()
@@ -108,21 +143,36 @@ public partial class MissionInterfaceNew : Control
 			MarkMissionsForUpdate();
 	}
 
-	public override void _ExitTree()
+	public override void _ShortcutInput(InputEvent @event)
 	{
-		if (Instance == this)
-			Instance = null;
-		GameMission.OnMissionsInvalidated -= InvalidateMissions;
-		GameMission.OnMissionsUpdated -= MarkMissionsForUpdate;
+		if
+		(
+			!IsVisibleInTree() ||
+			!@event.DevTextKeybindPressed() ||
+			!ModalWindow.StackEmpty() ||
+			selectedMission is null
+		)
+			return;
+
+		var m = selectedMission;
+		DevTextOverlay.ShowTabs([
+			["Mission", m.missionData?.ToString()],
+			["Generator", m.missionGenerator?.rawData?.ToString()],
+			["Zone", m.zoneTheme?.rawData?.ToString()],
+			["Difficulty", m.difficultyInfo?.ToString()],
+			["Tile", m.tile?.ToString()],
+			["Alert", m.alertData?.ToString()],
+			["Search Tags", m.searchTags?.ToString()],
+			["Regions", string.Join(",\n", m.regions?.Select(r => r.ToString()) ?? [])],
+			["Fulfillments", string.Join(",\n", m.alertFulfillments ?? [])]
+		]);
 	}
 
-	private async void UpdateTabs()
+	private void UpdateTabs()
 	{
 		venturesBar.Visible = zoneTabs.LatestTab == 5 && GameAccount.ActiveAccount.isOwned;
 		UpdateMap();
-		await Helpers.WaitForFrame();
-		//todo: find center of map
-		Scroll = (Vector2I)(mapBox.Size - scrollBox.Size) / 2;
+		Helpers.Defer(() => Scroll = (Vector2I)(mapBox.Size - scrollBox.Size) / 2);
 	}
 
 	bool firstVisible;
@@ -134,6 +184,7 @@ public partial class MissionInterfaceNew : Control
 	int dragProgress;
 	Vector2I mapDragStart;
 	Vector2 mapDragMouseStart;
+
 	public void MapInput(InputEvent @event)
 	{
 		if (mapDragging)
@@ -173,7 +224,7 @@ public partial class MissionInterfaceNew : Control
 				mapDragStart = new(scrollBox.ScrollHorizontal, scrollBox.ScrollVertical);
 				mapDragMouseStart = mouseBtn.GlobalPosition;
 				dragBlocker.Visible = true;
-				dragBlocker.GrabFocus();
+				//dragBlocker.GrabFocus();
 				GetViewport().SetInputAsHandled();
 			}
 			else if (mouseBtn.ButtonIndex == MouseButton.WheelUp && !mouseBtn.AltPressed)
@@ -209,10 +260,9 @@ public partial class MissionInterfaceNew : Control
 	{
 		if (@event is InputEventKey key)
 		{
-			if (key.Keycode == Key.R && key.Pressed)
+			if (key.Keycode == Key.F && selectedMission is not null)
 			{
-				GD.Print("Reload");
-				TryLoadMissions();
+				ScrollToSelectedMission();
 				GetViewport().SetInputAsHandled();
 			}
 		}
@@ -226,6 +276,14 @@ public partial class MissionInterfaceNew : Control
 		}
 		MapSize = Vector2.Zero;
 		ClearVisibleMission();
+	}
+
+	public async void CheckMissions()
+	{
+		var scroll = Scroll;
+		await GameMission.UpdateMissions();
+		await Helpers.WaitForFrame();
+		Scroll = scroll;
 	}
 
 	void MarkMissionsForUpdate()
@@ -248,17 +306,6 @@ public partial class MissionInterfaceNew : Control
 			theater.LoadTiles(playableFilter.ButtonPressed);
 		}
 		UpdateMap();
-	}
-
-	bool mapUpdateQueued;
-
-	public override void _Process(double delta)
-	{
-		if (mapUpdateQueued)
-		{
-			mapUpdateQueued = false;
-			UpdateMap();
-		}
 	}
 
 	void UpdateMap()
@@ -303,7 +350,7 @@ public partial class MissionInterfaceNew : Control
 		}
 	}
 
-	public HashSet<GameMission> Highlights { get; private set; } = [];
+	public HashSet<GameMission> Highlights { get; private set; } = null;
 
 	void UpdateHighlights()
 	{
@@ -318,48 +365,61 @@ public partial class MissionInterfaceNew : Control
 		}
 		else
 		{
-			Highlights.Clear();
+			Highlights = null;
 		}
-		//invoke highlights changed event
-	}
-
-	void HoverMission(string guid)
-	{
-		SetVisibleMission(GameMission.MissionDict.GetValueOrDefault(guid));
+		OnHighlightsChanged?.Invoke();
 	}
 
 	Tween scrollTween;
-	void SelectMission(string guid)
+	void SelectMission(string guid) => SelectMission(GameMission.MissionDict.GetValueOrDefault(guid));
+	int TheaterIndexOf(GameMission mission)=> mission.TheaterCat switch
 	{
-		//set selected mission, force include seleted mission when filtering
-		var mission = GameMission.MissionDict.GetValueOrDefault(guid);
-		int targetTheaterIdx = mission.TheaterCat switch
+		"s" => 0,
+		"p" => 1,
+		"c" => 2,
+		"t" => 3,
+		"v" => 4,
+		_ => 0,
+	};
+	public void SelectMission(GameMission mission = null)
+	{
+		bool forceWarpImmediate = false;
+		if (!IsVisibleInTree())
 		{
-			"s" => 0,
-			"p" => 1,
-			"c" => 2,
-			"t" => 3,
-			"v" => 4,
-			_ => 0,
-		};
-
-		bool warpImmediate = false;
-		if (zoneTabs.LatestTab > 0)
-		{
-			//if current tab is incorrect, switch tab to correct theater, and warp immediately
+			Visible = true;
+			forceWarpImmediate = true;
 		}
 
-		selectedMission = GameMission.MissionDict.GetValueOrDefault(guid);
-		SetVisibleMission();
+		if (zoneTabs.LatestTab > 0 && zoneTabs.LatestTab != TheaterIndexOf(mission) + 1)
+			forceWarpImmediate = true;
 
-		if (preventMapWarp && !warpImmediate)
+		//if the prev map node was a temporary one, this will hide it again
+		if (selectedMission is not null)
+			theaters[TheaterIndexOf(selectedMission)].GetNodeWithMission(null);
+
+		selectedMission = mission;
+		OnSelectedChanged?.Invoke();
+		HoverMission();
+
+		if (preventMapWarp && !forceWarpImmediate)
 			return;
 
+		ScrollToSelectedMission(forceWarpImmediate);
+	}
+
+	void ScrollToSelectedMission(bool forceImmediate = false)
+	{
+		int targetTheaterIdx = TheaterIndexOf(selectedMission);
+
+		bool warpImmediate = false;
+		if (zoneTabs.LatestTab > 0 && zoneTabs.LatestTab != targetTheaterIdx + 1)
+		{
+			zoneTabs.SetTabPressed(targetTheaterIdx + 1);
+			warpImmediate = true;
+		}
+
 		var theater = theaters[targetTheaterIdx];
-		var missionNode = theater.GetNodeWithMission(mission);
-		//var targetPos = (mapInputSource.GetGlobalTransform().AffineInverse() * missionNode.GlobalPosition) + missionNode.Size * 0.5f * MapZoom;
-		//var targetScroll = (Vector2I)(targetPos - scrollBox.Size * 0.5f);
-		//targetScroll = targetScroll.Clamp(Vector2I.Zero, (Vector2I)(mapInputSource.Size-scrollBox.Size));
+		var missionNode = theater.GetNodeWithMission(selectedMission);
 		var targetPos = theaterContainer.GetGlobalTransform().AffineInverse() * missionNode.GlobalPosition + missionNode.Size * 0.5f;
 
 		scrollTween?.Kill();
@@ -367,30 +427,41 @@ public partial class MissionInterfaceNew : Control
 
 		if (warpImmediate)
 		{
-			//Scroll = targetScroll;
-			ScrollTarget = targetPos;
+			Helpers.Defer(() => ScrollTarget = targetPos);
 			return;
 		}
 		ScrollTarget = CurrentCenterScrollTarget;
 
-		float duration = Input.IsKeyPressed(Key.Alt) ? (0.125f + (0.10f / MapZoom)) : 0.15f;
+		var targetScrollPos = TargetToScroll(targetPos);
+		var fromScrollPos = TargetToScroll(ScrollTarget);
+		//GD.Print($"Distance: {targetScrollPos.DistanceTo(fromScrollPos)} ({targetScrollPos} vs {fromScrollPos})");
+		bool longDistance = targetScrollPos.DistanceTo(fromScrollPos) > Mathf.Lerp(scrollBox.Size.X, scrollBox.Size.Y, 0.5f);
+
+		float duration = Input.IsKeyPressed(Key.Alt) ? (0.125f + (0.10f / MapZoom)) : 0.2f;
 
 		scrollTween = CreateTween().SetTrans(Tween.TransitionType.Quad).SetParallel();
-		//scrollTween.TweenProperty(this, "Scroll", targetScroll, 0.1f);
-		if (Input.IsKeyPressed(Key.Alt))
-			scrollTween.TweenProperty(this, "MapZoom", 1.0, duration).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Cubic);
+		if (longDistance && MapZoom > 0.5f)
+		{
+			duration = 0.5f;
+			float target = Input.IsKeyPressed(Key.Alt) ? 1.0f : MapZoom;
+			scrollTween.TweenProperty(this, "MapZoom", 0.5, duration * 0.5).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+			scrollTween.TweenProperty(this, "MapZoom", target, duration * 0.5).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Cubic).SetDelay(duration * 0.5);
+		}
+		else if (Input.IsKeyPressed(Key.Alt))
+			scrollTween.TweenProperty(this, "MapZoom", 1.0f, duration).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Cubic);
 		scrollTween.TweenProperty(this, "ScrollTarget", targetPos, duration);
 		scrollTween.Finished += () =>
 		{
 			var vp = GetViewport();
 			vp.WarpMouse(vp.GetMousePosition());
 		};
-
 	}
 
 	GameMission lastHoveredMission;
-	GameMission selectedMission;
-	void SetVisibleMission(GameMission mission = null)
+	public GameMission selectedMission { get; private set; }
+
+	void HoverMission(string guid) => HoverMission(GameMission.MissionDict.GetValueOrDefault(guid));
+	void HoverMission(GameMission mission = null)
 	{
 		if (mission is not null)
 			lastHoveredMission = mission;
@@ -401,6 +472,9 @@ public partial class MissionInterfaceNew : Control
 
 	void ClearVisibleMission()
 	{
+		//if the prev map node was a temporary one, this will hide it again
+		if (selectedMission is not null)
+			theaters[TheaterIndexOf(selectedMission)].GetNodeWithMission(null);
 		selectedMission = null;
 		lastHoveredMission = null;
 		previewMission?.Visible = false;
@@ -433,10 +507,15 @@ public partial class MissionInterfaceNew : Control
 		set
 		{
 			field = value;
-			var targetPos = mapInputSource.GetGlobalTransform().AffineInverse() * (theaterContainer.GetGlobalTransform() * value);
-			var targetScroll = (Vector2I)(targetPos - scrollBox.Size * 0.5f);
-			Scroll = targetScroll.Clamp(Vector2I.Zero, (Vector2I)(mapInputSource.Size - scrollBox.Size).Max(Vector2I.Zero));
+			Scroll = TargetToScroll(value);
 		}
+	}
+
+	Vector2I TargetToScroll(Vector2 target)
+	{
+		var targetPos = mapInputSource.GetGlobalTransform().AffineInverse() * (theaterContainer.GetGlobalTransform() * target);
+		var targetScroll = (Vector2I)(targetPos - scrollBox.Size * 0.5f);
+		return targetScroll.Clamp(Vector2I.Zero, (Vector2I)(mapInputSource.Size - scrollBox.Size).Max(Vector2I.Zero));
 	}
 
 	Vector2 CurrentCenterScrollTarget => theaterContainer.GetGlobalTransform().AffineInverse() * (mapInputSource.GetGlobalTransform() * (Scroll + scrollBox.Size * 0.5f));

@@ -44,8 +44,10 @@ public partial class VolumeController : Node
 		if (node is not Window window || !appWindows.Contains(window))
 			return;
 		appWindows.Remove(window);
-		window.FocusEntered -= RefreshMusicMuteState;
-		window.FocusExited -= RefreshMusicMuteState;
+		if (window.GetSignalConnectionList(Window.SignalName.FocusEntered).Count > 0)
+			window.FocusEntered -= RefreshMusicMuteState;
+		if (window.GetSignalConnectionList(Window.SignalName.FocusExited).Count > 0)
+			window.FocusExited -= RefreshMusicMuteState;
 		RefreshMusicMuteState();
 	}
 

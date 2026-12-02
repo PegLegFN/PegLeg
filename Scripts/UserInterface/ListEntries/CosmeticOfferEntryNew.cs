@@ -57,6 +57,8 @@ public partial class CosmeticOfferEntryNew : Control, IListEntry<GameOffer>
 	bool skipLastSeen;
 	[Export]
 	bool useCustomFilter = false;
+	[Export]
+	bool skipTodayMarker = false;
 
 	[ExportGroup("Curves")]
 	[Export]
@@ -328,7 +330,8 @@ public partial class CosmeticOfferEntryNew : Control, IListEntry<GameOffer>
 		else
 		{
 			EmitSignalLastSeenVisibility(timeData.lastSeenDaysAgo > 1);
-			EmitSignalLastSeenText(timeData.lastSeenDaysAgo < 99 ? $"{timeData.lastSeenDaysAgo}d" : $"{timeData.lastSeenDaysAgo / 7}w");
+			//EmitSignalLastSeenText(timeData.lastSeenDaysAgo < 99 ? $"{timeData.lastSeenDaysAgo}d" : $"{timeData.lastSeenDaysAgo / 7}w");
+			EmitSignalLastSeenText($"{timeData.lastSeenDaysAgo}d");
 			EmitSignalLastSeenTooltip($"""
 			Last seen in shop:
 			{timeData.lastAddedDate?.ToLocalTime() ?? DateTime.MinValue:d} ({timeData.lastSeenDaysAgo} days ago)
@@ -352,7 +355,7 @@ public partial class CosmeticOfferEntryNew : Control, IListEntry<GameOffer>
 		{
 			bonusText = "RECENTLY NEW";
 		}
-		else if (timeData.isAddedToday)
+		else if (timeData.isAddedToday && !skipTodayMarker)
 		{
 			bonusText = " # ";
 		}

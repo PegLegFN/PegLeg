@@ -41,15 +41,14 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 	[Signal]
 	public delegate void IsToDoEventHandler(bool todo);
 	[Signal]
-	public delegate void MissionSelectedEventHandler(string guid);
-	[Signal]
-	public delegate void MissionHoveredEventHandler(string guid);
-	[Signal]
-	public delegate void MissionUnhoveredEventHandler(string guid);
-	[Signal]
 	public delegate void InteractableEventHandler(bool interact);
 	[Signal]
 	public delegate void HighlightFadeChangedEventHandler(Color highlightFade);
+	[Signal]
+	public delegate void IsMapSelectedEventHandler(bool mapSelected);
+
+	public event Action<string, bool> OnMissionHover;
+	public event Action<string> OnMissionPressed;
 
 	[Export]
 	bool controlModifierParentLayoutProps = true;
@@ -111,22 +110,10 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 		//    toDoListContent.Visible = GameAccount.ActiveAccount.isOwned;
 		GameAccount.ActiveAccountChanged += AccountChanged;
 		MissionToDoListController.OnToDoListChanged += ToDoListChanged;
+		MissionInterfaceNew.OnSelectedChanged += MapSelectionChanged;
+		MissionInterfaceNew.OnHighlightsChanged += MapHighlightsChanaged;
 		AppConfig.OnConfigChanged += OnConfigChanged;
 		EmitSignalBackgroundVisible(AppConfig.Get("missions", "show_background", true));
-	}
-
-	private void OnConfigChanged(string section, string key, JsonNode val)
-	{
-		if (section != "missions")
-			return;
-		if (key == "show_background")
-			EmitSignalBackgroundVisible(val.GetValue<bool?>() ?? true);
-		if (key == "hide_lock")
-			EmitSignalMissionLocked(
-				!AppConfig.Get("missions", "hide_lock", false) &&
-				currentMission?.PlayableBy(GameAccount.ActiveAccount) != true &&
-				!ignoreAccountStatus
-			);
 	}
 
 	public override void _ExitTree()
@@ -134,11 +121,6 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 		GameAccount.ActiveAccountChanged -= AccountChanged;
 		MissionToDoListController.OnToDoListChanged -= ToDoListChanged;
 		AppConfig.OnConfigChanged -= OnConfigChanged;
-	}
-
-	private void ToDoListChanged()
-	{
-		EmitSignalIsToDo(IsFullyOnToDo());
 	}
 
 	private void AccountChanged()
@@ -156,6 +138,27 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 
 		currentMission?.UpdateRewardNotifications();
 		toDoListContent?.Visible = !ignoreAccountStatus && GameAccount.ActiveAccount.isOwned;
+	}
+
+	private void ToDoListChanged() => EmitSignalIsToDo(IsFullyOnToDo());
+
+	private void MapSelectionChanged() => EmitSignalIsMapSelected(currentMission == MissionInterfaceNew.Instance?.selectedMission);
+
+	static readonly Color fade = new(1, 1, 1, 0.5f);
+	private void MapHighlightsChanaged() => EmitSignalHighlightFadeChanged(MissionInterfaceNew.Instance?.Highlights?.Contains(currentMission) != false ? Colors.White : fade);
+
+	private void OnConfigChanged(string section, string key, JsonNode val)
+	{
+		if (section != "missions")
+			return;
+		if (key == "show_background")
+			EmitSignalBackgroundVisible(val.GetValue<bool?>() ?? true);
+		if (key == "hide_lock")
+			EmitSignalMissionLocked(
+				!AppConfig.Get("missions", "hide_lock", false) &&
+				currentMission?.PlayableBy(GameAccount.ActiveAccount) != true &&
+				!ignoreAccountStatus
+			);
 	}
 
 	IRecyclableElementProvider<GameMission> missionProvider;
@@ -185,6 +188,8 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 		EmitSignalPowerLevelChanged(null);
 		EmitSignalBackgroundChanged(null);
 		EmitSignalIsToDo(false);
+		EmitSignalIsMapSelected(false);
+		EmitSignalHighlightFadeChanged(Colors.White);
 
 		EmitSignalMissionLocked(false);
 		EmitSignalMissionComplete(false);
@@ -218,6 +223,8 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 		bool useBG = useBackgroundTexture || (useBackgroundTextureWithConfig && AppConfig.Get("missions", "show_background", true));
 		EmitSignalBackgroundChanged(useBG ? currentMission.backgroundTexture ?? defaultBackground: defaultBackground);
 		EmitSignalIsToDo(IsFullyOnToDo());
+		EmitSignalIsMapSelected(currentMission == MissionInterfaceNew.Instance?.selectedMission);
+		EmitSignalHighlightFadeChanged(MissionInterfaceNew.Instance?.Highlights?.Contains(currentMission) != false ? Colors.White : fade);
 
 		var element = currentMission.alertModifiers.FirstOrDefault(m => m.templateId.StartsWith("GameplayModifier:elementalzone"))?.templateId[30..^10];
 		var isMiniboss = currentMission.alertModifiers.Any(m => m.templateId == "GameplayModifier:minibossenableprimarymissionitem");
@@ -445,7 +452,7 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 	{
 		if (currentMission is null)
 			return;
-		EmitSignalMissionSelected(currentMission?.Guid);
+		OnMissionPressed?.Invoke(currentMission?.Guid);
 	}
 
 	public void HoverMissionState(bool state)
@@ -460,14 +467,14 @@ public partial class MissionEntry : Control, IRecyclableEntry, IListEntry<GameMi
 	{
 		if (currentMission is null)
 			return;
-		EmitSignalMissionHovered(currentMission?.Guid);
+		OnMissionHover?.Invoke(currentMission?.Guid, false);
 	}
 
 	public void UnhoverMission()
 	{
 		if (currentMission is null)
 			return;
-		EmitSignalMissionUnhovered(currentMission?.Guid);
+		OnMissionHover?.Invoke(currentMission?.Guid, false);
 	}
 
 	public void AddToList()

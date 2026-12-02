@@ -59,7 +59,6 @@ public partial class MissionRewardEntry : Control, IRecyclableEntry, IListEntry<
 		EmitSignalIsToDo(currentItems.All(MissionToDoListController.IsOnToDoList));
 	}
 
-
 	private void TryEmitComplete(bool complete) =>
 		EmitSignalMissionCompleteIfAlert(complete && itemEntry?.currentItem?.templateId?.StartsWith("CardPack:zcp_") == false);
 
@@ -151,7 +150,7 @@ public partial class MissionRewardEntry : Control, IRecyclableEntry, IListEntry<
 	{
 		if (Input.IsKeyPressed(Key.Shift) != invertMapSelection && MissionInterfaceNew.Instance is { } map) //when invertMapSelection is true, selects map by default
 		{
-			//select map
+			map.SelectMission(missionEntry.currentMission);
 			return;
 		}
 

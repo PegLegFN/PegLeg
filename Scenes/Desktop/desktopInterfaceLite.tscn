@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" uid="uid://bbpdgupjy1ovb" path="res://Scenes/Desktop/Overlays/dev_text_overlay.tscn" id="26_4kahm"]
 [ext_resource type="Shader" uid="uid://bwjb0dpm2clix" path="res://Shaders/FlipbookAnimation.gdshader" id="26_ilmvy"]
 [ext_resource type="PackedScene" uid="uid://outqvmv6p0pm" path="res://Scenes/Desktop/Overlays/GenericWindows/generic_line_edit_window.tscn" id="27_v726o"]
+[ext_resource type="PackedScene" uid="uid://ca1mi3xemwvv4" path="res://Scenes/Desktop/Views/Missions/desktopMissionV2View.tscn" id="27_wt277"]
 [ext_resource type="PackedScene" uid="uid://2okdom0nii2b" path="res://Scenes/Desktop/Overlays/GenericWindows/generic_confirmation_window.tscn" id="28_x4ly8"]
 [ext_resource type="PackedScene" uid="uid://cnrvmeve5u3rr" path="res://Scenes/Desktop/Views/desktopCosmeticShopNewView.tscn" id="29_h2p2r"]
 [ext_resource type="PackedScene" uid="uid://c4lt6qwfc4cou" path="res://Scenes/Desktop/Overlays/loading_overlay.tscn" id="29_llww6"]
@@ -56,7 +57,7 @@
 [ext_resource type="Script" uid="uid://dm71w4vxgja3" path="res://Scripts/Config/VolumeHook.cs" id="45_pbdue"]
 [ext_resource type="Texture2D" uid="uid://ctvcvfsr34w3e" path="res://Images/InterfaceIcons/T-Icon-Sound-Off-L.png" id="46_hiis4"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wt277"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6vfrm"]
 resource_local_to_scene = true
 shader = ExtResource("26_ilmvy")
 shader_parameter/ControlSize = Vector2(200, 341)
@@ -74,10 +75,10 @@ shader_parameter/UseShadow = false
 shader_parameter/shadowBrightness = 0.0
 shader_parameter/shadowOpacity = 1.0
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_6vfrm"]
+[sub_resource type="ButtonGroup" id="ButtonGroup_egmgj"]
 resource_name = "CosmeticTimeFilter"
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_egmgj"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j5av0"]
 resource_local_to_scene = true
 shader = ExtResource("26_ilmvy")
 shader_parameter/ControlSize = Vector2(0, 20)
@@ -249,6 +250,11 @@ script = ExtResource("31_082wr")
 layout_mode = 2
 metadata/_tab_index = 0
 
+[node name="Map" parent="Content/MainTabs" unique_id=470633722 instance=ExtResource("27_wt277")]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
 [node name="Item Shop" type="TabContainer" parent="Content/MainTabs" unique_id=991981920]
 visible = false
 layout_mode = 2
@@ -258,7 +264,7 @@ current_tab = 0
 tab_3/title = "Cosmetic Shop"
 tab_3/hidden = true
 script = ExtResource("31_082wr")
-metadata/_tab_index = 1
+metadata/_tab_index = 2
 
 [node name="Weekly Shop" parent="Content/MainTabs/Item Shop" unique_id=1050483917 instance=ExtResource("23_vp0cx")]
 layout_mode = 2
@@ -295,25 +301,25 @@ visible = false
 visible = false
 
 [node name="LoadingIcon6" parent="Content/MainTabs/Item Shop/Cosmetic Shop OLD/HSplitContainer/VBoxContainer/BigScrollContainer/MarginContainer/NewLoadingIcon" parent_id_path=PackedInt32Array(1968674659, 244303536) index="1" unique_id=285240235]
-material = SubResource("ShaderMaterial_wt277")
+material = SubResource("ShaderMaterial_6vfrm")
 
 [node name="VeryNew" parent="Content/MainTabs/Item Shop/Cosmetic Shop OLD/HSplitContainer/VBoxContainer/MarginContainer/MarginContainer/MouseBlocker/FilterBar/HBoxContainer/TimeFilters/HBoxContainer" parent_id_path=PackedInt32Array(1968674659, 730406113) index="0" unique_id=2050379603]
-button_group = SubResource("ButtonGroup_6vfrm")
+button_group = SubResource("ButtonGroup_egmgj")
 
 [node name="New" parent="Content/MainTabs/Item Shop/Cosmetic Shop OLD/HSplitContainer/VBoxContainer/MarginContainer/MarginContainer/MouseBlocker/FilterBar/HBoxContainer/TimeFilters/HBoxContainer" parent_id_path=PackedInt32Array(1968674659, 730406113) index="1" unique_id=1886976013]
-button_group = SubResource("ButtonGroup_6vfrm")
+button_group = SubResource("ButtonGroup_egmgj")
 
 [node name="Any" parent="Content/MainTabs/Item Shop/Cosmetic Shop OLD/HSplitContainer/VBoxContainer/MarginContainer/MarginContainer/MouseBlocker/FilterBar/HBoxContainer/TimeFilters/HBoxContainer" parent_id_path=PackedInt32Array(1968674659, 730406113) index="2" unique_id=1457088269]
-button_group = SubResource("ButtonGroup_6vfrm")
+button_group = SubResource("ButtonGroup_egmgj")
 
 [node name="Old" parent="Content/MainTabs/Item Shop/Cosmetic Shop OLD/HSplitContainer/VBoxContainer/MarginContainer/MarginContainer/MouseBlocker/FilterBar/HBoxContainer/TimeFilters/HBoxContainer" parent_id_path=PackedInt32Array(1968674659, 730406113) index="3" unique_id=423896336]
-button_group = SubResource("ButtonGroup_6vfrm")
+button_group = SubResource("ButtonGroup_egmgj")
 
 [node name="Popular" parent="Content/MainTabs/Item Shop/Cosmetic Shop OLD/HSplitContainer/VBoxContainer/MarginContainer/MarginContainer/MouseBlocker/FilterBar/HBoxContainer/TimeFilters/HBoxContainer" parent_id_path=PackedInt32Array(1968674659, 730406113) index="4" unique_id=34668795]
-button_group = SubResource("ButtonGroup_6vfrm")
+button_group = SubResource("ButtonGroup_egmgj")
 
 [node name="LoadingIcon5" parent="Content/MainTabs/Item Shop/Cosmetic Shop OLD/HSplitContainer/VBoxContainer/MarginContainer/MarginContainer/MouseBlocker/FilterBar/FilterBlocker" parent_id_path=PackedInt32Array(1968674659, 1161231320) index="0" unique_id=1782587914]
-material = SubResource("ShaderMaterial_egmgj")
+material = SubResource("ShaderMaterial_j5av0")
 
 [node name="CosmeticFallbackCheck" type="Node" parent="Content/MainTabs/Item Shop" unique_id=742926138 node_paths=PackedStringArray("tabs")]
 script = ExtResource("32_3l2jb")
@@ -325,17 +331,17 @@ requiredMagicBool = "revertCosmeticShop"
 [node name="Timeline" parent="Content/MainTabs" unique_id=692063504 instance=ExtResource("32_aqo04")]
 visible = false
 layout_mode = 2
-metadata/_tab_index = 2
+metadata/_tab_index = 3
 
 [node name="Compendium" parent="Content/MainTabs" unique_id=483324952 instance=ExtResource("33_xs1ek")]
 visible = false
 layout_mode = 2
-metadata/_tab_index = 3
+metadata/_tab_index = 4
 
 [node name="Ventures" parent="Content/MainTabs" unique_id=1941486358 instance=ExtResource("25_i1xpj")]
 visible = false
 layout_mode = 2
-metadata/_tab_index = 4
+metadata/_tab_index = 5
 
 [node name="PowerLevel" parent="Content/MainTabs/Ventures/VBoxContainer/PanelContainer/HBoxContainer" parent_id_path=PackedInt32Array(1941486358, 737440351) index="0" unique_id=340666660]
 visible = false

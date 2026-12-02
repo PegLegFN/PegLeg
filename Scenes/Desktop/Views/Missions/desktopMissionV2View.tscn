@@ -6,16 +6,21 @@
 [ext_resource type="Texture2D" uid="uid://dl05qp6bcrs5c" path="res://Images/InterfaceIcons/T_UI_Icon_Search.png" id="4_7v5cx"]
 [ext_resource type="PackedScene" uid="uid://c3uijhkj8mpwg" path="res://Scenes/UI/TabBar/virtualTabBar.tscn" id="4_mykl5"]
 [ext_resource type="Shader" uid="uid://cp5nmpscp3y0j" path="res://Shaders/MissionStormClouds.gdshader" id="4_nju5o"]
+[ext_resource type="PackedScene" uid="uid://bumbnhvfokqay" path="res://Scenes/MissionEntry/Rewards/mission_reward_entry_todo_map.tscn" id="4_q6jsn"]
 [ext_resource type="Script" uid="uid://bhwlrkfas35vt" path="res://Scripts/UserInterface/Missions/MissionMapInput.cs" id="4_x3tut"]
 [ext_resource type="PackedScene" uid="uid://bk6022q8aea17" path="res://Scenes/UI/TabBar/virtualTab.tscn" id="5_nju5o"]
+[ext_resource type="PackedScene" uid="uid://cdd28yslxi2yl" path="res://Scenes/MissionEntry/BeastRewards/mission_reward_entry_beast_todo_map.tscn" id="5_t8npv"]
 [ext_resource type="Texture2D" uid="uid://up5i4jhi7v1v" path="res://Images/InterfaceIcons/Rating-Icon_48.png" id="5_wi5xn"]
 [ext_resource type="Texture2D" uid="uid://dh3sechhtdvue" path="res://Images/Missions/T_StormCloudDetail01_M.png" id="5_x3tut"]
 [ext_resource type="Texture2D" uid="uid://4e28scn244ie" path="res://Images/Missions/T_StormCloudDetail01_N.png" id="6_l0yir"]
 [ext_resource type="PackedScene" uid="uid://die50fb03kyxn" path="res://Scenes/Desktop/Views/Missions/missionTheaterGrid.tscn" id="6_x3tut"]
+[ext_resource type="PackedScene" uid="uid://chtsrdeyj0c2s" path="res://Scenes/MissionEntry/Rewards/mission_reward_entry_map.tscn" id="7_bt1kv"]
 [ext_resource type="Texture2D" uid="uid://cv0vjxncl4653" path="res://Images/Missions/T_Swirl_Flowmap.png" id="7_glr3s"]
 [ext_resource type="PackedScene" uid="uid://doqd0pil1e51r" path="res://Scenes/Desktop/Views/Extra/venturesBar.tscn" id="7_tn4dx"]
+[ext_resource type="PackedScene" uid="uid://cj5lmg0ctmap7" path="res://Scenes/MissionEntry/BeastRewards/mission_reward_entry_beast_map.tscn" id="8_5svkw"]
 [ext_resource type="Texture2D" uid="uid://diyph5qafrk1q" path="res://Images/Missions/T_StormSwirlNormal.png" id="8_nt3sa"]
 [ext_resource type="Script" uid="uid://cf1wi6mkqvf8" path="res://Scripts/ShaderHook.cs" id="9_f6rry"]
+[ext_resource type="Texture2D" uid="uid://bugl5pyr0s7op" path="res://Images/InterfaceIcons/FNIconLib/T_UI_IconLibrary_Reset_128.png" id="11_5svkw"]
 [ext_resource type="Script" uid="uid://xl6hodssfg7i" path="res://Scripts/UserInterface/ListEntries/MissionEntry.cs" id="12_fhmuw"]
 [ext_resource type="Texture2D" uid="uid://uip5g34801wx" path="res://Images/Wallpapers/Fortnite_-_Unknown_Location.png" id="13_ojt1p"]
 [ext_resource type="Shader" uid="uid://dwr30ie6yoste" path="res://Shaders/AdaptivePanel.tres" id="14_puat1"]
@@ -112,7 +117,7 @@ grow_vertical = 2
 theme_override_constants/margin_bottom = 1
 script = ExtResource("1_5rs2q")
 minZoom = 0.25
-theaterPadding = 800.0
+theaterPadding = 1500.0
 scrollBox = NodePath("HSplitContainer/Map/PanelContainer/ScrollContainer")
 mapInputSource = NodePath("HSplitContainer/Map/PanelContainer/ScrollContainer/MapInput")
 mapBox = NodePath("HSplitContainer/Map/PanelContainer/ScrollContainer/MapInput/MapBox")
@@ -176,9 +181,75 @@ grow_vertical = 2
 texture = ExtResource("4_7v5cx")
 expand_mode = 3
 
+[node name="RecycleContainer" parent="HSplitContainer/Rewards/VBoxContainer/ToDoList/VBoxContainer/To-Do List (0)" parent_id_path=PackedInt32Array(1403873334, 1998254745) index="0" unique_id=1605804328]
+recycleEntryScene = ExtResource("4_q6jsn")
+
+[node name="BeastRecycleContainer" parent="HSplitContainer/Rewards/VBoxContainer/ToDoList/VBoxContainer/To-Do List Beast" parent_id_path=PackedInt32Array(1403873334, 1718117675) index="0" unique_id=494502079]
+recycleEntryScene = ExtResource("5_t8npv")
+
 [node name="AllRewards" parent="HSplitContainer/Rewards/VBoxContainer" unique_id=454438386 instance=ExtResource("3_7v5cx")]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="All" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards" index="0" unique_id=887790858 node_paths=PackedStringArray("filterPower", "filterPowerContainer", "zoneFilters")]
+theme_override_constants/margin_top = 30
+filterPower = NodePath("../../../../Map/MarginContainer/HBoxContainer/Playable/CheckButton")
+filterPowerContainer = NodePath("../../../../Map/MarginContainer/HBoxContainer/Playable")
+zoneFilters = [NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab2/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab3/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab4/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab5/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab6/CheckButton")]
+
+[node name="HBoxContainer2" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/All/VBoxContainer" parent_id_path=PackedInt32Array(454438386, 887790858, 2044151659) index="0" unique_id=1059635475]
+visible = false
+
+[node name="FilterPlayable-Panel" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/All/VBoxContainer/HBoxContainer2/PlayableContainer" parent_id_path=PackedInt32Array(454438386, 2011059894) index="0" unique_id=953321111]
+visible = false
+
+[node name="RecycleContainer" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/All/VBoxContainer/VBoxContainer/MarginContainer/ScrollContainer2" parent_id_path=PackedInt32Array(454438386, 887790858, 749997421) index="0" unique_id=1155007216]
+recycleEntryScene = ExtResource("7_bt1kv")
+
+[node name="AllBeast" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards" index="1" unique_id=1299315515 node_paths=PackedStringArray("filterPower", "zoneFilters")]
+theme_override_constants/margin_top = 30
+filterPower = NodePath("../../../../Map/MarginContainer/HBoxContainer/Playable/CheckButton")
+zoneFilters = [NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab2/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab3/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab4/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab5/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab6/CheckButton")]
+
+[node name="HBoxContainer2" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer" parent_id_path=PackedInt32Array(454438386, 2044151659) index="0" unique_id=2084678876]
+visible = false
+
+[node name="LocateContainer" type="MarginContainer" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/HBoxContainer2" index="2" unique_id=1767206119]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+
+[node name="Locate" type="CheckButton" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/HBoxContainer2/LocateContainer" unique_id=934250185]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+tooltip_text = "Highlight Missions on Mission Map"
+mouse_filter = 1
+theme_type_variation = &"EmptySquareCheckButton"
+button_pressed = true
+icon_alignment = 1
+expand_icon = true
+
+[node name="TextureRect" type="TextureRect" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/HBoxContainer2/LocateContainer/Locate" unique_id=1202012762]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = 3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_7v5cx")
+expand_mode = 3
+
+[node name="ZoneFilters" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/VBoxContainer/MarginContainer2/VBoxContainer/HBoxContainer3" parent_id_path=PackedInt32Array(454438386, 1960802790) index="0" unique_id=348498989]
+visible = false
+
+[node name="VSeparator" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/VBoxContainer/MarginContainer2/VBoxContainer/HBoxContainer3" parent_id_path=PackedInt32Array(454438386, 1960802790) index="1" unique_id=1091204744]
+visible = false
+
+[node name="RecycleContainer" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/VBoxContainer/MarginContainer" parent_id_path=PackedInt32Array(454438386, 1513377394) index="0" unique_id=1482764943]
+recycleEntryScene = ExtResource("8_5svkw")
 
 [node name="SharedHeader" type="HBoxContainer" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards" unique_id=522174600]
 custom_minimum_size = Vector2(0, 28)
@@ -238,7 +309,6 @@ layout_mode = 2
 tooltip_text = "Highlight Missions on Mission Map"
 mouse_filter = 1
 theme_type_variation = &"EmptySquareCheckButton"
-button_pressed = true
 icon_alignment = 1
 expand_icon = true
 
@@ -256,60 +326,6 @@ grow_vertical = 2
 texture = ExtResource("4_7v5cx")
 expand_mode = 3
 
-[node name="All" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards" index="1" unique_id=887790858 node_paths=PackedStringArray("filterPower", "filterPowerContainer", "zoneFilters")]
-theme_override_constants/margin_top = 30
-filterPower = NodePath("../../../../Map/MarginContainer/HBoxContainer/Playable/CheckButton")
-filterPowerContainer = NodePath("../../../../Map/MarginContainer/HBoxContainer/Playable")
-zoneFilters = [NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab2/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab3/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab4/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab5/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab6/CheckButton")]
-
-[node name="HBoxContainer2" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/All/VBoxContainer" parent_id_path=PackedInt32Array(454438386, 887790858, 2044151659) index="0" unique_id=1059635475]
-visible = false
-
-[node name="FilterPlayable-Panel" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/All/VBoxContainer/HBoxContainer2/PlayableContainer" parent_id_path=PackedInt32Array(454438386, 2011059894) index="0" unique_id=953321111]
-visible = false
-
-[node name="AllBeast" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards" index="2" unique_id=1299315515 node_paths=PackedStringArray("filterPower", "zoneFilters")]
-theme_override_constants/margin_top = 30
-filterPower = NodePath("../../../../Map/MarginContainer/HBoxContainer/Playable/CheckButton")
-zoneFilters = [NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab2/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab3/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab4/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab5/CheckButton"), NodePath("../../../../Map/MarginContainer/HBoxContainer/ZoneTabBar/HBoxContainer/Tab6/CheckButton")]
-
-[node name="HBoxContainer2" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer" parent_id_path=PackedInt32Array(454438386, 2044151659) index="0" unique_id=2084678876]
-visible = false
-
-[node name="LocateContainer" type="MarginContainer" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/HBoxContainer2" index="2" unique_id=1767206119]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-
-[node name="Locate" type="CheckButton" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/HBoxContainer2/LocateContainer" unique_id=934250185]
-custom_minimum_size = Vector2(28, 0)
-layout_mode = 2
-tooltip_text = "Highlight Missions on Mission Map"
-mouse_filter = 1
-theme_type_variation = &"EmptySquareCheckButton"
-button_pressed = true
-icon_alignment = 1
-expand_icon = true
-
-[node name="TextureRect" type="TextureRect" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/HBoxContainer2/LocateContainer/Locate" unique_id=1202012762]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = 1.0
-offset_top = 3.0
-offset_bottom = -3.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("4_7v5cx")
-expand_mode = 3
-
-[node name="ZoneFilters" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/VBoxContainer/MarginContainer2/VBoxContainer/HBoxContainer3" parent_id_path=PackedInt32Array(454438386, 1960802790) index="0" unique_id=348498989]
-visible = false
-
-[node name="VSeparator" parent="HSplitContainer/Rewards/VBoxContainer/AllRewards/AllBeast/VBoxContainer/VBoxContainer/MarginContainer2/VBoxContainer/HBoxContainer3" parent_id_path=PackedInt32Array(454438386, 1960802790) index="1" unique_id=1091204744]
-visible = false
-
 [node name="Map" type="VBoxContainer" parent="HSplitContainer" unique_id=2005614833]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -321,6 +337,14 @@ theme_override_constants/margin_right = 3
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HSplitContainer/Map/MarginContainer" unique_id=1942187924]
 layout_mode = 2
+
+[node name="Button" type="Button" parent="HSplitContainer/Map/MarginContainer/HBoxContainer" unique_id=673028421]
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+theme_type_variation = &"LargeButton"
+theme_override_constants/icon_max_width = 18
+icon = ExtResource("11_5svkw")
+icon_alignment = 1
 
 [node name="Playable" type="PanelContainer" parent="HSplitContainer/Map/MarginContainer/HBoxContainer" unique_id=1856487330]
 layout_mode = 2
@@ -855,6 +879,7 @@ expand_mode = 1
 flip_h = true
 
 [connection signal="toggled" from="HSplitContainer/Rewards/VBoxContainer/AllRewards/SharedHeader/PlayableContainer/FilterPlayable-Panel/CheckButton" to="HSplitContainer/Rewards/VBoxContainer/AllRewards/SharedHeader/PlayableContainer/FilterPlayable-Panel" method="set_pressed"]
+[connection signal="pressed" from="HSplitContainer/Map/MarginContainer/HBoxContainer/Button" to="." method="CheckMissions"]
 [connection signal="toggled" from="HSplitContainer/Map/MarginContainer/HBoxContainer/Playable/CheckButton/CheckButton" to="HSplitContainer/Map/MarginContainer/HBoxContainer/Playable/CheckButton" method="set_pressed"]
 [connection signal="BackgroundChanged" from="HSplitContainer/Map/PanelContainer/Overlays/MissionPreview" to="HSplitContainer/Map/PanelContainer/Overlays/MissionPreview/BGTexture" method="set_texture"]
 [connection signal="BackgroundVisible" from="HSplitContainer/Map/PanelContainer/Overlays/MissionPreview" to="HSplitContainer/Map/PanelContainer/Overlays/MissionPreview/BGTexture" method="set_visible"]

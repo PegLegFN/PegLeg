@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://cdd28yslxi2yl"]
+
+[ext_resource type="PackedScene" uid="uid://7adejvf1okhb" path="res://Scenes/MissionEntry/BeastRewards/mission_reward_entry_beast_todo.tscn" id="1_s8h6x"]
+[ext_resource type="Shader" uid="uid://bm10xu01bs2lp" path="res://Shaders/MissionPing.gdshader" id="2_1cnrx"]
+[ext_resource type="Shader" uid="uid://cy6bew7uegfyu" path="res://Shaders/RewardItem.gdshader" id="2_yn863"]
+[ext_resource type="Texture2D" uid="uid://b4bvadxmolhkq" path="res://Images/InterfaceIcons/BanjoPlaceholders/T-Icon-Weapons-SK-SCAR-L.png" id="3_1cnrx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p80pf"]
+shader = ExtResource("2_1cnrx")
+
+[sub_resource type="Gradient" id="Gradient_4njum"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_mwnar"]
+gradient = SubResource("Gradient_4njum")
+width = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yn863"]
+resource_local_to_scene = true
+shader = ExtResource("2_yn863")
+shader_parameter/ControlSize = Vector2(25, 25)
+shader_parameter/CornerRadius = 3.0
+shader_parameter/Fit = true
+shader_parameter/IsHero = false
+shader_parameter/IsSchematic = false
+shader_parameter/IsPack = false
+shader_parameter/IsChoice = false
+shader_parameter/MainIcon = ExtResource("3_1cnrx")
+shader_parameter/AltRarity = Color(0.66, 0, 0.594, 1)
+shader_parameter/AltHero = false
+shader_parameter/AltSchematic = false
+shader_parameter/AltPack = false
+shader_parameter/HeroBeamsOnly = false
+shader_parameter/ChoiceShift = 0.0
+shader_parameter/HideRarity = true
+shader_parameter/HideBar = false
+
+[node name="MissionRewardEntry" unique_id=512148745 instance=ExtResource("1_s8h6x")]
+invertMapSelection = true
+
+[node name="SelectionPing" type="TextureRect" parent="MissionEntry/HBoxContainer/MarginContainer2/HBoxContainer/Icon" parent_id_path=PackedInt32Array(189692744) index="1" unique_id=1414073107]
+visible = false
+self_modulate = Color(1, 0.9416766, 0, 1)
+material = SubResource("ShaderMaterial_p80pf")
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = SubResource("GradientTexture1D_mwnar")
+expand_mode = 1
+
+[node name="Icon" parent="MissionEntry/HBoxContainer/MarginContainer/MarginContainer/HBoxContainer/MarginContainer/MissionCollectionHighlightItem" parent_id_path=PackedInt32Array(357313288) index="0" unique_id=68041144]
+material = SubResource("ShaderMaterial_yn863")
+
+[connection signal="IsMapSelected" from="MissionEntry" to="MissionEntry/HBoxContainer/MarginContainer2/HBoxContainer/Icon/SelectionPing" method="set_visible"]
+
+[editable path="MissionEntry/HBoxContainer/MarginContainer/MarginContainer/HBoxContainer/MarginContainer/MissionCollectionHighlightItem"]

@@ -4,15 +4,31 @@
 [ext_resource type="Texture2D" uid="uid://do4s2kcsaudnl" path="res://Images/Missions/HexStamp.tga" id="2_8rmbu"]
 [ext_resource type="Shader" uid="uid://c3qwcfcbb4u0a" path="res://Shaders/MissionHexCloudBlit.gdshader" id="3_we6eg"]
 [ext_resource type="Shader" uid="uid://cv5xt7qo0g6w7" path="res://Shaders/MissionHexBiomeBlit.gdshader" id="4_8rmbu"]
+[ext_resource type="Texture2D" uid="uid://nc80jqhovuc5" path="res://Images/Missions/Tiles/Tile_City.tres" id="5_8u03e"]
 [ext_resource type="PackedScene" uid="uid://cxeel4f7ncwoi" path="res://Scenes/MissionEntry/mission_entry_hex.tscn" id="5_eix2o"]
 [ext_resource type="Shader" uid="uid://cp5nmpscp3y0j" path="res://Shaders/MissionStormClouds.gdshader" id="6_4qtbb"]
+[ext_resource type="Texture2D" uid="uid://dwb1t4umc402b" path="res://Images/Missions/Tiles/Tile_Forest.tres" id="6_fecgf"]
 [ext_resource type="Shader" uid="uid://dbqvlmpw4drmm" path="res://Shaders/MissionBiomes.gdshader" id="6_we6eg"]
 [ext_resource type="Texture2D" uid="uid://dh3sechhtdvue" path="res://Images/Missions/T_StormCloudDetail01_M.png" id="7_8u03e"]
+[ext_resource type="Texture2D" uid="uid://xjwhbe7dpvjc" path="res://Images/Missions/Tiles/Tile_Grasslands.tres" id="7_bgmce"]
 [ext_resource type="Texture2D" uid="uid://b0xsnmot53y1w" path="res://Images/AppIcons/PegLegIcon432BG.png" id="7_we6eg"]
 [ext_resource type="Texture2D" uid="uid://4e28scn244ie" path="res://Images/Missions/T_StormCloudDetail01_N.png" id="8_fecgf"]
+[ext_resource type="Texture2D" uid="uid://cic7i5jmfjub1" path="res://Images/Missions/Tiles/Tile_Suburbs.tres" id="8_qs7cl"]
 [ext_resource type="Texture2D" uid="uid://cv0vjxncl4653" path="res://Images/Missions/T_Swirl_Flowmap.png" id="9_bgmce"]
+[ext_resource type="Texture2D" uid="uid://bld3r30t1xm7i" path="res://Images/Missions/Tiles/Tile_Route99.tres" id="9_fecgf"]
+[ext_resource type="Texture2D" uid="uid://dfqkx01ey33fj" path="res://Images/Missions/Tiles/Tile_Industrial.tres" id="10_bgmce"]
 [ext_resource type="Texture2D" uid="uid://diyph5qafrk1q" path="res://Images/Missions/T_StormSwirlNormal.png" id="10_qs7cl"]
 [ext_resource type="Script" uid="uid://cf1wi6mkqvf8" path="res://Scripts/ShaderHook.cs" id="11_50id2"]
+[ext_resource type="Texture2D" uid="uid://cvatxejrm3ugc" path="res://Images/Missions/Tiles/Tile_Lake.tres" id="11_lb6rb"]
+[ext_resource type="Texture2D" uid="uid://cr0npdi3vppyo" path="res://Images/Missions/Tiles/Tile_Suburbs_A.tres" id="11_ov04u"]
+[ext_resource type="Texture2D" uid="uid://cwxfb1m30j4xt" path="res://Images/Missions/Tiles/Tile_Mushroom.tres" id="12_ov04u"]
+[ext_resource type="Texture2D" uid="uid://bu3ew4xxgxx4a" path="res://Images/Missions/Tiles/Tile_Tropical.tres" id="13_bo7f0"]
+[ext_resource type="Texture2D" uid="uid://c7mm0rhyqpn85" path="res://Images/Missions/Tiles/Tile_GhostTown.tres" id="14_f6yu0"]
+[ext_resource type="Texture2D" uid="uid://ltwc5xpbdk8b" path="res://Images/Missions/Tiles/Tile_Desert.tres" id="15_apwe6"]
+[ext_resource type="Texture2D" uid="uid://dj45ym6ecw5pl" path="res://Images/Missions/Tiles/Tile_Forest_W.tres" id="17_k41bn"]
+[ext_resource type="Texture2D" uid="uid://1l3kp26oj6u7" path="res://Images/Missions/Tiles/Tile_Suburbs_W.tres" id="18_mpc2x"]
+[ext_resource type="Texture2D" uid="uid://c42iwig4sco4s" path="res://Images/Missions/Tiles/Tile_WinterFacility.tres" id="19_k5v2k"]
+[ext_resource type="Texture2D" uid="uid://7cs5kud3ucop" path="res://Images/Missions/Tiles/Tile_WinterTown.tres" id="20_kqmdp"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ll5e3"]
 shader = ExtResource("3_we6eg")
@@ -54,6 +70,7 @@ resource_local_to_scene = true
 shader = ExtResource("6_4qtbb")
 shader_parameter/ControlSize = Vector2(870, 537)
 shader_parameter/offset = Vector2(0, 0)
+shader_parameter/scale = 1.0
 shader_parameter/noise = SubResource("NoiseTexture2D_vo5os")
 shader_parameter/swirl = ExtResource("10_qs7cl")
 shader_parameter/flow = ExtResource("9_bgmce")
@@ -74,7 +91,7 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 metadata/_snap_enabled = true
 
-[node name="Theater" type="Control" unique_id=1048263427 node_paths=PackedStringArray("cloudTarget", "biomeTarget", "missionNodeParent")]
+[node name="Theater" type="Control" unique_id=1048263427 node_paths=PackedStringArray("cloudTarget", "biomeTarget", "tileParent", "missionNodeParent")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 870.0
@@ -85,7 +102,7 @@ testTargetCat = "c"
 envPaddingFactor = 0.5
 envDownsampling = 8
 envBlitTexture = ExtResource("2_8rmbu")
-envCellSize = Vector2(126, 110)
+envCellSize = Vector2(126, 105)
 envOffset = Vector2(128, 128)
 cloudBlitMat = SubResource("ShaderMaterial_ll5e3")
 cloudTarget = NodePath("StormClouds")
@@ -102,7 +119,7 @@ defaultBiomeMap = Dictionary[String, String]({
 })
 biomeRules = Dictionary[String, PackedStringArray]({
 "Autumn": PackedStringArray("Lakeside", "Autumn"),
-"Grass": PackedStringArray("Grasslands", "The City", "^City$", "The Forest", "^Forest$", "Industrial Park", "^Suburbs$", "The Mansion", "Storm Shield", "Homebase"),
+"Grass": PackedStringArray("Grasslands", "The City", "^City$", "The Forest", "^Forest$", "Industrial Park", "The Suburbs", "^Suburbs$", "The Mansion", "Storm Shield", "Homebase"),
 "Sand": PackedStringArray("Desert", "Ghost Town", "Route 99"),
 "Snow": PackedStringArray("Boreal Base", "Chilly Cove", "Crackshot", "BP_ZT_TheForestWinter_C"),
 "Spooky": PackedStringArray("The Portal", "Storm King", "Haunted", "Shady Acres", "The Swamps"),
@@ -110,7 +127,7 @@ biomeRules = Dictionary[String, PackedStringArray]({
 })
 biomeColours = Dictionary[String, Color]({
 "Autumn": Color(0.75, 0.34705883, 0.011764705, 1),
-"Grass": Color(0, 0.546875, 0.026461668, 1),
+"Grass": Color(0.24914655, 0.4296875, 0.093881294, 1),
 "Sand": Color(0.61328125, 0.5813906, 0.294375, 1),
 "Snow": Color(0.6640625, 0.6640625, 0.6640625, 1),
 "Spooky": Color(0.4671263, 0.2081495, 0.6171875, 1),
@@ -118,6 +135,27 @@ biomeColours = Dictionary[String, Color]({
 })
 biomeBlitMat = SubResource("ShaderMaterial_n21cm")
 biomeTarget = NodePath("Biomes")
+tileDecorRules = Dictionary[String, PackedStringArray]({
+"Tile_City": PackedStringArray("City"),
+"Tile_Desert": PackedStringArray("Desert"),
+"Tile_Forest": PackedStringArray("The Forest", "^Forest$"),
+"Tile_Forest_W": PackedStringArray("BP_ZT_TheForestWinter_C"),
+"Tile_GhostTown": PackedStringArray("Ghost Town"),
+"Tile_Grasslands": PackedStringArray("Grasslands"),
+"Tile_Industrial": PackedStringArray("Industrial Park"),
+"Tile_Lake": PackedStringArray("Lakeside"),
+"Tile_Mushroom": PackedStringArray("Autumn Foothills"),
+"Tile_Route99": PackedStringArray("Route 99"),
+"Tile_Suburbs": PackedStringArray("^Suburbs$", "The Suburbs"),
+"Tile_Suburbs_A": PackedStringArray("Autumn Suburbs"),
+"Tile_Suburbs_W": PackedStringArray("Crackshot"),
+"Tile_Tropical": PackedStringArray("Tropical"),
+"Tile_WinterFacility": PackedStringArray("Boreal"),
+"Tile_WinterTown": PackedStringArray("Chilly")
+})
+tileDecorTextures = Array[Texture2D]([ExtResource("6_fecgf"), ExtResource("7_bgmce"), ExtResource("8_qs7cl"), ExtResource("5_8u03e"), ExtResource("10_bgmce"), ExtResource("11_lb6rb"), ExtResource("11_ov04u"), ExtResource("9_fecgf"), ExtResource("12_ov04u"), ExtResource("13_bo7f0"), ExtResource("14_f6yu0"), ExtResource("15_apwe6"), ExtResource("17_k41bn"), ExtResource("18_mpc2x"), ExtResource("19_k5v2k"), ExtResource("20_kqmdp")])
+tileParent = NodePath("Tiles")
+tileSize = Vector2(126, 105)
 missionNodeScene = ExtResource("5_eix2o")
 missionNodeParent = NodePath("Missions")
 
@@ -138,13 +176,15 @@ syncControlSize = true
 metadata/_edit_lock_ = true
 
 [node name="Tiles" type="Control" parent="." unique_id=1134178007]
+y_sort_enabled = true
 anchors_preset = 0
 offset_left = 128.0
-offset_top = 128.0
+offset_top = 110.0
 offset_right = 128.0
-offset_bottom = 128.0
+offset_bottom = 110.0
 
 [node name="Missions" type="Control" parent="." unique_id=994529228]
+z_index = 1
 anchors_preset = 0
 offset_left = 128.0
 offset_top = 128.0

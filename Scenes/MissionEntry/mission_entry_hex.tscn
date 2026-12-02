@@ -17,23 +17,23 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g48d7"]
 shader = ExtResource("2_4njum")
 
-[sub_resource type="Gradient" id="Gradient_4njum"]
+[sub_resource type="Gradient" id="Gradient_vsb2e"]
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_4njum"]
-gradient = SubResource("Gradient_4njum")
+gradient = SubResource("Gradient_vsb2e")
 width = 1
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6q0pf"]
 shader = ExtResource("4_sasnl")
-shader_parameter/inset = 0.0
+shader_parameter/inset = 0.30000001425
 shader_parameter/shade = 0.0
-shader_parameter/shadeAlpha = 0.350000016625
+shader_parameter/shadeAlpha = 0.6000000285
 shader_parameter/base = 0.0
-shader_parameter/scalar = 2.0
-shader_parameter/power = 2.0
+shader_parameter/scalar = 2.1
+shader_parameter/power = 2.5
 
 [node name="MissionEntryHex" type="MarginContainer" unique_id=649549700]
-custom_minimum_size = Vector2(126, 110)
+custom_minimum_size = Vector2(126, 105)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -42,7 +42,7 @@ anchor_bottom = 0.5
 offset_left = -63.0
 offset_top = -63.0
 offset_right = 63.0
-offset_bottom = 47.0
+offset_bottom = 42.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -52,7 +52,6 @@ minibossIcon = ExtResource("2_umvap")
 fireIcon = ExtResource("3_umvap")
 waterIcon = ExtResource("4_vsb2e")
 natureIcon = ExtResource("5_18vkm")
-fallbackIcon = ExtResource("6_vsb2e")
 
 [node name="SelectionPing" type="TextureRect" parent="." unique_id=328298727]
 visible = false
@@ -67,7 +66,7 @@ expand_mode = 1
 
 [node name="Icon" type="TextureRect" parent="." unique_id=1609328616]
 material = SubResource("ShaderMaterial_6q0pf")
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -78,11 +77,13 @@ stretch_mode = 5
 
 [node name="AlertType" type="TextureRect" parent="Icon" unique_id=1831590389]
 material = SubResource("ShaderMaterial_6q0pf")
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
+offset_left = -10.0
+offset_top = 10.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 8
@@ -99,11 +100,13 @@ script = ExtResource("6_sasnl")
 visible = false
 self_modulate = Color(0, 1, 0, 1)
 material = SubResource("ShaderMaterial_6q0pf")
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
+offset_left = -10.0
+offset_top = 10.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 8
@@ -123,7 +126,9 @@ hoverLineSize = 5
 pressLineSize = 5
 
 [connection signal="AlertIconChanged" from="." to="Icon/AlertType" method="set_texture"]
+[connection signal="HighlightFadeChanged" from="." to="." method="set_modulate"]
 [connection signal="IconChanged" from="." to="Icon" method="set_texture"]
+[connection signal="IsMapSelected" from="." to="SelectionPing" method="set_visible"]
 [connection signal="MissionComplete" from="." to="Icon/AlertType/InvertVisible" method="EmitInverted"]
 [connection signal="MissionComplete" from="." to="Icon/AlertComplete" method="set_visible"]
 [connection signal="InvertedValue" from="Icon/AlertType/InvertVisible" to="Icon/AlertType" method="set_visible"]

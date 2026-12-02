@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://chtsrdeyj0c2s"]
+
+[ext_resource type="PackedScene" uid="uid://bxxycun2kva7" path="res://Scenes/MissionEntry/Rewards/mission_reward_entry.tscn" id="1_wr7a1"]
+[ext_resource type="Shader" uid="uid://bm10xu01bs2lp" path="res://Shaders/MissionPing.gdshader" id="2_7qgwf"]
+[ext_resource type="Shader" uid="uid://cy6bew7uegfyu" path="res://Shaders/RewardItem.gdshader" id="2_kl6yn"]
+[ext_resource type="Texture2D" uid="uid://b4bvadxmolhkq" path="res://Images/InterfaceIcons/BanjoPlaceholders/T-Icon-Weapons-SK-SCAR-L.png" id="3_7qgwf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ecj3t"]
+shader = ExtResource("2_7qgwf")
+
+[sub_resource type="Gradient" id="Gradient_wukhb"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_7bhni"]
+gradient = SubResource("Gradient_wukhb")
+width = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kl6yn"]
+resource_local_to_scene = true
+shader = ExtResource("2_kl6yn")
+shader_parameter/ControlSize = Vector2(26, 26)
+shader_parameter/CornerRadius = 3.0
+shader_parameter/Fit = true
+shader_parameter/IsHero = false
+shader_parameter/IsSchematic = false
+shader_parameter/IsPack = false
+shader_parameter/IsChoice = false
+shader_parameter/MainIcon = ExtResource("3_7qgwf")
+shader_parameter/AltRarity = Color(0.66, 0, 0.594, 1)
+shader_parameter/AltHero = false
+shader_parameter/AltSchematic = false
+shader_parameter/AltPack = false
+shader_parameter/HeroBeamsOnly = false
+shader_parameter/ChoiceShift = 0.0
+shader_parameter/HideRarity = true
+shader_parameter/HideBar = false
+
+[node name="MissionRewardEntry" unique_id=512148745 instance=ExtResource("1_wr7a1")]
+invertMapSelection = true
+
+[node name="SelectionPing" type="TextureRect" parent="MissionEntry/HBoxContainer/MarginContainer4/HBoxContainer/Icon" parent_id_path=PackedInt32Array(189692744) index="1" unique_id=1936930753]
+visible = false
+self_modulate = Color(1, 0.9416766, 0, 1)
+material = SubResource("ShaderMaterial_ecj3t")
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = SubResource("GradientTexture1D_7bhni")
+expand_mode = 1
+
+[node name="Icon" parent="MissionEntry/HBoxContainer/MarginContainer/MarginContainer/HBoxContainer/MarginContainer/MissionCollectionHighlightItem" parent_id_path=PackedInt32Array(357313288) index="0" unique_id=68041144]
+material = SubResource("ShaderMaterial_kl6yn")
+
+[connection signal="IsMapSelected" from="MissionEntry" to="MissionEntry/HBoxContainer/MarginContainer4/HBoxContainer/Icon/SelectionPing" method="set_visible"]
+
+[editable path="MissionEntry/HBoxContainer/MarginContainer/MarginContainer/HBoxContainer/MarginContainer/MissionCollectionHighlightItem"]

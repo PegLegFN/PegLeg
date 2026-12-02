@@ -626,13 +626,13 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 
 		emptyContent?.Visible = rewards.Count == 0;
 
+		FiltersChanged?.Invoke();
+
 		newMissionList?.UpdateList();
 		if (missionList is null)
 			return;
 		missionList.UpdateList(true);
 		missionList.Visible = true;
-
-		FiltersChanged?.Invoke();
 	}
 
 	void BulkAddToDoList()
