@@ -10,7 +10,7 @@ void vertex() {
 // credit to bemyak on the Godot forum
 //https://forum.godotengine.org/t/simple-texture-rotation-shader/24198/3
 vec2 rotateUV(vec2 uv, vec2 pivot, float rotation) {
-	float cosa = cos(rotation);
+    float cosa = cos(rotation);
 	float sina = sin(rotation);
 	uv -= pivot;
 	return vec2(

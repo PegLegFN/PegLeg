@@ -65,7 +65,7 @@ namespace WixSharpTesting
                             }
                         )
                     ),
-                    new InstalledFileAction("PegLeg.exe", "")
+                    new InstalledFileAction("PegLegExe", "")
                     {
                         Id = "Start_App",
                         Step = Step.InstallFinalize,

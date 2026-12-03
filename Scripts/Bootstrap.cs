@@ -13,7 +13,7 @@ public partial class Bootstrap : Node
 	public const string processLockPath = "user://pid";
 	const string pipeName = "PegLegPipe";
 	const int majorPackageVersion = 4;
-	const int minorPackageVersion = 2;
+	const int minorPackageVersion = 1;
 
 	public static event Action OnBootComplete;
 

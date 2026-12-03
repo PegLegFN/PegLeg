@@ -225,7 +225,7 @@ public partial class GameItemUpgrader : Control
 				nextLevelLabel.Text = $"Level {level + 2}";
 				nextTierDisplay.SetTier(maxDisplayTier);
 				nextTierDisplay.SetMaxTier(maxDisplayTier);
-				nextTierDisplay.SetSuperchargedTier(((currentItem.attributes?["max_level_bonus"]?.GetValue<int>() ?? 0) + 2) / 2);
+				nextTierDisplay.SetSuperchargedTier((currentItem.attributes?["max_level_bonus"]?.GetValue<int>() ?? 0) + 2 / 2);
 			}
 			else
 			{
