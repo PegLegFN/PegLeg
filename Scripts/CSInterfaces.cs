@@ -16,10 +16,10 @@ public interface IListEntry<T> : IListEntry
 	IListProvider<T> CurrentListProvider { get; protected set; }
 	void IListEntry.SetListProvider(IListProvider provider)
 	{
-		if (CurrentListProvider == provider || provider is not IListProvider<T> typed)
+		if (CurrentListProvider == provider)
 			return;
-		CurrentListProvider = typed;
-		if (CurrentListProvider.List is IList<T> list)
+		CurrentListProvider = provider as IListProvider<T>;
+		if (CurrentListProvider?.List is IList<T> list && CurrentIndexTarget >= 0 && CurrentIndexTarget < list.Count)
 			SetListEntryValue(list[CurrentIndexTarget]);
 		else
 			ClearListEntry();

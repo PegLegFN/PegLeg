@@ -1,7 +1,8 @@
-using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
+using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -55,7 +56,36 @@ public static partial class PLSearch
 		FullSearchQuery,
 		SearchQuery
 	}
-	public record Instruction(int index, InstructionOperation operation, JsonNode meta = null, int endIndex = -1, bool inverted = false);
+
+	// There's actually more arguments than amount of my brain cells (Hiro420)
+	public record Instruction(int index, InstructionOperation operation, int endIndex = -1, bool inverted = false, string term = null, PathSegment[] path = null, StringCheck check = default, float? minValue = null, float? maxValue = null, int groupEnd = -1);
+
+	public readonly record struct PathSegment(string Key, int Index, bool FromEnd)
+	{
+		public static PathSegment Parse(string key)
+		{
+			bool fromEnd = key.StartsWith('^');
+			return new(key, int.TryParse(key.AsSpan(fromEnd ? 1 : 0), out int index) ? index : -1, fromEnd);
+		}
+	}
+
+	public readonly record struct StringCheck(string Content, bool Starts, bool Ends)
+	{
+		public static StringCheck Parse(string check) => check.Length <= 2 ? default : new(check[1..^1], check.EndsWith('\''), check.StartsWith('\''));
+
+		public bool Matches(string source)
+		{
+			if (source is null || Content is null)
+				return false;
+			if (Starts && Ends)
+				return source.Contains(Content);
+			if (Ends)
+				return source.EndsWith(Content);
+			if (Starts)
+				return source.StartsWith(Content);
+			return source == Content;
+		}
+	}
 
 	public static JsonObject CreateSearchObject(string[] searchTags) => new() { ["searchTags"] = new JsonArray([.. searchTags]) };
 	public static Instruction[] GenerateSearchInstructions(string fromText) =>
@@ -85,6 +115,8 @@ public static partial class PLSearch
 		EvaluateRegexMatches(fromText, match =>
 		{
 			var validGroups = match.Groups.Values.Where(g => g.Name != "0" && !string.IsNullOrEmpty(g.Value)).ToArray();
+			if (validGroups.Length == 0)
+				return;
 			var firstGroup = validGroups[0];
 
 			bool isInverted = false;
@@ -92,100 +124,58 @@ public static partial class PLSearch
 			{
 				if (firstGroup.Value == "!")
 					isInverted = true;
+				if (validGroups.Length < 2)
+				{
+					partialFailText += $"Parsing failure at line {firstGroup.Index}: \"{firstGroup.Value}\"\n";
+					return;
+				}
 				firstGroup = validGroups[1];
 			}
 
 
 			//GD.Print($"Checking \"{match.Value}\" ({firstGroup.Name}:{firstGroup.Value})");
-			JsonObject meta;
+			int endIndex = firstGroup.Index + firstGroup.Length - 1;
 			switch (firstGroup.Name)
 			{
 				case "TextQuery":
 					if (instructions.Any(i => i.index == firstGroup.Index))
 						return;
-					meta = new()
-					{
-						["varPath"] = match.Groups["TQVar"].Value,
-					};
-					string checks = match.Groups["TQVal"].Value;
-					if (checks.StartsWith("["))
-						meta["checks"] = new JsonArray(checks[1..^2].Split(',').Select(c => (JsonNode)c.Trim()).ToArray());
-					else
-						meta["checks"] = new JsonArray() { checks };
-
-					instructions.Add(new(
-						firstGroup.Index,
-						InstructionOperation.TextQuery,
-						meta,
-						firstGroup.Index + firstGroup.Length - 1,
-						isInverted
-					));
-
+					var textPath = ParsePath(match.Groups["TQVar"].Value);
+					var checks = StringCheck.Parse(match.Groups["TQVal"].Value);
+					instructions.Add(new(firstGroup.Index, InstructionOperation.TextQuery, endIndex, isInverted, path: textPath, check: checks));
 					return;
 				case "NumericQuery":
 					if (instructions.Any(i => i.index == firstGroup.Index))
 						return;
 					var valText = match.Groups["NQVal"].Value;
-					meta = new()
-					{
-						["varPath"] = match.Groups["NQVar"].Value,
-					};
-					if (valText.StartsWith(".."))
-					{
-						meta["maxValue"] = JsonNode.Parse(valText[2..]);
-					}
-					else if (valText.EndsWith(".."))
-					{
-						meta["minValue"] = JsonNode.Parse(valText[..^2]);
-					}
-					else if (valText.Contains(".."))
-					{
-						var rangeText = valText.Split("..");
-						meta["minValue"] = JsonNode.Parse(rangeText[0]);
-						meta["maxValue"] = JsonNode.Parse(rangeText[1]);
-
-						if (float.Parse(rangeText[0]) > float.Parse(rangeText[1]))
-						{
-							partialFailText ??= "";
-							partialFailText += $"Parsing failure at line {firstGroup.Index}: \"{firstGroup.Value}\"\n";
-							return;
-						}
-					}
+					float? minValue = null, maxValue = null;
+					int separator = valText.IndexOf("..", StringComparison.Ordinal);
+					if (separator < 0)
+						minValue = maxValue = float.Parse(valText, CultureInfo.InvariantCulture);
 					else
 					{
-						meta["minValue"] = JsonNode.Parse(valText);
-						meta["maxValue"] = JsonNode.Parse(valText);
+						if (separator > 0)
+							minValue = float.Parse(valText.AsSpan(0, separator), CultureInfo.InvariantCulture);
+						if (separator + 2 < valText.Length)
+							maxValue = float.Parse(valText.AsSpan(separator + 2), CultureInfo.InvariantCulture);
 					}
-
-					instructions.Add(new(
-						firstGroup.Index,
-						InstructionOperation.NumericQuery,
-						meta,
-						firstGroup.Index + firstGroup.Length - 1,
-						isInverted
-					));
+					if (minValue > maxValue)
+					{
+						partialFailText ??= "";
+						partialFailText += $"Parsing failure at line {firstGroup.Index}: \"{firstGroup.Value}\"\n";
+						return;
+					}
+					instructions.Add(new(firstGroup.Index, InstructionOperation.NumericQuery, endIndex, isInverted, path: ParsePath(match.Groups["NQVar"].Value), minValue: minValue, maxValue: maxValue));
 					return;
 				case "FullSearchQuery":
 					if (instructions.Any(i => i.index == firstGroup.Index))
 						return;
-					instructions.Add(new(
-						firstGroup.Index,
-						InstructionOperation.FullSearchQuery,
-						firstGroup.Value,
-						firstGroup.Index + firstGroup.Length - 1,
-						isInverted
-					));
+					instructions.Add(new(firstGroup.Index, InstructionOperation.FullSearchQuery, endIndex, isInverted, check: StringCheck.Parse(firstGroup.Value.ToLower())));
 					return;
 				case "SearchQuery":
 					if (instructions.Any(i => i.index == firstGroup.Index))
 						return;
-					instructions.Add(new(
-						firstGroup.Index,
-						InstructionOperation.SearchQuery,
-						firstGroup.Value,
-						firstGroup.Index + firstGroup.Length - 1,
-						isInverted
-					));
+					instructions.Add(new(firstGroup.Index, InstructionOperation.SearchQuery, endIndex, isInverted, term: firstGroup.Value));
 					return;
 				case "Union":
 					instructions.Add(new(firstGroup.Index, InstructionOperation.Union));
@@ -204,264 +194,216 @@ public static partial class PLSearch
 			failureText = partialFailText;
 			return null;
 		}
-		return instructions.ToArray();
+		Instruction[] result = [.. instructions.OrderBy(i => i.index)];
+		Stack<int> groups = new();
+		for (int i = 0; i < result.Length; i++)
+		{
+			if (result[i].operation == InstructionOperation.Push)
+				groups.Push(i);
+			else if (result[i].operation == InstructionOperation.Pop)
+			{
+				if (!groups.TryPop(out int start))
+				{
+					failureText = "Bracket Pattern Failure";
+					return null;
+				}
+				result[start] = result[start] with { groupEnd = i };
+			}
+		}
+		if (groups.Count > 0)
+		{
+			failureText = "Bracket Pattern Failure";
+			return null;
+		}
+		return result;
 	}
 
 	public static bool EvaluateInstructions(Instruction[] instructions, string[] searchTags) =>
-		EvaluateInstructions(instructions, CreateSearchObject(searchTags), out var _, false);
+		EvaluateInstructions(instructions, new SearchTarget(tags: searchTags), out _, false);
 	public static bool EvaluateInstructions(Instruction[] instructions, JsonObject target) =>
-		EvaluateInstructions(instructions, target, out var _, false);
+		EvaluateInstructions(instructions, new SearchTarget(data: target), out _, false);
+	public static bool EvaluateInstructions(Instruction[] instructions, GameItem item) =>
+		EvaluateInstructions(instructions, new SearchTarget(item: item), out _, false);
+	public static bool EvaluateInstructions(Instruction[] instructions, GameItem item, out string output, bool useOutput = true) =>
+		EvaluateInstructions(instructions, new SearchTarget(item: item), out output, useOutput);
+	public static bool EvaluateInstructions(Instruction[] instructions, GameItem item, string[] tags, bool union = false) =>
+		EvaluateInstructions(instructions, new SearchTarget(item: item, tags: tags, union: union), out _, false);
+	public static bool EvaluateInstructions(Instruction[] instructions, JsonObject target, out string output, bool useOutput = true) =>
+		EvaluateInstructions(instructions, new SearchTarget(data: target), out output, useOutput);
 
-	struct SearchState
+	readonly record struct SearchTarget(JsonObject data = null, GameItem item = null, string[] tags = null, bool union = false)
 	{
-		public bool overallResult = true;
-		public bool operationResult = true;
-		public bool union = false;
+		public string Uuid => item is null ? data?["uuid"]?.GetValue<string>() : item.uuid;
+		public string TemplateId => item is null ? data?["templateId"]?.ToString() : item.templateId;
+		public JsonObject Attributes => item is null ? data?["attributes"] as JsonObject : item.attributes;
+		public JsonObject Custom => item is null ? data?["custom"] as JsonObject : item.customData;
 
-		public SearchState() { }
+		JsonArray ItemTags => tags is null || union ? (item is null ? data?["searchTags"] as JsonArray : item.GetSearchTags()) : null;
+
+		public bool MatchesTags(Instruction instruction)
+		{
+			if (tags is not null)
+				foreach (var tag in tags)
+					if (MatchesTag(tag, instruction))
+						return true;
+			if (ItemTags is JsonArray array)
+				foreach (var tag in array)
+					if (MatchesTag(tag?.ToString(), instruction))
+						return true;
+			return false;
+		}
+
+		public JsonNode GetValue(PathSegment[] path)
+		{
+			if (path[0].Key == "searchTags" && tags is not null)
+			{
+				JsonArray combined = [.. tags];
+				if (ItemTags is JsonArray array)
+					foreach (var tag in array)
+						combined.Add(tag?.DeepClone());
+				return EvaluateJsonPath(combined, path.AsSpan(1));
+			}
+			if (item is null)
+				return EvaluateJsonPath(data, path);
+			if (path.Length > 1 && path[0].Key == "template" && path[1].Key == "searchTags")
+				return null;
+			JsonNode root = path[0].Key switch
+			{
+				"uuid" => JsonValue.Create(item.uuid),
+				"templateId" => JsonValue.Create(item.templateId),
+				"quantity" => JsonValue.Create(item.quantity),
+				"attributes" => item.attributes,
+				"custom" => item.customData,
+				"template" => item.template?.rawData,
+				"bundleItem" => item.zcpEquivelent?.template?.rawData,
+				"searchTags" => ItemTags,
+				_ => null
+			};
+			return EvaluateJsonPath(root, path.AsSpan(1));
+		}
 	}
 
-	public static bool EvaluateInstructions(Instruction[] instructions, JsonObject target, out string output, bool useOutput = true)
+	static bool EvaluateInstructions(Instruction[] instructions, SearchTarget target, out string output, bool useOutput)
 	{
 		output = "";
 		if (instructions is null)
 			return true;
-		int currentDepth = 0;
-		int skipUntilIndex = 0;
-		SearchState currentState = new();
-		Stack<SearchState> stateStack = new();
-		foreach (var item in instructions.OrderBy(i => i.index))
+		StringBuilder trace = useOutput ? new() : null;
+		bool result = EvaluateGroup(instructions, target, 0, instructions.Length, trace, 0);
+		if (trace is not null)
+			output = trace.Append("final result: ").Append(result).ToString();
+		return result;
+	}
+
+	static bool EvaluateGroup(Instruction[] instructions, SearchTarget target, int start, int end, StringBuilder trace, int depth)
+	{
+		bool overallResult = true, operationResult = true, union = false;
+		for (int i = start; i < end; i++)
 		{
-			if (!currentState.union && item.operation != InstructionOperation.Union)
+			var instruction = instructions[i];
+			if (instruction.operation == InstructionOperation.Union)
 			{
-				currentState.overallResult &= currentState.operationResult;
+				union = true;
+				AppendTrace(trace, depth, " OR", !overallResult);
+				continue;
 			}
+			if (!union)
+				overallResult &= operationResult;
+			if (!overallResult && trace is null)
+				return false;
 
-			bool skipThisOp = item.index < skipUntilIndex;
-			if (!currentState.overallResult && item.operation != InstructionOperation.Pop)
+			bool skipped = !overallResult || (union && operationResult);
+			bool currentResult = false;
+			if (instruction.operation == InstructionOperation.Push)
 			{
-				skipThisOp = true;
-			}
-			if (currentState.union && currentState.operationResult)
-			{
-				skipThisOp = true;
-			}
-
-			string toInsert = "";
-			if (item.operation == InstructionOperation.Push)
-			{
-				toInsert += Indent(currentDepth) + "(";
-				currentDepth += 1;
-				if (!skipThisOp)
+				AppendTrace(trace, depth, "(", skipped);
+				if (!skipped)
 				{
-					stateStack.Push(currentState);
-					currentState = new();
+					bool groupResult = EvaluateGroup(instructions, target, i + 1, instruction.groupEnd, trace, depth + 1);
+					bool inverted = instructions[instruction.groupEnd].inverted;
+					currentResult = groupResult != inverted;
+					if (trace is not null)
+						AppendTrace(trace, depth, ")" + (inverted ? " NOT " : " ") + (groupResult ? "PASS" : "FAIL"), false);
 				}
 				else
-				{
-					skipUntilIndex = Mathf.Max(item.endIndex, skipUntilIndex);
-				}
-				output += toInsert + (skipThisOp ? " (Skipped)" : "") + "\n";
-				continue;
+					AppendTrace(trace, depth, ")", true);
+				i = instruction.groupEnd;
 			}
-			if (item.operation == InstructionOperation.Pop)
+			else if (!skipped)
 			{
-				currentDepth -= 1;
-				toInsert += ")";
-
-				if (!skipThisOp)
-				{
-					bool resolvedResult = currentState.overallResult;
-					toInsert += (item.inverted ? " NOT " : " ") + (resolvedResult ? "PASS" : "FAIL");
-					if (item.inverted)
-						resolvedResult = !resolvedResult;
-					currentState = stateStack.Pop();
-					if (currentState.union)
-					{
-						currentState.union = false;
-						currentState.operationResult |= resolvedResult;
-					}
-					else
-						currentState.operationResult = resolvedResult;
-				}
-
-				output += Indent(currentDepth) + toInsert + (skipThisOp ? " (Skipped)" : "") + "\n";
-				continue;
+				bool? result = EvaluateTerm(instruction, target);
+				currentResult = result.HasValue && (result.Value != instruction.inverted);
+				if (trace is not null)
+					AppendTrace(trace, depth, (instruction.inverted ? "NOT " : "") + (result.HasValue ? (currentResult ? "PASS" : "FAIL") : instruction.operation == InstructionOperation.NumericQuery ? "N ERROR" : "T ERROR"), false);
 			}
+			else
+				AppendTrace(trace, depth, "", true);
 
-
-			if (!useOutput && skipThisOp)
-			{
-				currentState.union = false;
-				continue;
-			}
-
-			toInsert += item.inverted ? "NOT " : "";
-			bool currentResult = false;
-			JsonObject metaObj;
-			switch (item.operation)
-			{
-				case InstructionOperation.Union:
-					if (!skipThisOp)
-						currentState.union = true;
-					toInsert += " OR";
-					currentResult = currentState.operationResult;
-					break;
-				case InstructionOperation.TextQuery:
-					{
-						if (!skipThisOp)
-							skipUntilIndex = item.endIndex;
-						metaObj = item.meta.AsObject();
-						string varPath = metaObj["varPath"].ToString();
-						if (EvaluateJsonPath(target, varPath) is not JsonNode sourceNode)
-						{
-							toInsert += "T ERROR";
-							if (!skipThisOp)
-								currentResult = false;
-							break;
-						}
-						string[] checks = metaObj["checks"].AsArray().Select(n => n.ToString()).ToArray();
-						bool comparisonTrue = false;
-						if (sourceNode is JsonArray sourceArray)
-						{
-							foreach (var sourceStringVal in sourceArray)
-							{
-								if ((string)sourceStringVal is string sourceString)
-								{
-									comparisonTrue |= MulticheckString(sourceString, checks);
-								}
-								if (comparisonTrue)
-									break;
-							}
-						}
-						else if (sourceNode is JsonValue sourceVal)
-						{
-							//GD.Print(sourceVal.ToString());
-							if (sourceVal.TryGetValue(out bool sourceBool)) //todo: add proper bool check
-							{
-								comparisonTrue = sourceBool;
-							}
-							else if (sourceVal.TryGetValue(out string sourceString))
-								comparisonTrue = MulticheckString(sourceString, checks);
-						}
-						if (item.inverted)
-							comparisonTrue = !comparisonTrue;
-						if (!skipThisOp)
-							currentResult = comparisonTrue;
-						toInsert += comparisonTrue ? "PASS" : "FAIL";
-					}
-					break;
-				case InstructionOperation.NumericQuery:
-					{
-						if (!skipThisOp)
-							skipUntilIndex = item.endIndex;
-						metaObj = item.meta.AsObject();
-						string varPath = metaObj["varPath"].ToString();
-						var endNode = EvaluateJsonPath(target, varPath);
-						if (ExtractJsonNumber(endNode) is not float sourceVar)
-						{
-							toInsert += "N ERROR";
-							if (!skipThisOp)
-								currentResult = false;
-							break;
-						}
-						bool comparisonTrue = true;
-						if (ExtractJsonNumber(metaObj["minValue"]) is float minValue)
-						{
-							comparisonTrue &= sourceVar >= minValue;
-						}
-						if (ExtractJsonNumber(metaObj["maxValue"]) is float maxValue)
-						{
-							comparisonTrue &= sourceVar <= maxValue;
-						}
-						if (item.inverted)
-							comparisonTrue = !comparisonTrue;
-						if (!skipThisOp)
-							currentResult = comparisonTrue;
-						toInsert += comparisonTrue ? "PASS" : "FAIL";
-					}
-					break;
-				case InstructionOperation.FullSearchQuery:
-					{
-						if (!skipThisOp)
-							skipUntilIndex = item.endIndex;
-						bool comparisonTrue = false;
-						if (target["searchTags"] is JsonArray tagArray)
-						{
-							string checkString = item.meta.ToString();
-							comparisonTrue = tagArray.Any(t => CheckString(ParseTag(t?.ToString().ToLower()), checkString.ToLower()));
-						}
-						if (item.inverted)
-							comparisonTrue = !comparisonTrue;
-						if (!skipThisOp)
-							currentResult = comparisonTrue;
-						toInsert += comparisonTrue ? "PASS" : "FAIL";
-					}
-					break;
-				case InstructionOperation.SearchQuery:
-					{
-						if (!skipThisOp)
-							skipUntilIndex = item.endIndex;
-						bool comparisonTrue = false;
-						string checkString = item.meta.ToString();
-						string uuid = target["uuid"]?.GetValue<string>();
-						if (uuid == checkString)
-						{
-							comparisonTrue = true;
-						}
-						else if (checkString == "NEW")
-						{
-							//special query that checks an items item_seen attribute or newReward custom data
-							if (target["attributes"] is JsonObject itemAttributes) 
-								comparisonTrue |= !(itemAttributes["item_seen"]?.GetValue<bool>() ?? false);
-							if (target["custom"] is JsonObject customData)
-								comparisonTrue |= customData["newReward"]?.GetValue<bool>() ?? false;
-						}
-						else if (checkString == "REMINDER" && GameAccount.ActiveAccount.HasReminder(target["templateId"]?.ToString()))
-						{
-							comparisonTrue = true;
-						}
-						else if (target["searchTags"] is JsonArray tagArray)
-						{
-							comparisonTrue = tagArray.Any(t => ParseTag(t?.ToString().ToLower())?.Contains(checkString, StringComparison.CurrentCultureIgnoreCase) ?? false);
-						}
-						if (item.inverted)
-							comparisonTrue = !comparisonTrue;
-						if (!skipThisOp)
-							currentResult = comparisonTrue;
-						toInsert += comparisonTrue ? "PASS" : "FAIL";
-					}
-					break;
-			}
-			if (currentState.union && item.operation != InstructionOperation.Union)
-			{
-				currentState.union = false;
-				currentResult |= currentState.operationResult;
-			}
-			if (!skipThisOp)
-				currentState.operationResult = currentResult;
-			output += Indent(currentDepth) + toInsert + (skipThisOp ? " (Skipped)" : "") + "\n";
+			if (!skipped)
+				operationResult = union ? operationResult || currentResult : currentResult;
+			union = false;
 		}
-		currentState.overallResult &= currentState.operationResult;
-		output += "final result: " + currentState.overallResult;
-		return currentState.overallResult;
+		return overallResult && operationResult;
 	}
 
-	static string ParseTag(string tag)
+	static bool? EvaluateTerm(Instruction instruction, SearchTarget target)
+	{
+		switch (instruction.operation)
+		{
+			case InstructionOperation.NumericQuery:
+				if (ExtractJsonNumber(target.GetValue(instruction.path)) is not float number)
+					return null;
+				return (!instruction.minValue.HasValue || number >= instruction.minValue.Value) && (!instruction.maxValue.HasValue || number <= instruction.maxValue.Value);
+			case InstructionOperation.TextQuery:
+				var source = target.GetValue(instruction.path);
+				if (source is null)
+					return null;
+				if (source is JsonArray array)
+				{
+					foreach (var value in array)
+						if (value is JsonValue text && text.TryGetValue(out string str) && instruction.check.Matches(str))
+							return true;
+				}
+				else if (source is JsonValue scalar)
+				{
+					if (scalar.TryGetValue(out bool flag))
+						return flag;
+					if (scalar.TryGetValue(out string str))
+						return instruction.check.Matches(str);
+				}
+				return false;
+			case InstructionOperation.FullSearchQuery:
+				return target.MatchesTags(instruction);
+			case InstructionOperation.SearchQuery:
+				if (target.Uuid == instruction.term)
+					return true;
+				if (instruction.term == "NEW")
+					return (target.Attributes is JsonObject attributes && !(attributes["item_seen"]?.GetValue<bool>() ?? false)) || (target.Custom?["newReward"]?.GetValue<bool>() ?? false);
+				if (instruction.term == "REMINDER" && GameAccount.ActiveAccount.HasReminder(target.TemplateId))
+					return true;
+				return target.MatchesTags(instruction);
+			default:
+				return false;
+		}
+	}
+
+	static bool MatchesTag(string tag, Instruction instruction)
 	{
 		if (tag is null)
-			return null;
-		if (tag.StartsWith("hidetag_") && tag.Length > 8)
-			return tag[8..];
-		return tag;
+			return false;
+		if (tag.StartsWith("hidetag_", StringComparison.CurrentCultureIgnoreCase) && tag.Length > 8)
+			tag = tag[8..];
+		return instruction.operation == InstructionOperation.FullSearchQuery ? instruction.check.Matches(tag.ToLower()) : tag.Contains(instruction.term, StringComparison.CurrentCultureIgnoreCase);
 	}
 
-	static string Indent(int level)
+	static void AppendTrace(StringBuilder trace, int depth, string text, bool skipped)
 	{
-		string indentText = "";
-		for (int i = 0; i < level; i++)
-			indentText += "   ";
-		return indentText;
+		if (trace is null)
+			return;
+		trace.Append(' ', Math.Max(0, depth) * 3).Append(text);
+		if (skipped)
+			trace.Append(" (Skipped)");
+		trace.Append('\n');
 	}
 
 	static float? ExtractJsonNumber(JsonNode possibleVal)
@@ -477,54 +419,23 @@ public static partial class PLSearch
 		return null;
 	}
 
-	static JsonNode EvaluateJsonPath(JsonNode parent, string path) =>
-		EvaluateJsonPath(parent, new Queue<string>(path.Split(".")));
-	static JsonNode EvaluateJsonPath(JsonNode parent, Queue<string> pathQueue)
+	static PathSegment[] ParsePath(string path) => [.. path.Split('.').Select(PathSegment.Parse)];
+
+	static JsonNode EvaluateJsonPath(JsonNode parent, ReadOnlySpan<PathSegment> path)
 	{
-		if (pathQueue.Count == 0)
-			return parent;
-		string nextKey = pathQueue.Dequeue();
-		if (parent is JsonObject)
+		foreach (var segment in path)
 		{
-			if (parent[nextKey] is JsonNode nextNode)
-				return EvaluateJsonPath(nextNode, pathQueue);
-		}
-		else if (parent is JsonArray parentArray)
-		{
-			bool fromEnd = nextKey.StartsWith("^");
-			if (fromEnd)
-				nextKey = nextKey[1..];
-			if (int.TryParse(nextKey, out int nextIndex))
+			if (parent is JsonObject obj)
+				parent = obj[segment.Key];
+			else if (parent is JsonArray array && segment.Index >= 0)
 			{
-				if (fromEnd)
-				{
-					if (nextIndex > 0 && parentArray.Count >= nextIndex && parentArray[^nextIndex] is JsonNode nextNode)
-						EvaluateJsonPath(nextNode, pathQueue);
-				}
-				else if (nextIndex >= 0 && parentArray.Count > nextIndex && parentArray[nextIndex] is JsonNode nextNode)
-					EvaluateJsonPath(nextNode, pathQueue);
+				int index = segment.FromEnd ? array.Count - segment.Index : segment.Index;
+				parent = index >= 0 && index < array.Count ? array[index] : null;
 			}
+			else
+				return null;
 		}
-		return null;
-	}
-
-	static bool MulticheckString(string sourceString, string[] checks) => checks.Any(c => CheckString(sourceString, c));
-	static bool CheckString(string sourceString, string check)
-	{
-		if (check.Length <= 2)
-			return false;
-		bool ends = check.StartsWith('\'');
-		bool starts = check.EndsWith('\'');
-		string content = check[1..^1];
-
-		if (ends && starts)
-			return sourceString.Contains(content);
-		else if (ends)
-			return sourceString.EndsWith(content);
-		else if (starts)
-			return sourceString.StartsWith(content);
-		else
-			return sourceString == content;
+		return parent;
 	}
 
 	static void EvaluateRegexMatches(string sourceText, Action<Match> doPerMatch)

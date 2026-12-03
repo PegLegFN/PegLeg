@@ -51,12 +51,14 @@ public class GameProfile
 	public void InvalidateProfile()
 	{
 		rvn = -1;
-		foreach (var item in items.Values)
+		GameItem[] previousItems;
+		lock (items)
 		{
-			item.DisconnectFromProfile();
+			previousItems = [.. items.Values];
+			ClearItems();
 		}
-		items.Clear();
-		groupedItems.Clear();
+		foreach (var item in previousItems)
+			item.DisconnectFromProfile();
 		statAttributes = null;
 	}
 
@@ -68,8 +70,103 @@ public class GameProfile
 	public DateTime profileLockExpiration { get; private set; }
 	public bool IsLocked => profileLockExpiration >= DateTime.UtcNow;
 
-	Dictionary<string, GameItem> items = [];
-	Dictionary<string, List<GameItem>> groupedItems = new(StringComparer.OrdinalIgnoreCase);
+	readonly Dictionary<string, GameItem> items = [];
+	readonly Dictionary<string, List<GameItem>> groupedItems = new(StringComparer.OrdinalIgnoreCase);
+	readonly Dictionary<string, List<GameItem>> templateItems = new(StringComparer.OrdinalIgnoreCase);
+	readonly Dictionary<string, long> templateQuantities = new(StringComparer.Ordinal);
+
+	public int ItemCount
+	{
+		get { lock (items) return items.Count; }
+	}
+
+	static string GetItemType(string templateId)
+	{
+		int separator = templateId.IndexOf(':');
+		return separator < 0 ? templateId : templateId[..separator];
+	}
+
+	static void AddToIndex(Dictionary<string, List<GameItem>> index, string key, GameItem item)
+	{
+		if (!index.TryGetValue(key, out var list))
+			index.Add(key, list = []);
+		list.Add(item);
+	}
+
+	static void RemoveFromIndex(Dictionary<string, List<GameItem>> index, string key, GameItem item)
+	{
+		if (index.TryGetValue(key, out var list) && list.Remove(item) && list.Count == 0)
+			index.Remove(key);
+	}
+
+	void ChangeQuantity(string templateId, long difference)
+	{
+		long quantity = templateQuantities.GetValueOrDefault(templateId) + difference;
+		if (quantity == 0)
+			templateQuantities.Remove(templateId);
+		else
+			templateQuantities[templateId] = quantity;
+	}
+
+	void AddItem(GameItem item)
+	{
+		if (items.TryGetValue(item.uuid, out var previous))
+			RemoveItem(previous);
+		items.Add(item.uuid, item);
+		AddToIndex(groupedItems, GetItemType(item.templateId), item);
+		AddToIndex(templateItems, item.templateId, item);
+		ChangeQuantity(item.templateId, item.quantity);
+	}
+
+	void RemoveItem(GameItem item)
+	{
+		items.Remove(item.uuid);
+		RemoveFromIndex(groupedItems, GetItemType(item.templateId), item);
+		RemoveFromIndex(templateItems, item.templateId, item);
+		ChangeQuantity(item.templateId, -(long)item.quantity);
+	}
+
+	void ClearItems()
+	{
+		items.Clear();
+		groupedItems.Clear();
+		templateItems.Clear();
+		templateQuantities.Clear();
+	}
+
+	internal void UpdateItemIndex(GameItem item, string oldTemplateId, int oldQuantity, string oldUuid)
+	{
+		lock (items)
+		{
+			if (oldUuid is null || !items.TryGetValue(oldUuid, out var existing) || existing != item)
+				return;
+			if (oldUuid != item.uuid)
+			{
+				if (items.TryGetValue(item.uuid, out var previous) && previous != item)
+					RemoveItem(previous);
+				items.Remove(oldUuid);
+				items.Add(item.uuid, item);
+			}
+			if (oldTemplateId == item.templateId)
+			{
+				ChangeQuantity(item.templateId, (long)item.quantity - oldQuantity);
+				return;
+			}
+			string oldType = GetItemType(oldTemplateId), newType = GetItemType(item.templateId);
+			if (!oldType.Equals(newType, StringComparison.OrdinalIgnoreCase))
+			{
+				RemoveFromIndex(groupedItems, oldType, item);
+				AddToIndex(groupedItems, newType, item);
+			}
+			if (!oldTemplateId.Equals(item.templateId, StringComparison.OrdinalIgnoreCase))
+			{
+				RemoveFromIndex(templateItems, oldTemplateId, item);
+				AddToIndex(templateItems, item.templateId, item);
+			}
+			ChangeQuantity(oldTemplateId, -(long)oldQuantity);
+			ChangeQuantity(item.templateId, item.quantity);
+		}
+	}
 
 	public event Action OnProfileChanged;
 	public event Action OnStatsChanged;
@@ -88,42 +185,61 @@ public class GameProfile
 		return [];
 	}
 
-	public GameItem GetItem(string uuid) => uuid is not null && items.TryGetValue(uuid, out GameItem value) ? value : null;
+	public GameItem GetItem(string uuid)
+	{
+		lock (items)
+			return uuid is not null && items.TryGetValue(uuid, out GameItem value) ? value : null;
+	}
 	public GameItem[] GetItems(Predicate<GameItem> predicate) => GetItems(null, predicate);
 	public GameItem[] GetItems(string type = null, Predicate<GameItem> predicate = null)
 	{
-		var typedItems = GetItemSubset(type);
-		if (predicate is null)
-			return [.. typedItems];
-		return [.. typedItems.Where(predicate.ToFunc())];
+		GameItem[] snapshot;
+		lock (items)
+			snapshot = [.. GetItemSubset(type)];
+		return predicate is null ? snapshot : Array.FindAll(snapshot, predicate);
 	}
 
-	public int SumTemplateItems(string templateId = null, Predicate<GameItem> predicate = null) =>
-		GetTemplateItems(templateId, predicate).Sum(i => i.quantity);
+	public int SumTemplateItems(string templateId = null, Predicate<GameItem> predicate = null)
+	{
+		if (templateId is null)
+			return 0;
+		if (predicate is not null)
+			return GetTemplateItems(templateId, predicate).Sum(item => item.quantity);
+		lock (items)
+			return checked((int)templateQuantities.GetValueOrDefault(templateId));
+	}
 	public GameItem[] GetTemplateItems(string templateId = null, Predicate<GameItem> predicate = null)
 	{
-		string type = templateId.Split(":")[0];
-		return GetItems(type, item => item.templateId == templateId && predicate.Try(item));
+		GameItem[] snapshot;
+		lock (items)
+		{
+			if (templateId is null || !templateItems.TryGetValue(templateId, out var subset))
+				return [];
+			snapshot = [.. subset.Where(item => item.templateId == templateId)];
+		}
+		return predicate is null ? snapshot : Array.FindAll(snapshot, predicate);
 	}
 
 	public GameItem GetFirstItem(Predicate<GameItem> predicate) => GetFirstItem(null, predicate);
 	public GameItem GetFirstItem(string type = null, Predicate<GameItem> predicate = null)
 	{
-		var typedItems = GetItemSubset(type);
-		if (predicate is null)
-			return typedItems.FirstOrDefault();
-		return typedItems.FirstOrDefault(predicate.ToFunc());
+		if (predicate is not null)
+			return Array.Find(GetItems(type), predicate);
+		lock (items)
+			return GetItemSubset(type).FirstOrDefault();
 	}
 	public GameItem GetFirstTemplateItem(string templateId, Predicate<GameItem> predicate = null)
 	{
-		if (templateId is null)
-			return null;
-		return GetFirstItem(
-			templateId.Split(":")[0],
-			item =>
-				item?.templateId.Equals(templateId, StringComparison.OrdinalIgnoreCase) == true &&
-				predicate.Try(item)
-		);
+		GameItem[] snapshot;
+		lock (items)
+		{
+			if (templateId is null || !templateItems.TryGetValue(templateId, out var subset))
+				return null;
+			if (predicate is null)
+				return subset.FirstOrDefault();
+			snapshot = [.. subset];
+		}
+		return Array.Find(snapshot, predicate);
 	}
 
 	public void SendItemUpdate(GameItem item)
@@ -320,7 +436,7 @@ public class GameProfile
 			if (operation == "MarkItemSeen")
 			{
 				var targetItemIDs = JsonNode.Parse(content)["itemIds"].AsArray().Select(n => n.ToString());
-				var targetItems = targetItemIDs.Select(uuid => items.TryGetValue(uuid, out var item) ? item : null).Where(x => x != null);
+				var targetItems = targetItemIDs.Select(GetItem).Where(x => x != null);
 				bool hasUnseen = false;
 				foreach (var item in targetItems)
 				{
@@ -514,15 +630,20 @@ public class GameProfile
 		var resultStats = profile["stats"]["attributes"].AsObject();
 		profileLockExpiration = profile["profileLockExpiration"]?.Deserialize<DateTime>() ?? DateTime.MinValue;
 		if (hasProfile)
-			ApplyProfileChanges(GenerateChanges(resultItems, resultStats));
+		{
+			JsonArray changes;
+			lock (items)
+				changes = GenerateChanges(resultItems, resultStats);
+			ApplyProfileChanges(changes);
+		}
 		else
 		{
-			items = resultItems.Select(kvp => new GameItem(this, kvp.Key, kvp.Value.AsObject())).ToDictionary(item => item.uuid);
-			groupedItems = new(
-				items.GroupBy(kvp => kvp.Value.templateId.Split(":")[0].ToLower())
-				.Select(grouping => KeyValuePair.Create(grouping.Key, grouping.Select(kvp => kvp.Value).ToList())),
-				StringComparer.OrdinalIgnoreCase
-			);
+			lock (items)
+			{
+				ClearItems();
+				foreach (var item in resultItems)
+					AddItem(new GameItem(this, item.Key, item.Value.AsObject()));
+			}
 			statAttributes = resultStats;
 		}
 	}
@@ -548,6 +669,16 @@ public class GameProfile
 		}
 		foreach (var itemKey in possiblyChangedKeys)
 		{
+			if (items[itemKey].templateId != newItems[itemKey]["templateId"]?.ToString())
+			{
+				profileChanges.Add(new JsonObject()
+				{
+					["changeType"] = "itemFullyChanged",
+					["itemId"] = itemKey,
+					["item"] = newItems[itemKey].SafeDeepClone()
+				});
+				continue;
+			}
 			if (items[itemKey].quantity != (int)newItems[itemKey]["quantity"])
 			{
 				profileChanges.Add(new JsonObject()
@@ -558,12 +689,12 @@ public class GameProfile
 				});
 			}
 
-			var oldAttributes = items[itemKey].attributes?.Deserialize<Dictionary<string, JsonNode>>() ?? [];
-			var newAttributes = newItems[itemKey]["attributes"]?.Deserialize<Dictionary<string, JsonNode>>() ?? [];
+			var oldAttributes = items[itemKey].attributes ?? [];
+			var newAttributes = newItems[itemKey]["attributes"]?.AsObject() ?? [];
 
 			foreach (var attribute in newAttributes)
 			{
-				if (!oldAttributes.TryGetValue(attribute.Key, out var oldValue) || !JsonNode.DeepEquals(oldValue, attribute.Value))
+				if (!oldAttributes.TryGetPropertyValue(attribute.Key, out var oldValue) || !JsonNode.DeepEquals(oldValue, attribute.Value))
 				{
 					profileChanges.Add(new JsonObject()
 					{
@@ -574,7 +705,7 @@ public class GameProfile
 					});
 				}
 			}
-			foreach (var attributeKey in oldAttributes.Keys.Except(newAttributes.Keys))
+			foreach (var attributeKey in oldAttributes.Select(a => a.Key).Where(key => !newAttributes.ContainsKey(key)))
 			{
 				profileChanges.Add(new JsonObject()
 				{
@@ -626,7 +757,7 @@ public class GameProfile
 	public void ApplyProfileChanges(JsonArray profileChanges)
 	{
 		List<GameItem> itemsToNotify = [];
-		List<GameItem> itemsToIgnore = [];
+		HashSet<GameItem> itemsToIgnore = [];
 		Dictionary<string, GameItem> reassociations = [];
 		if (printChanges)
 			GD.Print($"Applying {profileChanges.Count} changes");
@@ -652,34 +783,20 @@ public class GameProfile
 					case "itemAdded":
 						targetItem = new(this, uuid, change["item"].AsObject());
 						lock (items)
-						{
-							items[uuid] = targetItem;
-						}
-						lock (groupedItems)
-						{
-							groupedItems.TryAdd(targetItem.templateId.Split(":")[0], []);
-							groupedItems[targetItem.templateId.Split(":")[0]].Add(targetItem);
-						}
+							AddItem(targetItem);
 						if (printChanges)
 							GD.Print($"ADDED: {items[uuid]}");
 						OnItemAdded?.Invoke(targetItem);
 						break;
 					case "itemRemoved":
-						if (!items.ContainsKey(uuid))
+						targetItem = GetItem(uuid);
+						if (targetItem is null)
 							continue;
-						targetItem = items[uuid];
 						if (printChanges)
 							GD.Print($"REMOVING: {targetItem}");
 						targetItem.NotifyRemoving();
 						lock (items)
-						{
-							items.Remove(uuid);
-						}
-						lock (groupedItems)
-						{
-							if (groupedItems.TryGetValue(targetItem.templateId.Split(":")[0], out var list) && list.Contains(targetItem))
-								list.Remove(targetItem);
-						}
+							RemoveItem(targetItem);
 						itemsToIgnore.Add(targetItem);
 						disconnect = true;
 						OnItemRemoved?.Invoke(targetItem);
@@ -722,7 +839,8 @@ public class GameProfile
 					case "itemQuantityChanged":
 						targetItem = items[uuid];
 						var oldQuantity = targetItem.quantity;
-						targetItem.SetLocalQuantity(change["quantity"].GetValue<int>());
+						lock (items)
+							targetItem.SetLocalQuantity(change["quantity"].GetValue<int>());
 						if (printChanges)
 							GD.Print($"QUANT CHANGED: {uuid} ({oldQuantity} => {targetItem.quantity})");
 						itemsToNotify.Add(targetItem);
@@ -738,9 +856,8 @@ public class GameProfile
 					case "itemUpgraded":
 						//reassociates an item that was removed and readded as part of an upgrade
 						targetItem = items[uuid];
-						targetItem.Reassociate(change["newItemId"]?.ToString(), change["item"].AsObject());
-						items.Remove(uuid);
-						items.Add(targetItem.uuid, targetItem);
+						lock (items)
+							targetItem.Reassociate(change["newItemId"]?.ToString() ?? uuid, change["item"].AsObject());
 						if (printChanges)
 							GD.Print($"UPGRADED: {uuid} => {targetItem.uuid}");
 						itemsToNotify.Add(targetItem);
@@ -749,7 +866,8 @@ public class GameProfile
 					case "itemFullyChanged":
 						//autogenerated item changes
 						targetItem = items[uuid];
-						targetItem.SetItemOrRewardData(change["item"].AsObject());
+						lock (items)
+							targetItem.SetItemOrRewardData(change["item"].AsObject());
 						if (printChanges)
 							GD.Print($"ITEM FULL CHANGED: {targetItem}");
 						itemsToNotify.Add(targetItem);

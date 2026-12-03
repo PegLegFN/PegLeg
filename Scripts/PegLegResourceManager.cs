@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
@@ -296,6 +296,12 @@ public class PegLegResourceManager
 			return Task.Run(() =>
 			{
 				var itemData = LoadResourceObj($"GameAssets/NamedItems/{curName}.json", false).DetachAll();
+				if (itemData is null)
+				{
+					// Tomatech please start providing the actual valid resources so people can build the project from source
+					GD.PushWarning($"Failed to load named items from \"GameAssets/NamedItems/{curName}.json\"");
+					return;
+				}
 				GD.Print($"loaded \"GameAssets/NamedItems/{curName}.json\", with {itemData.Length} items");
 				foreach (var kvp in itemData)
 				{

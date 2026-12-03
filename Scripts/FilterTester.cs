@@ -55,7 +55,7 @@ public partial class FilterTester : Node
 		if (string.IsNullOrWhiteSpace(filterText))
 			return;
 		var filterRules = PLSearch.GenerateSearchInstructions(filterText);
-		var filteredItems = items.Where(i => PLSearch.EvaluateInstructions(filterRules, i.RawData)).Select(i => i.template?.ItemName ?? $"<{i.templateId}>").ToArray();
+		var filteredItems = items.Where(i => PLSearch.EvaluateInstructions(filterRules, i)).Select(i => i.template?.ItemName ?? $"<{i.templateId}>").ToArray();
 
 		result.Visible = true;
 		result.Text = result.TooltipText = filteredItems.JoinString();

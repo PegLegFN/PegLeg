@@ -1139,7 +1139,6 @@ public partial class CardPackOpener : Control
 			foreach (var item in resultItems)
 			{
 				item.GetSearchTags();
-				item.GenerateRawData();
 			}
 			var toRecycle = await SimpleItemSelector.OpenMultiSelector(resultItems, SimpleItemSelector.RecycleConfig with
 			{

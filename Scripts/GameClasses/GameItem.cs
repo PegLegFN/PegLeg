@@ -80,8 +80,7 @@ public partial class GameItem
 
 	public void Reassociate(string newUUID, JsonObject rawData)
 	{
-		uuid = newUUID;
-		SetItemOrRewardData(rawData);
+		SetItemOrRewardData(rawData, newUUID);
 	}
 
 	public record struct ItemData(string templateId, int quantity = 1, JsonObject attributes = null)
@@ -183,9 +182,15 @@ public partial class GameItem
 	public JsonObject customData { get; private set; } = [];
 
 	public int quantity { get; private set; }
-	public void SetLocalQuantity(int newQuant) => quantity = newQuant;
+	public void SetLocalQuantity(int newQuant)
+	{
+		int oldQuantity = quantity;
+		quantity = newQuant;
+		_rawData = null;
+		profile?.UpdateItemIndex(this, templateId, oldQuantity, uuid);
+	}
 
-	public int TotalQuantity => profile?.GetTemplateItems(templateId).Sum(i => i.quantity) ?? quantity;
+	public int TotalQuantity => profile?.SumTemplateItems(templateId) ?? quantity;
 
 	public ItemData GameItemData => new()
 	{
@@ -202,20 +207,27 @@ public partial class GameItem
 		quantity = quantity,
 	};
 
-	public void SetItemOrRewardData(JsonObject rawData)
+	public void SetItemOrRewardData(JsonObject rawData) => SetItemOrRewardData(rawData, uuid);
+	void SetItemOrRewardData(JsonObject rawData, string newUuid)
 	{
+		string oldTemplateId = templateId, oldUuid = uuid;
+		int oldQuantity = quantity;
 		var newTemplate = rawData["templateId"]?.ToString() ?? rawData["itemType"]?.ToString();
+		int newQuantity = rawData["quantity"]?.GetValue<int>() ?? 1;
+		var newAttributes = rawData["attributes"]?.AsObject().SafeDeepClone();
 		if (templateId != newTemplate)
 		{
 			_template = null;
 			templateId = newTemplate;
 			zcpEquivelent = FindZcpEquivelent(templateId);
 		}
-		quantity = rawData["quantity"]?.GetValue<int>() ?? 1;
-		attributes = rawData["attributes"]?.AsObject().SafeDeepClone();
+		quantity = newQuantity;
+		attributes = newAttributes;
 		isSeenLocal = null;
 		customData = [];
+		uuid = newUuid;
 		ResetCachedData();
+		profile?.UpdateItemIndex(this, oldTemplateId, oldQuantity, oldUuid);
 	}
 
 	JsonObject _rawData;
@@ -307,13 +319,13 @@ public partial class GameItem
 		extraTags ??= [];
 		if (zcpEquivelent is not null)
 		{
-			_searchTags = zcpEquivelent.GetSearchTags(assumeUncommon, extraTags);
+			_searchTags = zcpEquivelent.GetSearchTags(assumeUncommon, extraTags).SafeDeepClone();
 			_searchTags.Add("Bundle");
 			return _searchTags;
 		}
 		_searchTags = template?.GenerateSearchTags(assumeUncommon)?.SafeDeepClone();
 		if (_searchTags is null)
-			return [.. templateId?.Split(":") ?? []];
+			return _searchTags = [.. templateId?.Split(":") ?? []];
 		if (attributes?["inventory_overflow_date"] is not null)
 			_searchTags.Add("Overflow");
 		if (attributes?["personality"]?.ToString() is string rawPersonality)
@@ -906,6 +918,7 @@ public partial class GameItem
 	{
 		profile = null;
 		uuid = null;
+		_rawData = null;
 		OnRemoved?.Invoke();
 	}
 

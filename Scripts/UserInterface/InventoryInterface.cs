@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading;
 using System.Threading.Tasks;
 
 public partial class AppConfig
@@ -149,6 +150,8 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 	}
 	public override void _ExitTree()
 	{
+		filterVersion++;
+		filterCancellation?.Cancel();
 		currentProfile?.OnProfileChanged -= UpdateProfile;
 		GameAccount.ActiveAccountChanged -= UpdateAccount;
 		AppConfig.OnConfigChanged -= OnConfigChanged;
@@ -215,7 +218,7 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 
 		lastAutoDismantleAttempt = DateTime.UtcNow;
 
-		var toDismantle = currentProfile.GetItems(i => i.template?.Undismantlable == false && PLSearch.EvaluateInstructions(autoDismantleInstructions, i.RawData ?? []));
+		var toDismantle = currentProfile.GetItems(i => i.template?.Undismantlable == false && PLSearch.EvaluateInstructions(autoDismantleInstructions, i));
 
 		if ((toDismantle?.Length ?? 0) <= 0)
 			return;
@@ -309,12 +312,13 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 		ApplySorting();
 	}
 
-	GameItem[] filteredItems;
+	GameItem[] filteredItems = [];
 	EntryList<GameItem> currentItems = [];
 	string currentTypeFilter = "";
 	public int GetRecycleElementCount() => currentItems?.Count ?? 0;
 	public GameItem GetRecycleElement(int index) => currentItems?[index];
 	GameProfile currentProfile;
+	int accountVersion;
 
 	async void UpdateAccount()
 	{
@@ -322,6 +326,9 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 		{
 			if (currentProfile == customProfile)
 				return;
+			accountVersion++;
+			filterVersion++;
+			filterCancellation?.Cancel();
 			customProfileSection?.Visible = true;
 			ownedProfileSection?.Visible = false;
 			currentProfile?.OnProfileChanged -= UpdateProfile;
@@ -332,6 +339,9 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 			var account = GameAccount.ActiveAccount;
 			if (currentProfile?.account == account)
 				return;
+			int version = ++accountVersion;
+			filterVersion++;
+			filterCancellation?.Cancel();
 			customProfileSection?.Visible = false;
 			ownedProfileSection?.Visible = true;
 			filteredItems = [];
@@ -341,7 +351,11 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 
 
 			currentProfile?.OnProfileChanged -= UpdateProfile;
-			currentProfile = await account.GetProfile(targetProfile).Query();
+			currentProfile = null;
+			var profile = await account.GetProfile(targetProfile).Query();
+			if (version != accountVersion || GameAccount.ActiveAccount != account || customProfiles.ContainsKey(targetProfile) || !GodotObject.IsInstanceValid(this) || !IsInsideTree())
+				return;
+			currentProfile = profile;
 		}
 		if (currentProfile is null)
 			return;
@@ -384,7 +398,7 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 
 	public async void BulkRecycle()
 	{
-		if (targetProfile != FnProfileTypes.AccountItems || currentProfile?.hasProfile != true || !currentProfile.account.isOwned)
+		if (isFiltering || itemsDirty || heavySearchWarning?.Visible == true || targetProfile != FnProfileTypes.AccountItems || currentProfile?.hasProfile != true || !currentProfile.account.isOwned)
 			return;
 
 		if (filteredItems.Length == 0)
@@ -414,7 +428,7 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 
 	public void BulkMarkSeen()
 	{
-		if (targetProfile != FnProfileTypes.AccountItems || currentProfile?.hasProfile != true)
+		if (isFiltering || itemsDirty || heavySearchWarning?.Visible == true || targetProfile != FnProfileTypes.AccountItems || currentProfile?.hasProfile != true)
 			return;
 		if (filteredItems.Length == 0)
 			return;
@@ -440,7 +454,7 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 	{
 		//implement item amount selection in recycling
 
-		if (targetProfile != FnProfileTypes.Backpack || currentProfile?.hasProfile != true || !currentProfile.account.isOwned || filteredItems.Length == 0)
+		if (isFiltering || itemsDirty || heavySearchWarning?.Visible == true || targetProfile != FnProfileTypes.Backpack || currentProfile?.hasProfile != true || !currentProfile.account.isOwned || filteredItems.Length == 0)
 			return;
 		var toDismantle = await SimpleItemSelector.OpenMultiQuantitySelector(filteredItems, SimpleItemSelector.DismantleConfig);
 		if ((toDismantle?.Length ?? 0) <= 0)
@@ -468,7 +482,6 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 		if (accountDirty)
 		{
 			itemsDirty = false;
-			totalItemCount = null;
 			UpdateAccount();
 		}
 		else if (itemsDirty)
@@ -477,70 +490,110 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 		}
 	}
 
-	int? totalItemCount;
-	void LightweithtApplyFilters()
+	int filterVersion;
+	CancellationTokenSource filterCancellation;
+	readonly SemaphoreSlim filterGate = new(1);
+	async void LightweithtApplyFilters()
 	{
-		totalItemCount ??= currentProfile?.GetItems().Length;
-		if ((totalItemCount ?? 0) < 3500)
-			ApplyFilters();
-		else
+		int version = ++filterVersion;
+		filterCancellation?.Cancel();
+		itemsDirty = true;
+		if ((currentProfile?.ItemCount ?? 0) >= 3500)
+		{
 			heavySearchWarning?.Visible = true;
+			return;
+		}
+		await Helpers.WaitForTimer(0.12f);
+		if (version == filterVersion && GodotObject.IsInstanceValid(this) && IsInsideTree())
+			ApplyFilters();
 	}
 
-	static bool EvaluateTypeFilter(GameItem item, string filter)
+	readonly record struct TypeFilter(string Type, string Category)
 	{
-		if (filter.Contains(':'))
+		public static TypeFilter Parse(string filter)
 		{
-			var splitFilter = filter.Split(':');
-			return item.template?.Type == splitFilter[0] && item.template?.Category == splitFilter[1];
+			var parts = filter.Split(':');
+			return new(parts[0], parts.Length > 1 ? parts[1] : null);
 		}
-		return item.template?.Type == filter;
+
+		public bool Matches(GameItemTemplate template) => template?.Type == Type && (Category is null || template.Category == Category);
 	}
 
 	bool isFiltering = false;
 	async void ApplyFilters()
 	{
+		int version = ++filterVersion;
+		filterCancellation?.Cancel();
 		itemsDirty = true;
-		if (isFiltering || currentProfile?.hasProfile != true || !IsVisibleInTree())
+		if (currentProfile?.hasProfile != true || !IsVisibleInTree())
 			return;
-		totalItemCount = null;
 		itemsDirty = false;
-
 		heavySearchWarning?.Visible = false;
 
-		var possibleTypes =
-			currentTypeFilter
-			.Split(',')
-			.Select(s => s.Trim())
-			.Where(s => !string.IsNullOrEmpty(s));
-		if (!possibleTypes.Any())
-			possibleTypes = null;
-
+		var profile = currentProfile;
+		var possibleTypes = currentTypeFilter.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(TypeFilter.Parse).ToArray();
 		var instructions = PLSearch.GenerateSearchInstructions(searchBox.Text);
-		var allItems = currentProfile.GetItems();
-		totalItemCount = allItems.Length;
-		currentItems.Clear();
-		itemList?.UpdateList(true);
-		newItemList?.UpdateList();
-		GameItem[] resultItems = [];
-		GameItem[] FilterFunc() =>
-		[.. allItems
-			.Where(item =>
-				(item.template is not null || AppConfig.Get("advanced", "developer", false)) &&
-				(!filterNew || !item.IsSeen) &&
-				(!filterFavorite || item.IsFavourited) &&
-				(possibleTypes?.Any(f=>EvaluateTypeFilter(item,f)) ?? true) &&
-				PLSearch.EvaluateInstructions(instructions, item.RawData)
-			)
-		];
+		var allItems = profile.GetItems();
+		bool onlyNew = filterNew, onlyFavourites = filterFavorite;
+		bool developer = AppConfig.Get("advanced", "developer", false);
+		using var cancellation = new CancellationTokenSource();
+		filterCancellation = cancellation;
+		var token = cancellation.Token;
+
+		bool MatchesType(GameItemTemplate template)
+		{
+			if (possibleTypes.Length == 0)
+				return true;
+			foreach (var filter in possibleTypes)
+				if (filter.Matches(template))
+					return true;
+			return false;
+		}
+
+		GameItem[] FilterFunc()
+		{
+			List<GameItem> result = [];
+			foreach (var item in allItems)
+			{
+				token.ThrowIfCancellationRequested();
+				var template = item.template;
+				if ((template is not null || developer) && (!onlyNew || !item.IsSeen) && (!onlyFavourites || item.IsFavourited) &&
+					MatchesType(template) && PLSearch.EvaluateInstructions(instructions, item))
+					result.Add(item);
+			}
+			return [.. result];
+		}
+
 		isFiltering = true;
-		if ((totalItemCount ?? 0) < 3500)
-			resultItems = FilterFunc();
-		else
-			await Task.Run(() => resultItems = FilterFunc());
-		isFiltering = false;
-		filteredItems = resultItems;
-		ApplySorting();
+		bool entered = false;
+		try
+		{
+			await filterGate.WaitAsync(token);
+			entered = true;
+			token.ThrowIfCancellationRequested();
+			var result = allItems.Length < 3500 ? FilterFunc() : await Task.Run(FilterFunc, token);
+			if (version != filterVersion || token.IsCancellationRequested || currentProfile != profile || !GodotObject.IsInstanceValid(this) || !IsInsideTree())
+				return;
+			filteredItems = result;
+			ApplySorting();
+		}
+		catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+		catch (Exception e)
+		{
+			if (version == filterVersion)
+				itemsDirty = true;
+			GD.PushWarning($"Inventory filtering failed: {e}");
+		}
+		finally
+		{
+			if (entered)
+				filterGate.Release();
+			if (filterCancellation == cancellation)
+			{
+				filterCancellation = null;
+				isFiltering = false;
+			}
+		}
 	}
 
 	public void ApplySorting()

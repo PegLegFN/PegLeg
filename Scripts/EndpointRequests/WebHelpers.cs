@@ -176,83 +176,95 @@ public static class WebHelpers
 
 
 
-	public static async Task<HttpResponseMessage> Send(this BoundHttpsRequestMessage msg, bool disposeMsg = true)
+	public static async Task<HttpResponseMessage> Send(this BoundHttpsRequestMessage msg, bool disposeMsg = true, CancellationToken ct = default)
 	{
-		if (msg.BoundAccount is not null)
+		HttpResponseMessage response = null;
+		try
 		{
-			await msg.AuthenticateAccount();
-		}
-		var response = await CloneAndSend(msg, disposeMsg);
+			ct.ThrowIfCancellationRequested();
+			if (msg.BoundAccount is not null)
+				await msg.AuthenticateAccount();
+			if (msg.Content is not null && msg.Content is not ByteArrayContent)
+				await msg.Content.LoadIntoBufferAsync();
+			response = await msg.SendTo(msg.BoundClient, false, ct);
 
-		//TODO: configurable retry attempt count
-		for (int i = 0; i < 2; i++)
-		{
-			if (response.StatusCode != HttpStatusCode.ServiceUnavailable)
-				break;
-			//TODO: configurable retry delay
-			await Task.Delay(1000);
-			response = await CloneAndSend(msg, disposeMsg);
-		}
+			bool retryable = msg.Method == HttpMethod.Get || msg.Method == HttpMethod.Head || msg.Method == HttpMethod.Options || msg.Method == HttpMethod.Trace;
+			for (int i = 0; retryable && i < 2 && response.StatusCode == HttpStatusCode.ServiceUnavailable; i++)
+			{
+				response.Dispose();
+				await Task.Delay(1000, ct);
+				response = await Retry(msg, ct);
+			}
 
-		if (
-			msg.BoundAccount is not null &&
-			!response.IsSuccessStatusCode &&
-			response.Headers.TryGetValues("x-epic-error-code", out var errCode) &&
-			errCode.FirstOrDefault() == "1031"
-		)
-		{
-			GD.Print("token invalid, expiring token and retrying with new token...");
-			msg.BoundAccount.ForceExpireToken();
-			await msg.AuthenticateAccount();
-			response = await CloneAndSend(msg, disposeMsg);
+			if (msg.BoundAccount is not null && !response.IsSuccessStatusCode && response.Headers.TryGetEpicErrorCode(out var errCode) && errCode == 1031)
+			{
+				response.Dispose();
+				GD.Print("token invalid, expiring token and retrying with new token...");
+				msg.BoundAccount.ForceExpireToken();
+				await msg.AuthenticateAccount();
+				response = await Retry(msg, ct);
+			}
+			return response;
 		}
-		msg.Dispose();
-		return response;
+		catch
+		{
+			response?.Dispose();
+			throw;
+		}
+		finally
+		{
+			if (disposeMsg)
+				msg.Dispose();
+		}
 	}
 
-	static async Task<HttpResponseMessage> CloneAndSend(BoundHttpsRequestMessage msg, bool disposeMsg) =>
-		await (await msg.CloneMessageAsync()).SendTo(msg.BoundClient, disposeMsg);
+	static async Task<HttpResponseMessage> Retry(BoundHttpsRequestMessage msg, CancellationToken ct)
+	{
+		var request = await msg.CloneMessageAsync(ct);
+		return await request.SendTo(msg.BoundClient, true, ct);
+	}
 
-	public static async Task<T> CloneMessageAsync<T>(this T req) where T : HttpRequestMessage, new()
+	public static async Task<T> CloneMessageAsync<T>(this T req, CancellationToken ct = default) where T : HttpRequestMessage, new()
 	{
 		T clone = new()
 		{
 			Method = req.Method,
-			RequestUri = req.RequestUri
+			RequestUri = req.RequestUri,
+			Version = req.Version,
+			VersionPolicy = req.VersionPolicy,
 		};
-
-		// Copy the request's content (via a MemoryStream) into the cloned object
-		var ms = new MemoryStream();
-		if (req.Content != null)
+		try
 		{
-			await req.Content.CopyToAsync(ms).ConfigureAwait(false);
-			ms.Position = 0;
-			clone.Content = new StreamContent(ms);
-
-			// Copy the content headers
-			foreach (var h in req.Content.Headers)
-				clone.Content.Headers.Add(h.Key, h.Value);
+			if (req.Content is not null)
+			{
+				clone.Content = new ByteArrayContent(await req.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false));
+				foreach (var header in req.Content.Headers)
+					clone.Content.Headers.TryAddWithoutValidation(header.Key, header.Value);
+			}
+			if (req is BoundHttpsRequestMessage source && clone is BoundHttpsRequestMessage target)
+			{
+				target.BoundClient = source.BoundClient;
+				target.BoundAccount = source.BoundAccount;
+				target.EOSMode = source.EOSMode;
+			}
+			foreach (var option in req.Options)
+				clone.Options.Set(new HttpRequestOptionsKey<object>(option.Key), option.Value);
+			foreach (var header in req.Headers)
+				clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
+			return clone;
 		}
-
-		clone.Version = req.Version;
-
-		foreach (KeyValuePair<string, object> option in req.Options)
-			clone.Options.Set(new HttpRequestOptionsKey<object>(option.Key), option.Value);
-
-		foreach (KeyValuePair<string, IEnumerable<string>> header in req.Headers)
-			clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
-
-		return clone;
+		catch
+		{
+			clone.Dispose();
+			throw;
+		}
 	}
 
-	public static async Task<HttpResponseMessage> SendTo(this HttpRequestMessage msg, HttpClient client, bool disposeMsg = true)
+	public static async Task<HttpResponseMessage> SendTo(this HttpRequestMessage msg, HttpClient client, bool disposeMsg = true, CancellationToken ct = default)
 	{
 		try
 		{
-			var r = await client.SendAsync(msg);
-			if (disposeMsg)
-				msg.Dispose();
-			return r;
+			return await client.SendAsync(msg, ct);
 		}
 		catch (HttpRequestException ex)
 		{
@@ -262,13 +274,17 @@ public static class WebHelpers
 		{
 			GD.PushWarning("Socket Exception: " + ex.ToString());
 		}
-		catch (TaskCanceledException)
+		catch (OperationCanceledException) when (!ct.IsCancellationRequested)
 		{
 			GD.Print("Request Timed Out");
-			return new HttpResponseMessage() { StatusCode = HttpStatusCode.GatewayTimeout };
+			return new HttpResponseMessage() { StatusCode = HttpStatusCode.GatewayTimeout, RequestMessage = msg };
 		}
-		//ServiceUnavailable prompts a retry
-		return new() { StatusCode = HttpStatusCode.ServiceUnavailable };
+		finally
+		{
+			if (disposeMsg)
+				msg.Dispose();
+		}
+		return new() { StatusCode = HttpStatusCode.ServiceUnavailable, RequestMessage = msg };
 	}
 
 	public class DownloadProgressHandle : IProgress<(long, long)>

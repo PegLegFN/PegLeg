@@ -184,6 +184,13 @@ public partial class GameItemTemplate
 
 	public GameItemTemplate(JsonObject rawData)
 	{
+		// Workaround for swapped names until Tomatech fixes the resources
+		///////////////////////////////////////////////////////////////
+		if (rawData["ItemName"] is null && rawData["DisplayName"] is JsonNode displayName)
+			rawData["ItemName"] = displayName.DeepClone();
+		if (rawData["ItemDescription"] is null && rawData["Description"] is JsonNode description)
+			rawData["ItemDescription"] = description.DeepClone();
+		///////////////////////////////////////////////////////////////
 		isReal = true;
 		this.rawData = rawData;
 	}
@@ -261,7 +268,7 @@ public partial class GameItemTemplate
 	public string CollectionProfile => Type == "Schematic" ? FnProfileTypes.SchematicCollection : FnProfileTypes.PeopleCollection;
 	public string Name => rawData["Name"].ToString();
 	public string ItemName => rawData["ItemName"]?.ToString();
-	public string SortingName => ItemName.StartsWith("The ") ? ItemName[4..] : ItemName;
+	public string SortingName => ItemName is string name && name.StartsWith("The ") ? name[4..] : ItemName;
 	public string ItemDescription => rawData["ItemDescription"]?.ToString();
 	public string Category => rawData["Category"]?.ToString();
 	public string SubType => rawData["SubType"]?.ToString();
@@ -334,8 +341,9 @@ public partial class GameItemTemplate
 		(
 			Type == "CardPack" &&
 			textureType == FnItemTextureType.Preview &&
-			ItemName.Contains("Legendary") &&
-			ItemName.Contains("Llama") &&
+			ItemName is string itemName &&
+			itemName.Contains("Legendary") &&
+			itemName.Contains("Llama") &&
 			!Name.StartsWith("ZCP_")
 		)
 			return goldLlama;
@@ -925,4 +933,3 @@ public partial class GameItemTemplate
 	[GeneratedRegex("_t0\\d")]
 	public static partial Regex TierSuffix();
 }
-

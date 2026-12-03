@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 
 public partial class NewRecycleListContainer : Container, IListHandler
@@ -84,8 +83,8 @@ public partial class NewRecycleListContainer : Container, IListHandler
 					break;
 			}
 		}
-		ItemRectChanged += MarkListDirty;
-		viewportParent.ItemRectChanged += MarkListDirty;
+		ItemRectChanged += MarkLayoutDirty;
+		viewportParent.ItemRectChanged += MarkLayoutDirty;
 
 		basisEntry = recycleEntryScene.Instantiate<IListEntry>();
 		var basisNode = basisEntry.Node;
@@ -93,21 +92,26 @@ public partial class NewRecycleListContainer : Container, IListHandler
 		basisNode.Visible = false;
 		basisNode.Size = Vector2.Zero;
 		basisNode.Name = $"{Name}.BasisNode";
+		basisNode.MinimumSizeChanged += MarkLayoutDirty;
 	}
 
 	public void LinkListProvider(IListProvider newProvider)
 	{
 		currentListProvider = newProvider;
-		for (int i = 0; i < activeEntries.Count; i++)
-		{
-			activeEntries[i].SetListProvider(newProvider);
-		}
+		foreach (var entry in activeEntries.Values)
+			entry.SetListProvider(newProvider);
 		currentLayoutInfo = CreateLayoutInfo();
-		CheckItems();
+		CheckItems(true);
 	}
 
 	bool listDirty = false;
-	public void MarkListDirty() => listDirty = true;
+	bool dataDirty = false;
+	void MarkLayoutDirty() => listDirty = true;
+	public void MarkListDirty()
+	{
+		listDirty = true;
+		dataDirty = true;
+	}
 	public override void _Process(double delta) => CheckItems();
 
 	public override Vector2 _GetMinimumSize() => currentLayoutProvider?.GetMinSize(currentLayoutInfo, GetGlobalRect(), true) ?? Vector2.Zero;
@@ -120,10 +124,11 @@ public partial class NewRecycleListContainer : Container, IListHandler
 		shift = shift,
 	};
 
-	int[] lastIndices = [];
+	readonly List<LayoutProvider.EntryLayout> visibleEntries = [];
+	readonly HashSet<int> visibleIndices = [];
+	readonly List<int> lostIndices = [];
 	Vector2 lastListSize = Vector2.Zero;
-	bool wasEnclosed = false;
-	int lastCount = 0;
+	Vector2 lastMinimumSize = Vector2.Zero;
 
 	void IListHandler.UpdateList() => CheckItems(true);
 	
@@ -134,7 +139,20 @@ public partial class NewRecycleListContainer : Container, IListHandler
 	{
 		Setup();
 		if (currentListProvider is null)
-			return; //TODO: remove any active entries, in case there used to be a list provider
+		{
+			if (activeEntries.Count == 0 && lastMinimumSize == Vector2.Zero)
+				return;
+			pooledEntries ??= [];
+			foreach (var entry in activeEntries.Values)
+			{
+				entry.Node.Visible = false;
+				pooledEntries.Enqueue(entry);
+			}
+			activeEntries.Clear();
+			lastMinimumSize = Vector2.Zero;
+			UpdateMinimumSize();
+			return;
+		}
 		Vector2 relativePos = GlobalPosition - viewportParent.GlobalPosition;
 		if (!force)
 		{
@@ -145,11 +163,10 @@ public partial class NewRecycleListContainer : Container, IListHandler
 		}
 		using var _ = PerfTimer.Start($"NewRecyclePerf", debug ? 5 : 5000);
 		prevRelativePos = relativePos;
-		force |= listDirty;
+		bool layoutChanged = listDirty;
+		force |= dataDirty;
 		listDirty = false;
-
-		CustomMinimumSize += Vector2.One * 0.1f;
-		CustomMinimumSize -= Vector2.One * 0.1f;
+		dataDirty = false;
 
 		var viewportRect = viewportParent.GetGlobalRect();
 		var listRect = GetGlobalRect();
@@ -167,10 +184,16 @@ public partial class NewRecycleListContainer : Container, IListHandler
 		//listRect.Size *= sizeScale;
 		ScaleRects(ref listRect, ref viewportRect, Size);
 
-		if (currentLayoutInfo.listProvider != currentListProvider)
+		if (currentLayoutInfo.listProvider != currentListProvider || currentLayoutInfo.basisEntry != basisEntry)
 			currentLayoutInfo = CreateLayoutInfo();
 
 		//update list rect using layout provider min size
+		var minimumSize = currentLayoutProvider.GetMinSize(currentLayoutInfo, listRect, true);
+		if (minimumSize != lastMinimumSize)
+		{
+			lastMinimumSize = minimumSize;
+			UpdateMinimumSize();
+		}
 		listRect.Size = currentLayoutProvider.GetMinSize(currentLayoutInfo, listRect, false);
 
 		//viewportRect.Size += extendViewportBounds;
@@ -190,52 +213,53 @@ public partial class NewRecycleListContainer : Container, IListHandler
 		//);
 		Rect2 relativeVisibleRect = GetRelativeRect(listRect, viewportRect, extendViewportBounds);
 
-		LayoutProvider.EntryLayout[] entriesToUse =
-			(relativeVisibleRect.Size.X == 0 || relativeVisibleRect.Size.Y == 0) ? [] :
-			currentLayoutProvider.GetVisibleEntryLayouts(currentLayoutInfo, relativeVisibleRect, listRect);
+		visibleEntries.Clear();
+		visibleIndices.Clear();
+		if (relativeVisibleRect.Size.X > 0 && relativeVisibleRect.Size.Y > 0)
+			currentLayoutProvider.GetVisibleEntryLayouts(currentLayoutInfo, relativeVisibleRect, listRect, visibleEntries);
 
-		int[] currentIndexes = [.. entriesToUse.Select(e => e.index).Order()];
-		bool indicesMatch = Enumerable.SequenceEqual(currentIndexes, lastIndices);
-
-		if ((!force || currentIndexes.Length == 0) && listRect.Size == lastListSize && indicesMatch)
+		bool indicesMatch = visibleEntries.Count == activeEntries.Count;
+		foreach (var entry in visibleEntries)
+		{
+			visibleIndices.Add(entry.index);
+			indicesMatch &= activeEntries.ContainsKey(entry.index);
+		}
+		if (!layoutChanged && (!force || visibleEntries.Count == 0) && listRect.Size == lastListSize && indicesMatch)
 			return;
 
-		//if (debug)
-		//	GD.Print($"Size: {lastListSize}=>{listRect.Size}");
-		//if (debug)
-		//	GD.Print($"Indices: \n{string.Join(", ", lastIndices)}\n=>\n{string.Join(", ", currentIndexes)}");
-
 		lastListSize = listRect.Size;
-		lastIndices = currentIndexes;
-
 		pooledEntries ??= [];
-
-		var lostIndexes = activeEntries.Keys.Except(entriesToUse.Select(e => e.index)).ToArray();
-		for (int i = 0; i < lostIndexes.Length; i++)
+		lostIndices.Clear();
+		foreach (var index in activeEntries.Keys)
+			if (!visibleIndices.Contains(index))
+				lostIndices.Add(index);
+		foreach (var index in lostIndices)
 		{
-			var entry = activeEntries[lostIndexes[i]];
-			activeEntries.Remove(lostIndexes[i]);
+			var entry = activeEntries[index];
+			activeEntries.Remove(index);
 			entry.Node.Visible = false;
 			pooledEntries.Enqueue(entry);
 		}
 
-		foreach (var layoutEntry in entriesToUse)
+		foreach (var layoutEntry in visibleEntries)
 		{
-			if (!activeEntries.TryGetValue(layoutEntry.index, out var listEntry))
+			bool newEntry = !activeEntries.TryGetValue(layoutEntry.index, out var listEntry);
+			if (newEntry)
 			{
 				if (!pooledEntries.TryDequeue(out listEntry))
 				{
 					var instantiatedEntry = recycleEntryScene.Instantiate<IListEntry>();
 					AddChild(instantiatedEntry.Node);
-					instantiatedEntry.SetListProvider(currentListProvider);
 					entryConfigurer?.Invoke(instantiatedEntry);
 					listEntry = instantiatedEntry;
 				}
+				listEntry.SetListProvider(currentListProvider);
 				activeEntries.Add(layoutEntry.index, listEntry);
 			}
 			listEntry.Node.Visible = true;
-			listEntry.SetTargetListIndex(layoutEntry.index, force);
-			FitChildInRect(listEntry.Node, layoutEntry.rect);
+			listEntry.SetTargetListIndex(layoutEntry.index, force || newEntry);
+			if (force || layoutChanged || newEntry || listEntry.Node.Position != layoutEntry.rect.Position || listEntry.Node.Size != layoutEntry.rect.Size)
+				FitChildInRect(listEntry.Node, layoutEntry.rect);
 		}
 		PerformBlink();
 		//GD.Print("active: " + activeEntries.Count);
@@ -293,7 +317,7 @@ public partial class NewRecycleListContainer : Container, IListHandler
 		public abstract Vector2 GetMinSize(LayoutInfo layoutInfo, Rect2 totalRect, bool compressed);
 
 		public record struct EntryLayout(Rect2 rect, int index);
-		public abstract EntryLayout[] GetVisibleEntryLayouts(LayoutInfo layoutInfo, Rect2 visibleRect, Rect2 totalRect);
+		public abstract void GetVisibleEntryLayouts(LayoutInfo layoutInfo, Rect2 visibleRect, Rect2 totalRect, List<EntryLayout> layouts);
 	}
 
 	public abstract class BaseListLayoutProvider : LayoutProvider
@@ -303,7 +327,7 @@ public partial class NewRecycleListContainer : Container, IListHandler
 
 		public sealed override Vector2 GetMinSize(LayoutInfo layoutInfo, Rect2 totalRect, bool compressed)
 		{
-			if (layoutInfo.basisEntry is null)
+			if (layoutInfo.basisEntry is null || layoutInfo.listProvider is null)
 				return Vector2.Zero;
 			var nodeSize = layoutInfo.basisEntry.Node.GetCombinedMinimumSize();
 			var nodeCount = layoutInfo.listProvider.ListItemCount;
@@ -312,11 +336,11 @@ public partial class NewRecycleListContainer : Container, IListHandler
 			return (IrrelevantAxis * (compressed ? nodeSize : totalRect.Size)) + (RelevantAxis * cappedSize);
 		}
 
-		public sealed override EntryLayout[] GetVisibleEntryLayouts(LayoutInfo layoutInfo, Rect2 visibleRect, Rect2 totalRect)
+		public sealed override void GetVisibleEntryLayouts(LayoutInfo layoutInfo, Rect2 visibleRect, Rect2 totalRect, List<EntryLayout> layouts)
 		{
-			var itemCount = layoutInfo.listProvider.ListItemCount;
-			if (itemCount == 0)
-				return [];
+			var itemCount = layoutInfo.listProvider?.ListItemCount ?? 0;
+			if (itemCount == 0 || layoutInfo.basisEntry is null)
+				return;
 			var nodeSize = layoutInfo.basisEntry.Node.GetCombinedMinimumSize();
 
 			var relevantStartVec = RelevantAxis * (visibleRect.Position + layoutInfo.spacing);
@@ -327,18 +351,18 @@ public partial class NewRecycleListContainer : Container, IListHandler
 			var end = relevantEndVec.X == 0 ? relevantEndVec.Y : relevantEndVec.X;
 			var divisor = relevantDivisorVec.X == 0 ? relevantDivisorVec.Y : relevantDivisorVec.X;
 
+			if (divisor <= 0)
+				return;
 			int startingIndex = Mathf.FloorToInt(start / divisor);
 			int endingIndex = Mathf.CeilToInt(end / divisor);
 
 			startingIndex = Mathf.Max(startingIndex, 0);
 			endingIndex = Mathf.Min(endingIndex, itemCount);
 
-			if (startingIndex > endingIndex)
-				return [];
-
-			int[] indices = [.. Enumerable.Range(startingIndex, endingIndex - startingIndex)];
 			var indexIncrement = RelevantAxis * (nodeSize + layoutInfo.spacing);
-			return [.. indices.Select(i => new EntryLayout(new(i * indexIncrement, (RelevantAxis * nodeSize) + (IrrelevantAxis * totalRect.Size)), i))];
+			var entrySize = (RelevantAxis * nodeSize) + (IrrelevantAxis * totalRect.Size);
+			for (int i = startingIndex; i < endingIndex; i++)
+				layouts.Add(new(new(i * indexIncrement, entrySize), i));
 		}
 	}
 
@@ -362,7 +386,7 @@ public partial class NewRecycleListContainer : Container, IListHandler
 
 			int colCount = Mathf.Max(Mathf.FloorToInt((totalRect.Size.X + layoutInfo.spacing.X) / (nodeSize.X + layoutInfo.spacing.X)), 1);
 			int rowCount = Mathf.CeilToInt((float)layoutInfo.listProvider.ListItemCount / colCount);
-			float totalHeight = (rowCount * nodeSize.Y) + ((rowCount - 1) * layoutInfo.spacing.Y);
+			float totalHeight = Mathf.Max(0, (rowCount * nodeSize.Y) + ((rowCount - 1) * layoutInfo.spacing.Y));
 
 			return new(
 				compressed ? nodeSize.X : totalRect.Size.X,
@@ -370,11 +394,11 @@ public partial class NewRecycleListContainer : Container, IListHandler
 			);
 		}
 
-		public override EntryLayout[] GetVisibleEntryLayouts(LayoutInfo layoutInfo, Rect2 visibleRect, Rect2 totalRect)
+		public override void GetVisibleEntryLayouts(LayoutInfo layoutInfo, Rect2 visibleRect, Rect2 totalRect, List<EntryLayout> layouts)
 		{
 			var itemCount = layoutInfo.listProvider?.ListItemCount ?? 0;
-			if (itemCount == 0)
-				return [];
+			if (itemCount == 0 || layoutInfo.basisEntry is null)
+				return;
 			var nodeSize = layoutInfo.basisEntry.Node.GetCombinedMinimumSize();
 
 			int colCount = Mathf.Max(Mathf.FloorToInt((totalRect.Size.X + layoutInfo.spacing.X) / (nodeSize.X + layoutInfo.spacing.X)), 1);
@@ -389,7 +413,7 @@ public partial class NewRecycleListContainer : Container, IListHandler
 			float extraSpace = totalRect.Size.X - ((nodeSize.X * colCount) + (gridSpacing.X * (colCount - 1)));
 			if (layoutInfo.shift.X >= 0)
 				gridOrigin.X = extraSpace * layoutInfo.shift.X;
-			else
+			else if (colCount > 1)
 				gridSpacing.X += extraSpace / (colCount - 1);
 
 			int minRow = Mathf.FloorToInt((visibleRect.Position.Y + gridSpacing.Y - gridOrigin.Y) / (nodeSize.Y + gridSpacing.Y));
@@ -402,7 +426,6 @@ public partial class NewRecycleListContainer : Container, IListHandler
 			maxRow = Mathf.Min(maxRow, rowCount);
 			maxCol = Mathf.Min(maxCol, colCount);
 
-			List<EntryLayout> layouts = [];
 			Vector2 increment = nodeSize + gridSpacing;
 
 			for (int c = minCol; c < maxCol; c++)
@@ -424,7 +447,6 @@ public partial class NewRecycleListContainer : Container, IListHandler
 				}
 			}
 
-			return [.. layouts];
 		}
 	}
 }
