@@ -122,7 +122,6 @@ public partial class QuestViewer : Control
 			foreach (var item in rewards)
 			{
 				item.GetSearchTags();
-				item.GenerateRawData();
 			}
 			var toRecycle = await SimpleItemSelector.OpenMultiSelector(rewards, SimpleItemSelector.RecycleConfig with
 			{

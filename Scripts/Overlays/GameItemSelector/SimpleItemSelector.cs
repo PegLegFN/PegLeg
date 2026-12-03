@@ -242,7 +242,7 @@ public partial class SimpleItemSelector : GameItemSelectorBase<SimpleItemSelecto
 			return false;
 		if (setBonusRequirement is not null && item.SetBonus?.EndsWith(setBonusRequirement) != true)
 			return false;
-		return PLSearch.EvaluateInstructions(searchInstructions, item.RawData);
+		return PLSearch.EvaluateInstructions(searchInstructions, item);
 	}
 
 	protected override bool IncludeSelectionWhenFiltering => false;

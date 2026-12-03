@@ -119,7 +119,7 @@ public partial class TempCompendiumInterface : Control, IRecyclableElementProvid
 		filteredEntries.Clear();
 		filteredEntries.AddRange(string.IsNullOrWhiteSpace(searchBox.Text) ? 
 			compendiumEntries : 
-			compendiumEntries.Where(item => PLSearch.EvaluateInstructions(instructions, item.RawData))
+			compendiumEntries.Where(item => PLSearch.EvaluateInstructions(instructions, item))
 		);
 
 		//GD.Print("filteredEntries: " + filteredEntries.Count);

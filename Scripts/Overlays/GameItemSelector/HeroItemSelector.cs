@@ -247,7 +247,7 @@ public partial class HeroItemSelector : GameItemSelectorBase<HeroItemSelector.Co
 			}
 		}
 		var activeAbility = (commanderContainer.Visible && item.template.Tier > 1) ? abilities[1] : abilities[0];
-		return PLSearch.EvaluateInstructions(searchInstructions, item.CustomSearchObject([activeAbility.ItemDescription, Deacronymise(activeAbility.ItemDescription)], true));
+		return PLSearch.EvaluateInstructions(searchInstructions, item, [activeAbility.ItemDescription, Deacronymise(activeAbility.ItemDescription)], true);
 	}
 
 	private IOrderedEnumerable<GameItem> ItemSorter(IOrderedEnumerable<GameItem> items) => items

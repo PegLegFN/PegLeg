@@ -164,7 +164,7 @@ public partial class MissionAnalytics : Control
 	//2025-9-4
 	//2025-10-10
 
-	bool ItemValidator(GameItem item) => PLSearch.EvaluateInstructions(itemSearchInstructions, item.RawData);
+	bool ItemValidator(GameItem item) => PLSearch.EvaluateInstructions(itemSearchInstructions, item);
 
 	record struct TotalMeta
 	{

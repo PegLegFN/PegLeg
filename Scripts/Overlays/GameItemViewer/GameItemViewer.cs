@@ -447,7 +447,7 @@ public partial class GameItemViewer : ModalWindow
 		if (searchResult is null || currentItem is null)
 			return;
 		PLSearch.Instruction[] itemSearchInstructions = PLSearch.GenerateSearchInstructions(searchText) ?? Array.Empty<PLSearch.Instruction>();
-		PLSearch.EvaluateInstructions(itemSearchInstructions, currentItem.RawData, out var resultText);
+		PLSearch.EvaluateInstructions(itemSearchInstructions, currentItem, out var resultText);
 		searchResult.Text = resultText;
 	}
 

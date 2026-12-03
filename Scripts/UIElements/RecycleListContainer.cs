@@ -50,10 +50,10 @@ public partial class RecycleListContainer : ScrollContainer
 		if (provider == linkedProvider && !force)
 			return;
 		linkedProvider = provider;
-		for (int i = 0; i < activeEntries.Count; i++)
-		{
-			activeEntries[i].SetRecyclableElementProvider(provider);
-		}
+		foreach (var entry in activeEntries.Values)
+			entry.SetRecyclableElementProvider(provider);
+		foreach (var entry in pooledEntries)
+			entry.SetRecyclableElementProvider(provider);
 		UpdateList(true);
 	}
 

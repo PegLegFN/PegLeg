@@ -257,7 +257,7 @@ public partial class MissionInterface : Control, IRecyclableElementProvider<Game
 		}
 		if (!matchesItemFilters)
 			return false;
-		matchesItemFilters = PLSearch.EvaluateInstructions(itemInstructions, item.RawData); //search item instructions
+		matchesItemFilters = PLSearch.EvaluateInstructions(itemInstructions, item); //search item instructions
 		return matchesItemFilters;
 	}
 

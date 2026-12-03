@@ -338,7 +338,7 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 		}
 		var notableSearchInstructions = PLSearch.GenerateSearchInstructions(notableFilterText);
 		//templateId="Schematic:sid_edged_axe_scavenger_sr_ore_t01"
-		return item => PLSearch.EvaluateInstructions(notableSearchInstructions, item.RawData) || item.customData.ContainsKey("fools");
+		return item => PLSearch.EvaluateInstructions(notableSearchInstructions, item) || item.customData.ContainsKey("fools");
 	}
 
 	public static IOrderedEnumerable<GameItem> OrderByNotable(IEnumerable<GameItem> items) => OrderByNotableGen(items, StandardItemSelector);
@@ -574,7 +574,7 @@ public partial class MissionRewardsController : Control, IRecyclableElementProvi
 						return false;
 				}
 
-				if (!PLSearch.EvaluateInstructions(itemSearchInstructions, i.RawData))
+				if (!PLSearch.EvaluateInstructions(itemSearchInstructions, i))
 					return false;
 
 				return true;

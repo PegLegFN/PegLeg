@@ -102,7 +102,6 @@ public partial class ItemInbox : Control
 		foreach (var item in inbox)
 		{
 			item.GetSearchTags();
-			item.GenerateRawData();
 		}
 		var toRecycle = await SimpleItemSelector.OpenMultiSelector(inbox, SimpleItemSelector.RecycleConfig with
 		{
@@ -208,10 +207,12 @@ public partial class ItemInbox : Control
 				continue;
 			string autoClaimWeeklyFilter = account.GetLocalData("autoClaimWeeklyFilter")?.GetValue<string>() ?? "";
 			var autoClaimSearchInstructions = PLSearch.GenerateSearchInstructions(autoClaimWeeklyFilter);
+			if (autoClaimSearchInstructions is null)
+				continue;
 			var filteredOffers = weeklyStorefront.Offers
 				.Where(o => 
 					o.itemGrants.Length > 0 && o.itemGrants.All(i => 
-						PLSearch.EvaluateInstructions(autoClaimSearchInstructions, i.RawData)
+						PLSearch.EvaluateInstructions(autoClaimSearchInstructions, i)
 					)
 				)
 				.ToArray();

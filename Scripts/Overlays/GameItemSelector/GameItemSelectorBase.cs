@@ -48,7 +48,7 @@ public abstract partial class GameItemSelectorBase<T> : ModalWindow,
 	{
 		var recycleFilter = GameAccount.ActiveAccount.GetLocalData("RecycleFilter")?.ToString() ?? "Common | Uncommon | Rare";
 		var autoselectInstructions = PLSearch.GenerateSearchInstructions(recycleFilter);
-		return item => PLSearch.EvaluateInstructions(autoselectInstructions, item.RawData);
+		return item => autoselectInstructions is not null && PLSearch.EvaluateInstructions(autoselectInstructions, item);
 	}
 
 	public override void _Ready()
