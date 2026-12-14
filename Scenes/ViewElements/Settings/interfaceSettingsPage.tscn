@@ -143,6 +143,53 @@ grow_vertical = 2
 texture = ExtResource("3_e7whk")
 expand_mode = 1
 
+[node name="UIScale2" type="HBoxContainer" parent="." unique_id=1946056312]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UIScale2" unique_id=1436382033]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Tooltip Scale  "
+
+[node name="HSlider" type="HSlider" parent="UIScale2" unique_id=2037549411]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 2.0
+step = 0.05
+value = 1.25
+scrollable = false
+tick_count = 7
+ticks_on_borders = true
+script = ExtResource("2_v5lx2")
+section = "ui"
+key = "tooltip_scale"
+defaultValue = 1.0
+
+[node name="Label2" type="Label" parent="UIScale2" unique_id=1450569641]
+custom_minimum_size = Vector2(35, 0)
+layout_mode = 2
+text = "0.85"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Button" type="Button" parent="UIScale2" unique_id=40526410]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_type_variation = &"LargeButton"
+text = "Apply"
+
+[node name="TextureRect" type="TextureRect" parent="UIScale2/Button" unique_id=1584356050]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_e7whk")
+expand_mode = 1
+
 [node name="NotifSection" type="VBoxContainer" parent="." unique_id=9431474]
 layout_mode = 2
 
@@ -392,6 +439,10 @@ key = "survivor_tooltips"
 [connection signal="ConfigValueChanged" from="UIScale/HSlider" to="UIScale/HSlider" method="SetValue"]
 [connection signal="UnappliedLabelChanged" from="UIScale/HSlider" to="UIScale/Label2" method="set_text"]
 [connection signal="pressed" from="UIScale/Button" to="UIScale/HSlider" method="ApplyValue"]
+[connection signal="AppliedChanged" from="UIScale2/HSlider" to="UIScale2/Button" method="set_disabled"]
+[connection signal="ConfigValueChanged" from="UIScale2/HSlider" to="UIScale2/HSlider" method="SetValue"]
+[connection signal="UnappliedLabelChanged" from="UIScale2/HSlider" to="UIScale2/Label2" method="set_text"]
+[connection signal="pressed" from="UIScale2/Button" to="UIScale2/HSlider" method="ApplyValue"]
 [connection signal="AppliedChanged" from="NotifSection/NotifScale/HSlider" to="NotifSection/NotifScale/Button" method="set_disabled"]
 [connection signal="ConfigValueChanged" from="NotifSection/NotifScale/HSlider" to="NotifSection/NotifScale/HSlider" method="SetValue"]
 [connection signal="UnappliedLabelChanged" from="NotifSection/NotifScale/HSlider" to="NotifSection/NotifScale/Label2" method="set_text"]

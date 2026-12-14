@@ -214,20 +214,6 @@ public class PegLegResourceManager
 		ProjectSettings.LoadResourcePack(globalPackageFolderPath + "ExtraPatch.pck", false);
 	}
 
-	//temporary until proper resource versioning system is ready
-	public static async Task TempImportResources()
-	{
-		var tempPckPath = Helpers.GlobalisePath("res://PegLegResources.pck");
-		if (FileAccess.FileExists(tempPckPath))
-		{
-			ProjectSettings.LoadResourcePack(tempPckPath, false);
-		}
-		await Task.WhenAll(
-			LoadDataSources(),
-			LoadNamedItems()
-		);
-	}
-
 	static readonly string[] dataSourceNames =
 	[
 		"AlterationLoadouts",
@@ -298,11 +284,10 @@ public class PegLegResourceManager
 				var itemData = LoadResourceObj($"GameAssets/NamedItems/{curName}.json", false).DetachAll();
 				if (itemData is null)
 				{
-					// Tomatech please start providing the actual valid resources so people can build the project from source
-					GD.PushWarning($"Failed to load named items from \"GameAssets/NamedItems/{curName}.json\"");
+					GD.PushWarning($"Failed to load {curName} items");
 					return;
 				}
-				GD.Print($"loaded \"GameAssets/NamedItems/{curName}.json\", with {itemData.Length} items");
+				GD.Print($"loaded {itemData.Length} {curName} items");
 				foreach (var kvp in itemData)
 				{
 					namedItemsCC.TryAdd(kvp.Key, new(kvp.Value.AsObject()));

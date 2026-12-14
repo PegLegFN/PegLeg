@@ -10,6 +10,7 @@ uniform vec4 outlineColor : source_color = vec4(0,0,0,1);
 uniform vec3 gradientMask = vec3(1,0,0);
 uniform vec4 gradientFrom : source_color;
 uniform vec4 gradientTo : source_color = vec4(1);
+uniform float gradientScale = 1;
 uniform float gradientOffset;
 uniform bool gradientHorizontal;
 
@@ -38,6 +39,7 @@ void fragment() {
 	if(distance(basisColor.rgb * gradientMask, vec3(0)) > 0.0)
 	{
 		float gradient = gradientHorizontal ? realUV.x : realUV.y;
+		gradient*=gradientScale;
 		gradient+=gradientOffset;
 		COLOR *= mix(gradientFrom, gradientTo, gradient);
 		if(debug)

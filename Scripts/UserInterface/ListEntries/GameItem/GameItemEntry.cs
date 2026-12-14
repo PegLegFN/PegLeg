@@ -391,6 +391,8 @@ public partial class GameItemEntry : Control, IRecyclableEntry, IListEntry<GameI
 		string name = displayItem.template?.ItemName ?? displayItem.templateId?.Split(":")[1];
 		string displayType = displayItem.template?.Type;
 
+		if (displayItem.template?.Rarity is string rarity && name.StartsWith(rarity))
+			name = name[(rarity.Length + 1)..];
 		if (displayType == "Worker")
 			displayType = "Survivor";
 

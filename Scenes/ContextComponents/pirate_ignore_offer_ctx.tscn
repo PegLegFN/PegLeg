@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bisq6ava5qqqa"]
+
+[ext_resource type="PackedScene" uid="uid://bk6fttr5h8nvm" path="res://Scenes/ContextComponents/toggle_ctx.tscn" id="1_7vhbj"]
+[ext_resource type="Script" uid="uid://snbthj3aarqw" path="res://Scripts/ContextMenu/Components/PirateExcludeItemCtx.cs" id="2_0f7oa"]
+
+[node name="PirateExcludeItemCtx" unique_id=2031634990 node_paths=PackedStringArray("toggleIcon") instance=ExtResource("1_7vhbj")]
+script = ExtResource("2_0f7oa")
+toggleIcon = NodePath("MarginContainer/HBoxContainer/ToggleIconArea")
+
+[node name="Label" parent="MarginContainer/HBoxContainer" parent_id_path=PackedInt32Array(650842185) index="2" unique_id=1106396072]
+text = "Exclude from Pirate Shop"
+
+[connection signal="pressed" from="TextureButton" to="." method="ToggleBookmark"]

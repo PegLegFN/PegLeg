@@ -214,8 +214,8 @@ public partial class CustomTooltip : Control
 		abilityContent.Visible = false;
 		if (contentObject["abilities"] is JsonArray abilityArr)
 		{
-			var support = abilityArr.Count > 0 ? GameItemTemplate.Get(abilityArr[0].ToString()) : null;
-			var command = abilityArr.Count > 1 ? GameItemTemplate.Get(abilityArr[1].ToString()) : null;
+			var support = abilityArr.Count > 0 ? GameItemTemplate.Get(abilityArr[0]?.ToString()) : null;
+			var command = abilityArr.Count > 1 ? GameItemTemplate.Get(abilityArr[1]?.ToString()) : null;
 
 			abilityContent.Visible = support is not null || command is not null;
 

@@ -14,18 +14,32 @@ public partial class TimelineInterface : Node
 	[Export]
 	TimelineStripPlacer stripPlacer;
 	[Export]
+	Godot.Range weeklyProgress;
+	[Export]
 	bool debug;
 
 	public override void _Ready()
 	{
 		Timeline.LazyLoadTimeline();
-		GenerateTimelineMarkers();
 		RefreshTimerController.OnDayChanged += GenerateTimelineMarkers;
+		RefreshTimerController.OnHourChanged += UpdateWeekProgress;
+		GenerateTimelineMarkers();
+		UpdateWeekProgress();
 	}
 
 	public override void _ExitTree()
 	{
 		RefreshTimerController.OnDayChanged -= GenerateTimelineMarkers;
+		RefreshTimerController.OnHourChanged -= UpdateWeekProgress;
+	}
+
+	private void UpdateWeekProgress()
+	{
+		if (weeklyProgress is null)
+			return;
+		var now = RefreshTimerController.RightNow;
+		var lastRefresh = now.WeeklyRefresh().AddDays(-7);
+		weeklyProgress.Value = (now - lastRefresh).TotalDays / 7;
 	}
 
 	DateTime lastStartDate = DateTime.MinValue;

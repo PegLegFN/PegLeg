@@ -36,6 +36,10 @@
 [ext_resource type="Texture2D" uid="uid://b1t4mvbsh42lk" path="res://Images/Flipbook/LoadingIconV2/kyleBellSheet.png" id="34_cq1y3"]
 [ext_resource type="StyleBox" uid="uid://d2mlslepcqqv1" path="res://GodotThemes/Styleboxes/CheckButton/Right/RightSelectedHoveredCheck.tres" id="35_h1clt"]
 [ext_resource type="StyleBox" uid="uid://b4ac7uuyw5ka1" path="res://GodotThemes/Styleboxes/CheckButton/Right/RightDisabledCheck.tres" id="36_koy4y"]
+[ext_resource type="Shader" uid="uid://cben1vr4ekq00" path="res://Shaders/PirateShopTriangleEffect.gdshader" id="37_slqnt"]
+[ext_resource type="PackedScene" uid="uid://xvc01jygcwse" path="res://Scenes/responsive_button_area.tscn" id="37_yobbi"]
+[ext_resource type="Texture2D" uid="uid://bkqoyh11npn7c" path="res://Images/InterfaceIcons/TriangleScroll.png" id="38_7767c"]
+[ext_resource type="Texture2D" uid="uid://bgwtg7d4p0ywv" path="res://Images/InterfaceIcons/Fortnite_Pirate_Shop_Token.png" id="39_7767c"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yobbi"]
 shader = ExtResource("32_4qqha")
@@ -65,7 +69,40 @@ skew = Vector2(0.2, 0)
 expand_margin_top = 1.0
 expand_margin_bottom = 1.0
 
-[node name="Cosmetic Shop" type="VBoxContainer" unique_id=199424013 node_paths=PackedStringArray("buffering", "compactCosmeticList", "shopSectionRoot", "shopViewport", "timeFilters", "typeFilters", "navTree", "navContainer", "navToggle", "sacButton", "sacContent")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h1clt"]
+bg_color = Color(0.61960787, 0.5176471, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_koy4y"]
+bg_color = Color(1, 0.78039217, 0.49019608, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Gradient" id="Gradient_tajo1"]
+offsets = PackedFloat32Array(0, 0.9982639)
+colors = PackedColorArray(0.62, 0.5166667, 0, 1, 1, 0.7819568, 0.4885944, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_51cgl"]
+gradient = SubResource("Gradient_tajo1")
+height = 16
+fill_from = Vector2(0.2, 0.6)
+fill_to = Vector2(0.8, 0.4)
+metadata/_snap_enabled = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_51cgl"]
+shader = ExtResource("37_slqnt")
+shader_parameter/ControlSize = Vector2(153, 273)
+shader_parameter/CornerRadius = 10.0
+shader_parameter/TriCol1 = Color(0.9427087, 1, 0.6415603, 1)
+shader_parameter/TriCol2 = Color(1, 0.8517139, 0.49128687, 1)
+shader_parameter/TriCol3 = Color(1, 0.7521691, 0.36873257, 1)
+
+[node name="Cosmetic Shop" type="VBoxContainer" unique_id=199424013 node_paths=PackedStringArray("buffering", "compactCosmeticList", "shopSectionRoot", "shopViewport", "timeFilters", "typeFilters", "navTree", "navContainer", "navToggle", "sacButton", "sacContent", "pirateContent", "pirateTokenIcon")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -87,6 +124,8 @@ navContainer = NodePath("HSplitContainer/NavContainer")
 navToggle = NodePath("HSplitContainer/MarginContainer2/TopBar/NavToggle")
 sacButton = NodePath("TimerAndSAC/MarginContainer/HBoxContainer/SACContent/SACButton")
 sacContent = NodePath("TimerAndSAC/MarginContainer/HBoxContainer/SACContent")
+pirateContent = NodePath("HSplitContainer/MarginContainer2/PirateContent")
+pirateTokenIcon = NodePath("HSplitContainer/MarginContainer2/PirateContent/PanelContainer/MarginContainer2/TextureRect/TextureRect2/PirateIcon")
 
 [node name="TimerAndSAC" type="MarginContainer" parent="." unique_id=1935295386]
 layout_mode = 2
@@ -584,9 +623,100 @@ script = ExtResource("6_4n4ja")
 section = "item_shop"
 key = "simple_cosmetics"
 
+[node name="PirateContent" type="MarginContainer" parent="HSplitContainer/MarginContainer2" unique_id=281277870]
+z_index = 2
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="PanelContainer" type="PanelContainer" parent="HSplitContainer/MarginContainer2/PirateContent" unique_id=965163038]
+layout_mode = 2
+theme_type_variation = &"Panel5Pad"
+theme_override_styles/panel = SubResource("StyleBoxFlat_h1clt")
+
+[node name="Panel" type="Panel" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer" unique_id=747092419]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_koy4y")
+
+[node name="MarginContainer2" type="MarginContainer" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer" unique_id=1724846291]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 6
+
+[node name="TextureRect" type="TextureRect" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer/MarginContainer2" unique_id=679104000]
+layout_mode = 2
+texture = SubResource("GradientTexture2D_51cgl")
+expand_mode = 1
+
+[node name="TextureRect2" type="TextureRect" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer/MarginContainer2/TextureRect" unique_id=826132953]
+show_behind_parent = true
+texture_repeat = 2
+material = SubResource("ShaderMaterial_51cgl")
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -273.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 8
+offset_transform_enabled = true
+mouse_filter = 2
+texture = ExtResource("38_7767c")
+expand_mode = 1
+script = ExtResource("29_udjjn")
+syncControlSize = true
+
+[node name="PirateIcon" type="TextureRect" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer/MarginContainer2/TextureRect/TextureRect2" unique_id=1428822425]
+texture_repeat = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_right = -15.0
+offset_bottom = -125.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 8
+offset_transform_enabled = true
+mouse_filter = 2
+texture = ExtResource("39_7767c")
+expand_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer" unique_id=514766429]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="Label" type="Label" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer/MarginContainer" unique_id=1593469551]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9418782, 0.6618893, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 7
+theme_override_constants/shadow_outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "Claim All Offers"
+
+[node name="Responsive Button Area" parent="HSplitContainer/MarginContainer2/PirateContent/PanelContainer" unique_id=315024378 instance=ExtResource("37_yobbi")]
+layout_mode = 2
+useHold = true
+
 [connection signal="pressed" from="TimerAndSAC/MarginContainer/HBoxContainer/Button" to="." method="FetchShop"]
 [connection signal="ConfigValueChanged" from="HSplitContainer/MarginContainer2/TopBar/NavToggle" to="HSplitContainer/MarginContainer2/TopBar/NavToggle/Icon" method="set_flip_h"]
 [connection signal="pressed" from="HSplitContainer/MarginContainer2/TopBar/FilterBar/HBoxContainer/TypeFilters/HBoxContainer/Reset" to="HSplitContainer/MarginContainer2/TopBar/FilterBar/HBoxContainer/TypeFilters" method="ClearTabs"]
+[connection signal="HoldPressed" from="HSplitContainer/MarginContainer2/PirateContent/PanelContainer/Responsive Button Area" to="." method="PirateClaim"]
 
 [editable path="HSplitContainer/MarginContainer2/TopBar/FilterBar/HBoxContainer/MiscFilters"]
 [editable path="HSplitContainer/MarginContainer2/TopBar/FilterBar/HBoxContainer/TimeFilters"]

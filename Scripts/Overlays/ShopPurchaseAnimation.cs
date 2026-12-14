@@ -97,6 +97,8 @@ public partial class ShopPurchaseAnimation : Control
 		{
 			itemParent.GetChild<Control>(i).Visible = false;
 		}
+		Task<JsonArray> standardTask = workaround ? null : purchaseTaskGenerator?.Invoke();
+		bool standardSuccess = false;
 		int workaroundSuccess = 0;
 		if (!fastAnimations || workaround)
 		{
@@ -140,6 +142,9 @@ public partial class ShopPurchaseAnimation : Control
 
 			await Helpers.WaitForTimer(itemFallDurationSingle + (timeBetweenItems * 0.5));
 
+			if (!workaround)
+				standardSuccess = (await standardTask) is not null;
+
 			var cartRotationTween = GetTree().CreateTween().SetTrans(Tween.TransitionType.Cubic).SetParallel();
 			cartRotationTween.TweenProperty(cartRotationNode, "rotation_degrees", -30, cartLeaveDuration).SetEase(Tween.EaseType.Out);
 			cartRotationTween.TweenProperty(cartRotationNode, "position:x", 300, cartLeaveDuration).SetEase(Tween.EaseType.In);
@@ -147,6 +152,14 @@ public partial class ShopPurchaseAnimation : Control
 
 			await Helpers.WaitForTimer(textEnterDelay);
 		}
+
+		if (!standardSuccess && workaroundSuccess == 0)
+		{
+			modalWindow.SetWindowOpen(false);
+			lockAnimation = false;
+			return;
+		}
+
 		finalText.RotationDegrees = -270;
 		var textAppearTween = GetTree().CreateTween().SetParallel().SetTrans(Tween.TransitionType.Cubic);
 		textAppearTween.TweenProperty(finalText, "rotation_degrees", 0, cartLeaveDuration);
@@ -154,13 +167,13 @@ public partial class ShopPurchaseAnimation : Control
 
 		await Helpers.WaitForTimer(cartLeaveDuration + textStayDuration);
 
-		if (!workaround && purchaseTaskGenerator?.Invoke() is Task purchaseTask)
-		{
-			await Task.WhenAny(
-				purchaseTask,
-				Helpers.WaitForTimer(fastAnimations ? 3 : 10)
-			);
-		}
+		//if (!workaround && purchaseTaskGenerator?.Invoke() is Task purchaseTask)
+		//{
+		//	await Task.WhenAny(
+		//		purchaseTask,
+		//		Helpers.WaitForTimer(fastAnimations ? 3 : 10)
+		//	);
+		//}
 
 		var textLeaveTween = GetTree().CreateTween().SetParallel();
 		textLeaveTween.TweenProperty(finalText, "scale", Vector2.Zero, textLeaveDuration).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.In);

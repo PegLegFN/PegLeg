@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
@@ -45,6 +46,10 @@ public partial class CosmeticShopInterfaceNew : Control
 	Button sacButton;
 	[Export]
 	Control sacContent;
+	[Export]
+	Control pirateContent;
+	[Export]
+	Control pirateTokenIcon;
 
 	Dictionary<string, CosmeticShopSection> activeSectionEntries = [];
 	Queue<CosmeticShopSection> sectionEntryPool = [];
@@ -64,7 +69,7 @@ public partial class CosmeticShopInterfaceNew : Control
 		shopSectionRoot.Visible = !compact;
 		compactCosmeticList.Visible = compact;
 		navToggle.Visible = !compact;
-		navContainer.Visible = compact ? false : NavVisible;
+		navContainer.Visible = !compact && NavVisible;
 
 		includeCompactUnfiltered = PegLegResourceManager.MagicNumbers?["includeCompactUnfiltered"]?.GetValue<bool>() ?? includeCompactUnfiltered;
 		compactCosmeticList.LinkListProvider(compactOfferList);
@@ -75,7 +80,9 @@ public partial class CosmeticShopInterfaceNew : Control
 		RefreshTimerController.OnHourChanged += FetchShop;
 		AppConfig.OnConfigChanged += OnConfigChanged;
 		GameAccount.ActiveAccountChanged += OnActiveAccountChanged;
-		UpdateSAC().StartTask();
+		TokenClaimAnimation.OnTokenClaimComplete += OnActiveAccountChanged;
+		PirateExcludeItemCtx.OnExclusionsChanged += OnActiveAccountChanged;
+		OnActiveAccountChanged();
 	}
 
 	public override void _ExitTree()
@@ -84,6 +91,8 @@ public partial class CosmeticShopInterfaceNew : Control
 		RefreshTimerController.OnHourChanged -= FetchShop;
 		AppConfig.OnConfigChanged -= OnConfigChanged;
 		GameAccount.ActiveAccountChanged -= OnActiveAccountChanged;
+		TokenClaimAnimation.OnTokenClaimComplete -= OnActiveAccountChanged;
+		PirateExcludeItemCtx.OnExclusionsChanged -= OnActiveAccountChanged;
 	}
 
 	public static void GoToTab()
@@ -118,11 +127,12 @@ public partial class CosmeticShopInterfaceNew : Control
 	}
 
 
-	private async void OnActiveAccountChanged() => await UpdateSAC();
-	private async Task UpdateSAC()
+	private async void OnActiveAccountChanged()
 	{
+		await CheckForPirateAccess();
 		if (!GameAccount.ActiveAccount.isOwned)
 			return;
+
 		string currentSACCode = await GameAccount.ActiveAccount.GetSACCode(false);
 		if (currentSACCode != "None" && await GameAccount.ActiveAccount.GetSACTime() > 1 && AppConfig.Get("automation", "creatorcode", false))
 		{
@@ -130,6 +140,75 @@ public partial class CosmeticShopInterfaceNew : Control
 			await GameAccount.ActiveAccount.SetSACCode(currentSACCode);
 		}
 		sacButton.Text = currentSACCode;
+	}
+
+	async Task CheckForPirateAccess()
+	{
+		if (!GameAccount.ActiveAccount.isOwned)
+		{
+			pirateContent.Visible = false;
+			return;
+		}
+		pirateContent.Visible = GameAccount.ActiveAccount.IsPirateAcessActive();
+		if (!pirateContent.Visible)
+			return;
+
+		GameOffer[] offers = [.. GameStorefront.CosmeticDaily.Offers
+			.Union(GameStorefront.CosmeticWeekly.Offers)
+			.Where(o =>
+				o.CosmeticLayoutId != "alc.0" &&
+				!GameAccount.ActiveAccount.IsPirateIgnored(o) &&
+				GameAccount.ActiveAccount.MatchesFulfillmentRequirements(o)
+			)
+		];
+
+		if (offers.Length == 0)
+		{
+			pirateContent.Visible = false;
+			return;
+		}
+
+		await GameAccount.ActiveAccount.GetProfile(FnProfileTypes.CosmeticInventory).Query();
+		offers = [.. offers.Where(GameAccount.ActiveAccount.MatchesItemRequirementsSidekick)];
+
+		if (offers.Length == 0)
+			pirateContent.Visible = false;
+
+		GD.Print($"{offers.Length} pirate-able offers");
+	}
+
+	async void PirateClaim()
+	{
+		if (!GameAccount.ActiveAccount.isOwned)
+			return;
+
+		GameOffer[] offers = [.. GameStorefront.CosmeticDaily.Offers
+			.Union(GameStorefront.CosmeticWeekly.Offers)
+			.Where(o =>
+				o.CosmeticLayoutId != "alc.0" &&
+				!GameAccount.ActiveAccount.IsPirateIgnored(o) &&
+				GameAccount.ActiveAccount.MatchesFulfillmentRequirements(o)
+			)
+		];
+		offers = [.. offers.Where(GameAccount.ActiveAccount.MatchesItemRequirementsSidekick)];
+		if (offers.Length == 0)
+			return;
+
+		var claimButtonTween = CreateTween().SetParallel();
+		claimButtonTween.TweenProperty(pirateTokenIcon, "offset_transform_scale", new Vector2(1.2f, 0.5f), 0.1f);
+
+		claimButtonTween.TweenProperty(pirateTokenIcon, "offset_transform_scale", new Vector2(0.3f, 1.0f), 0.1f).SetDelay(0.1f);
+		claimButtonTween.TweenProperty(pirateTokenIcon, "offset_transform_position_ratio", new Vector2(0.0f, -1.0f), 0.1f).SetDelay(0.1f);
+		claimButtonTween.TweenProperty(pirateTokenIcon, "self_modulate", Colors.Transparent, 0.1f).SetDelay(0.1f);
+
+		claimButtonTween.TweenProperty(pirateTokenIcon, "offset_transform_scale", Vector2.One, 0.1f).SetDelay(0.5);
+		claimButtonTween.TweenProperty(pirateTokenIcon, "offset_transform_position_ratio", Vector2.Zero, 0.1f).SetDelay(0.5f);
+
+		claimButtonTween.TweenProperty(pirateTokenIcon, "self_modulate", Colors.White, 0.2f).SetDelay(1.0f);
+
+		await Helpers.WaitForTimer(0.3f);
+		GD.Print($"claiming {offers.Length} offers from pirate shop");
+		TokenClaimAnimation.StartClaiming(offers);
 	}
 
 	async void OpenSACPrompt()
@@ -190,9 +269,11 @@ public partial class CosmeticShopInterfaceNew : Control
 	{
 		buffering.Visible = true;
 		shopViewport.Visible = false;
+		pirateContent.Visible = false;
 		navTree.Clear();
 		await GameStorefront.FetchCosmeticDependancies();
 		sectionGroups = GetGroupedOffers();
+		await CheckForPirateAccess();
 
 		buffering.Visible = false;
 		shopViewport.Visible = true;

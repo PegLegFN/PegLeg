@@ -37,15 +37,26 @@ public partial class TimelineStripPlacer : Node
 
 	public List<TimelineContentContainer> contentContainers = [];
 	Label[] weekLabels;
+	Label[] weekDates;
+	Label[] dayLabels;
 
 	Markers markers;
 
 	public override void _Ready()
 	{
 		weekLabels = new Label[weekParent.GetChildCount()];
+		weekDates = new Label[weekLabels.Length];
+		dayLabels = new Label[weekLabels.Length * 7];
 		for (int i = 0; i < weekLabels.Length; i++)
 		{
-			weekLabels[i] = weekParent.GetChild(i).GetNode<Label>("Label");
+			var week = weekParent.GetChild(i);
+			weekLabels[i] = week.GetNode<Label>("%Label");
+			weekDates[i] = week.GetNode<Label>("%Date");
+			var days = week.GetNode("%Days");
+			for (int j = 0; j < 7; j++)
+			{
+				dayLabels[(i * 7) + j] = days.GetChild<Label>(j);
+			}
 		}
 		timelineScrollArea.ItemRectChanged += UpdateStrips;
 		timelineScrollArea.GetChild<Control>(0).ItemRectChanged += UpdateStrips;
@@ -54,6 +65,18 @@ public partial class TimelineStripPlacer : Node
 	public void SetMarkers(Markers markerCollection)
 	{
 		markers = markerCollection;
+
+		for (int i = 0; i < weekLabels.Length; i++)
+		{
+			weekLabels[i].Text = markers.weekIndexes.Length > i ? $"Week {markers.weekIndexes[i] + 1}" : "";
+			var time = markers.startDate.AddDays(i * 7).ToLocalTime();
+			weekDates[i].Text = $" {time:MMM dd} {time:t}";
+		}
+		for (int i = 0; i < dayLabels.Length; i++)
+		{
+			dayLabels[i].Text = markers.startDate.AddDays(i).ToLocalTime().Day.ToString();
+		}
+
 		UpdateStrips(true);
 	}
 
@@ -113,11 +136,6 @@ public partial class TimelineStripPlacer : Node
 		for (int i = 0; i < MonthStrips.Count; i++)
 		{
 			MonthStrips[i].Visible = false;
-		}
-
-		for (int i = 0; i < weekLabels.Length; i++)
-		{
-			weekLabels[i].Text = markers.weekIndexes.Length > i ? $"Week {markers.weekIndexes[i] + 1}" : "";
 		}
 
 		var curMonth = minDate.AddDays(-minDate.Day).AddDays(1);

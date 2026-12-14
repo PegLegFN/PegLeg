@@ -280,7 +280,7 @@ public class GameProfile
 	//}
 
 	public async Task<JsonArray> PerformOperation(string operation, JsonNode content, bool silent = false) =>
-		await PerformOperation(operation, content.ToString(), silent);
+		await PerformOperation(operation, content.ToString(), silent: silent);
 
 	public async Task<JsonArray> PerformOperation(string operation, string content = "{}", bool silent = false)
 	{
@@ -288,7 +288,7 @@ public class GameProfile
 			return null;
 		using var _ = await account.profileOperationSemaphore.AwaitToken();
 		//GD.Print($"permitting operation {operation} on {profileId} of {account.DisplayName}");
-		return await PerformOperationUnsafe(operation, content, silent);
+		return await PerformOperationUnsafe(operation, content, silent:silent);
 	}
 
 	public void MarkItemsSeen(GameItem[] items)
@@ -307,7 +307,7 @@ public class GameProfile
 		{
 			filteredItems[i].SetSeenLocal(true);
 		}
-		string content = @$"{{""itemIds"": [{string.Join(", ", filteredItems.Select(i => @$"""{i.uuid}"""))}]}}";
+		string content = @$"{{""itemIds"": [""{string.Join(@""", """, filteredItems.Select(i => i.uuid))}""]}}";
 		PerformOperation("MarkItemSeen", content).StartTask();
 	}
 
@@ -405,7 +405,7 @@ public class GameProfile
 	DateTime lastProfileOperationTime = DateTime.MinValue;
 	DateTime lastClientQuestLoginTime = DateTime.MinValue;
 	public JsonObject lastOp { get; private set; }
-	async Task<JsonArray> PerformOperationUnsafe(string operation, string content = "{}", bool isRetry = false, bool silent = false)
+	internal async Task<JsonArray> PerformOperationUnsafe(string operation, string content = "{}", bool silent = false)
 	{
 		try
 		{
@@ -455,12 +455,11 @@ public class GameProfile
 			if (operation == "QueryProfile" && (DateTime.UtcNow - lastProfileOperationTime).TotalSeconds < 1)
 				return [];
 
-			//credit to _.fizz_ for pointing out that adding a / at the end can work around the block that epic has on public profile requests
 			var opResponse = await FnWebAddresses.FortGame
 				.MakeRequest(
 					"fortnite/api/game/v2/profile/" +
 					$"{account.accountId}/{(account.isOwned ? "client" : "public")}/" +
-					$"{operation}/?profileId={profileId}&rvn={rvn}{(operation == "QueryPublicProfile" ? "&sorry-epic=but-this-is-a-skill-issue" : "")}",
+					$"{operation}/?profileId={profileId}&rvn={rvn}",
 					HttpMethod.Post
 				)
 				.SetJsonContent(content)
@@ -621,7 +620,8 @@ public class GameProfile
 		"questClaim",
 		"redeemStwTokens",
 		"slotItemResult",
-		"upgradeItemRarityNotification"
+		"upgradeItemRarityNotification",
+		"CatalogPurchase"
 	];
 
 	void ApplyFullProfile(JsonNode profile)
@@ -785,7 +785,7 @@ public class GameProfile
 						lock (items)
 							AddItem(targetItem);
 						if (printChanges)
-							GD.Print($"ADDED: {items[uuid]}");
+							GD.Print($"ADDED: {targetItem}".FixNewlines());
 						OnItemAdded?.Invoke(targetItem);
 						break;
 					case "itemRemoved":
@@ -793,7 +793,7 @@ public class GameProfile
 						if (targetItem is null)
 							continue;
 						if (printChanges)
-							GD.Print($"REMOVING: {targetItem}");
+							GD.Print($"REMOVING: {targetItem}".FixNewlines());
 						targetItem.NotifyRemoving();
 						lock (items)
 							RemoveItem(targetItem);
@@ -831,7 +831,7 @@ public class GameProfile
 						}
 
 						if (printChanges)
-							GD.Print($"STAT CHANGED: {statName}: {oldStatValText}{statValText}");
+							GD.Print($"STAT CHANGED: {statName}: {oldStatValText}{statValText}".FixNewlines());
 						OnStatChanged?.Invoke(statName);
 						OnStatsChanged?.Invoke();
 
@@ -848,9 +848,18 @@ public class GameProfile
 					case "itemAttrChanged":
 						targetItem = items[uuid];
 						var oldValue = targetItem.attributes[change["attributeName"].ToString()]?.ToString();
-						targetItem.attributes[change["attributeName"].ToString()] = change["attributeValue"].SafeDeepClone();
-						if (printChanges)
-							GD.Print($"ATTR CHANGED: {uuid}[{change["attributeName"]}] \n{oldValue}\n=>\n{change["attributeValue"]}");
+						if (change["attributeValue"] is null)
+						{
+							targetItem.attributes.Remove(change["attributeName"].ToString());
+							if (printChanges)
+								GD.Print($"ATTR REMOVED: {uuid}[{change["attributeName"]}] \n{oldValue}\n".FixNewlines());
+						}
+						else
+						{
+							targetItem.attributes[change["attributeName"].ToString()] = change["attributeValue"].SafeDeepClone();
+							if (printChanges)
+								GD.Print($"ATTR CHANGED: {uuid}[{change["attributeName"]}] \n{oldValue}\n=>\n{change["attributeValue"]}".FixNewlines());
+						}
 						itemsToNotify.Add(targetItem);
 						break;
 					case "itemUpgraded":
@@ -869,14 +878,14 @@ public class GameProfile
 						lock (items)
 							targetItem.SetItemOrRewardData(change["item"].AsObject());
 						if (printChanges)
-							GD.Print($"ITEM FULL CHANGED: {targetItem}");
+							GD.Print($"ITEM FULL CHANGED: {targetItem}".FixNewlines());
 						itemsToNotify.Add(targetItem);
 						break;
 				}
 			}
 			catch(Exception e)
 			{
-				GD.PushWarning($"Exception in profile change ({account?.accountId},{profileId},{changeType})\n{e}");
+				GD.PushWarning($"Exception in profile change ({account?.accountId},{profileId},{changeType})\n{e}".FixNewlines());
 			}
 			if (disconnect)
 				targetItem?.DisconnectFromProfile();

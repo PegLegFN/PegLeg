@@ -1,10 +1,12 @@
-﻿using Godot;
+﻿using Amazon.S3.Model;
+using Godot;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Reflection.Metadata;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
@@ -12,6 +14,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using static Godot.Variant;
 
 public partial class AppData
 {
@@ -647,23 +650,88 @@ public partial class GameAccount
 
 	public SemaphoreSlim profileOperationSemaphore { get; private set; } = new(1);
 
-	public async Task<JsonArray> PurchaseOffer(GameOffer offer, int purchaseQuantity = 1, bool hideCompleteMsg = false)
+	public async Task<JsonArray> PurchaseOffer(GameOffer offer, int purchaseQuantity = 1, bool hideCompleteMsg = false, int spamCount = 1)
 	{
 		var profile = GetProfile(FnProfileTypes.Common);
-		GameProfile.silenceOperationLog = hideCompleteMsg;
-		var result = await profile
-			.PerformOperation("PurchaseCatalogEntry", $$"""
-            {
-                "offerId": "{{offer.OfferId}}",
-                "purchaseQuantity": {{purchaseQuantity}},
-                "currency": "{{offer["prices"][0]["currencyType"]}}",
-                "currencySubType": "{{offer["prices"][0]["currencySubType"]}}",
-                "expectedTotalPrice": {{offer.CalculatePersonalPrice(this).quantity * purchaseQuantity}},
-                "gameContext": "PegLeg"
-            }
-            """);
+		List<Task<JsonArray>> tasks = [];
+		//if (spamCount > 1)
+			GD.Print($"Purchase Start: {DateTime.UtcNow} {DateTime.UtcNow.Millisecond}m");
+		for (int i = 0; i < spamCount; i++)
+		{
+			GameProfile.silenceOperationLog = hideCompleteMsg;
+			var task = profile
+				.PerformOperation("PurchaseCatalogEntry", $$"""
+				{
+					"offerId": "{{offer.OfferId}}",
+					"purchaseQuantity": {{purchaseQuantity}},
+					"currency": "{{offer["prices"][0]["currencyType"]}}",
+					"currencySubType": "{{offer["prices"][0]["currencySubType"]}}",
+					"expectedTotalPrice": {{offer.CalculatePersonalPrice(this).quantity * purchaseQuantity}},
+					"gameContext": "PegLeg"
+				}
+				""");
+			tasks.Add(task);
+		}
+		await Task.WhenAll(tasks);
+		//if (spamCount > 1)
+			GD.Print($"Purchase End: {DateTime.UtcNow} {DateTime.UtcNow.Millisecond}m");
 		offer.NotifyChanged();
-		return result;
+		return tasks.LastOrDefault().Result;
+	}
+
+	public async Task<JsonArray[]> TokenPurchaseOffers(GameOffer[] offers, Action<int, int> onProgress, Action<GameOffer> onSuccessfulPurchase, CancellationToken ct)
+	{
+		var profile = GetProfile(FnProfileTypes.Common);
+		int curProgress = 0;
+		int successProgress = 0;
+		List<JsonArray> results = [];
+		foreach (var offer in offers)
+		{
+			if (!MatchesFulfillmentRequirements(offer) || !MatchesItemRequirements(offer))
+			{
+				GD.Print($"offer {offer.OfferId} already claimed earlier");
+				curProgress++;
+				successProgress++;
+				offer.NotifyChanged();
+				onSuccessfulPurchase?.Invoke(offer);
+				onProgress?.Invoke(curProgress, successProgress);
+				continue;
+			}
+			var result = await profile.PerformOperation(
+				"PurchaseCatalogEntry",
+				$$"""
+				{
+					"offerId": "{{offer.OfferId}}",
+					"purchaseQuantity": 1,
+					"currency": "MtxCurrency",
+					"currencySubType": "",
+					"expectedTotalPrice": 0,
+					"gameContext": "PegLeg (Pirate Shop Claiming)"
+				}
+				""",
+				true
+			);
+			curProgress++;
+			if (result is not null)
+			{
+				successProgress++;
+				onSuccessfulPurchase?.Invoke(offer);
+			}
+			else
+			{
+				GD.Print($"Failed Claim of {offer.OfferId}:\n{profile.lastOp}".FixNewlines());
+			}
+			onProgress?.Invoke(curProgress, successProgress);
+			offer.NotifyChanged();
+			results.Add(result);
+			offer.NotifyChanged();
+			if (ct.IsCancellationRequested)
+			{
+				GD.Print("cancelled");
+				break;
+			}
+		}
+		return [.. results];
 	}
 
 	public async Task<bool> SetAsActiveAccount(Action<string> progress = null) => await SetActiveAccount(accountId, progress);
@@ -929,51 +997,18 @@ public partial class GameAccount
 				return ratingData.Value;
 
 			var accountItems = GetProfile(FnProfileTypes.AccountItems);
-			var statItems = accountItems.GetItems("Stat");
 			var equippedWorkerItems = accountItems.GetItems("Worker", item => item.attributes.ContainsKey("squad_id"));
 
-			var equippedWhereNull = equippedWorkerItems.Where(item => item?.attributes?["squad_id"]?.ToString() == null).ToArray();
-			if (equippedWhereNull.Length > 0)
-				GD.Print($"Equipped Survivors Where Null {{aid:{accountId}}}:[\n{string.Join(",\n", equippedWhereNull.Select(i => i?.GameItemData))}\n]");
+			int LookupStatItem(string statId) =>
+				accountItems.GetFirstTemplateItem(statId)?.quantity ?? 0;
 
-			int LookupStatItem(string statId)
-			{
-				var stat = statItems.FirstOrDefault(item => item.templateId == statId)?.quantity ?? 0;
-				//GD.Print($"Stat:{statId}:{stat}");
-				return stat;
-			}
-
-			float LookupWorkers(string squadId)
-			{
-				var matchingWorkersSafe = equippedWorkerItems.Where(item => item?.attributes?["squad_id"]?.ToString() == squadId);
-				var statSafe = matchingWorkersSafe.Sum(item => item?.CalculateSurvivorRating() ?? 0);
-				return statSafe;
-				/*
-				try
-				{
-					var matchingWorkers = equippedWorkerItems.Where(item => item.attributes["squad_id"].ToString() == squadId);
-					var stat = matchingWorkers.Sum(item => item.CalculateSurvivorRating());
-					//GD.Print($"Squad:{squadId}:{stat}");
-					return stat;
-				}
-				catch(NullReferenceException e)
-				{
-					GD.Print("SquadNullRefErrorCTX: (" +
-						$"equippedArrayIsNull:{equippedWorkerItems is null}, " +
-						$"equippedArrayLen:{equippedWorkerItems?.Length}, " +
-						$"equippedWhereNull:{equippedWorkerItems?.Count(item => item?.attributes?["squad_id"]?.ToString() == null)}, " +
-						$"matchingLen:{equippedWorkerItems?.Count(item => item?.attributes?["squad_id"]?.ToString() == squadId)}, " +
-						$"matchingSum:{equippedWorkerItems?.Where(item => item?.attributes?["squad_id"]?.ToString() == squadId).Sum(item => item?.CalculateSurvivorRating() ?? 0)}, " +
-						$"matchingWhereRatingNull:{equippedWorkerItems?.Where(item => item?.attributes?["squad_id"]?.ToString() == squadId).Count(item => item?.CalculateSurvivorRating() == null)}, " +
-						")"
-					);
-				}*/
-			}
+			float LookupWorkers(string squadId) =>equippedWorkerItems
+				.Where(item => item.attributes["squad_id"].ToString() == squadId)
+				.Sum(item => item.CalculateSurvivorRating());
 
 			double backpackPower = RatingData.GetWeaponPower(this);
 			double loadoutPower = RatingData.GetLoadoutPower(this);
 
-			//+ profileStats["fortitude"].GetValue<int>()
 			float fortitude = LookupStatItem("Stat:fortitude") + LookupWorkers("squad_attribute_medicine_trainingteam") + LookupWorkers("squad_attribute_medicine_emtsquad");
 			float offense = LookupStatItem("Stat:offense") + LookupWorkers("squad_attribute_arms_fireteamalpha") + LookupWorkers("squad_attribute_arms_closeassaultsquad");
 			float resistance = LookupStatItem("Stat:resistance") + LookupWorkers("squad_attribute_scavenging_scoutingparty") + LookupWorkers("squad_attribute_scavenging_gadgeteers");
@@ -1005,8 +1040,8 @@ public partial class GameAccount
 			return ventureRatingData.Value;
 
 		var accountItems = GetProfile(FnProfileTypes.AccountItems);
-		var statItems = accountItems.GetItems("Stat");
-		int LookupStatItem(string statId) => statItems.FirstOrDefault(item => item.templateId == statId)?.quantity ?? 0;
+		int LookupStatItem(string statId) =>
+			accountItems.GetFirstTemplateItem(statId)?.quantity ?? 0;
 
 		//double loadoutPower = GetLoadoutPower();
 		//double backpackPower = GetBackpackPower();
@@ -1200,8 +1235,12 @@ public partial class GameAccount
 		return true;
 	}
 
-	public bool MatchesItemRequirements(GameOffer offer)
+	public bool MatchesItemRequirementsSidekick(GameOffer offer) => MatchesItemRequirements(offer, true);
+	public bool MatchesItemRequirements(GameOffer offer) => MatchesItemRequirements(offer, false);
+	public bool MatchesItemRequirements(GameOffer offer, bool anySidekick)
 	{
+		if (offer.IsDynamicBundle && offer.CosmeticBundleOwned(this))
+			return false;
 		if (offer.ItemDenyList.Count == 0)
 			return true;
 		static int Quant(GameItem i) => i.quantity;
@@ -1212,7 +1251,7 @@ public partial class GameAccount
 				.GetTemplateItems(check.Key)?
 				.Sum(Quant) ?? 0
 			);
-			if (total >= check.Value)
+			if (total >= ((anySidekick && check.Key.StartsWith("CosmeticMimosa")) ? 1 : check.Value))
 				return false;
 		}
 		return true;
@@ -1251,6 +1290,49 @@ public partial class GameAccount
 		return true;
 	}
 
+	//this is temporary & shitty, will be implemented better in BlakebeardLib (but will still likely be temporary)
+	bool pirateAccessActive = false;
+	void UpdatePirateAccessState() =>
+		pirateAccessActive = (GetProfile(FnProfileTypes.Common).statAttributes?["in_app_purchases"]?["purchaseProcessingOverride"]?["delilahShopUntil"]?.Deserialize<DateTime>() ?? DateTime.MinValue) > DateTime.UtcNow;
+	bool pirateLinkedToCommon = false;
+	public bool IsPirateAcessActive()
+	{
+		var common = GetProfile(FnProfileTypes.Common);
+		if (!pirateLinkedToCommon)
+		{
+			common.OnStatsChanged += UpdatePirateAccessState;
+			pirateLinkedToCommon = true;
+			UpdatePirateAccessState();
+		}
+		return pirateAccessActive;
+	}
+
+	HashSet<string> pirateIgnoreOffers;
+
+	public bool IsPirateIgnored(GameOffer offer)
+	{
+		if (!isOwned || offer is null)
+			return false;
+		pirateIgnoreOffers ??= GetLocalData("pirateIgnoreOffers")?.Deserialize<HashSet<string>>() ?? [];
+		return pirateIgnoreOffers.Contains(offer.OfferId);
+	}
+
+	public void TogglePirateIgnore(GameOffer offer) => SetPirateIgnore(offer, !IsPirateIgnored(offer));
+	public void SetPirateIgnore(GameOffer offer, bool state)
+	{
+		if (!isOwned || offer is null)
+			return;
+		pirateIgnoreOffers ??= GetLocalData("pirateIgnoreOffers")?.Deserialize<HashSet<string>>() ?? [];
+		if (state && !pirateIgnoreOffers.Contains(offer.OfferId))
+			pirateIgnoreOffers.Add(offer.OfferId);
+		else if (!state && pirateIgnoreOffers.Contains(offer.OfferId))
+			pirateIgnoreOffers.Remove(offer.OfferId);
+		else
+			return;
+		SetLocalData("pirateIgnoreOffers", JsonSerializer.SerializeToNode(pirateIgnoreOffers));
+	}
+
+
 	HashSet<string> reminderItems;
 
 	public void ToggleReminder(GameItemTemplate template)
@@ -1261,10 +1343,7 @@ public partial class GameAccount
 		{
 			template = GameItemTemplate.Get(TierSubstitute().Replace(template.TemplateId, "_t01"));
 		}
-		reminderItems ??=
-			GetLocalData("reminderItems")?.Deserialize<HashSet<string>>() ??
-			GetLocalData("bookmarkedItems")?.Deserialize<HashSet<string>>() ?? [];
-		ClearLocalData("bookmarkedItems");
+		reminderItems ??= GetLocalData("reminderItems")?.Deserialize<HashSet<string>>();
 
 		var tid = template.TemplateId.ToLower();
 		bool hasReminder = reminderItems.Contains(tid);
@@ -1311,8 +1390,7 @@ public partial class GameAccount
 		if (templateId is null)
 			return false;
 		reminderItems ??= GetLocalData("reminderItems")?.Deserialize<HashSet<string>>() ?? [];
-		var result = reminderItems.Contains(TierSubstitute().Replace(templateId, "_t01").ToLower());
-		return result;
+		return reminderItems.Contains(TierSubstitute().Replace(templateId, "_t01").ToLower());
 	}
 
 	Dictionary<string, string> loadoutCustomNames;

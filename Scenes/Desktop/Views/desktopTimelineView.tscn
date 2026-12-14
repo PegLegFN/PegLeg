@@ -1,17 +1,17 @@
-[gd_scene load_steps=19 format=3 uid="uid://4fogvp3kkhkf"]
+[gd_scene format=3 uid="uid://4fogvp3kkhkf"]
 
 [ext_resource type="PackedScene" uid="uid://c6ih4milkcxr8" path="res://Scenes/TimelineEntries/timeline_week.tscn" id="1_05ouq"]
-[ext_resource type="Script" uid="uid://b6y1ax7shx2pt" path="res://Scripts/Timeline/TimelineController.cs" id="1_wvyw3"]
-[ext_resource type="Script" uid="uid://docf2pqw6qowi" path="res://Scripts/Timeline/TimelineStripPlacer.cs" id="2_6mc3c"]
+[ext_resource type="Script" uid="uid://b6y1ax7shx2pt" path="res://Scripts/UserInterface/TimelineInterface.cs" id="1_wvyw3"]
+[ext_resource type="Script" uid="uid://docf2pqw6qowi" path="res://Scripts/UserInterface/Timeline/TimelineStripPlacer.cs" id="2_6mc3c"]
 [ext_resource type="PackedScene" uid="uid://btkd1lcscyrac" path="res://Scenes/TimelineEntries/timeline_shop.tscn" id="2_l6ek5"]
 [ext_resource type="PackedScene" uid="uid://cnggvfd2x7nu2" path="res://Scenes/TimelineEntries/timeline_event.tscn" id="3_fwiak"]
 [ext_resource type="PackedScene" uid="uid://cfut7jqglsle3" path="res://Scenes/TimelineEntries/timeline_season.tscn" id="4_hashl"]
 [ext_resource type="PackedScene" uid="uid://5unkemnryffl" path="res://Scenes/TimelineEntries/timeline_event_short.tscn" id="5_uxk8n"]
 [ext_resource type="PackedScene" uid="uid://cd6brxw00l3" path="res://Scenes/TimelineEntries/timeline_month.tscn" id="7_0lnsw"]
-[ext_resource type="Script" uid="uid://yroee6412pwf" path="res://Scripts/Timeline/TimelineContentContainer.cs" id="7_6mc3c"]
+[ext_resource type="Script" uid="uid://yroee6412pwf" path="res://Scripts/UserInterface/Timeline/TimelineContentContainer.cs" id="7_6mc3c"]
 [ext_resource type="Texture2D" uid="uid://oswq7qnr3vbd" path="res://Images/InterfaceIcons/FNIconLib/T_UI_IconLibrary_Play_128.png" id="7_ikx1i"]
-[ext_resource type="Script" uid="uid://cldmhg4lf5vpj" path="res://Scripts/Timeline/ScrollEventPassthrough.cs" id="7_y0et6"]
-[ext_resource type="Script" uid="uid://b3ijrivr05qtp" path="res://Scripts/Timeline/TimelineMinimap.cs" id="8_bjmsb"]
+[ext_resource type="Script" uid="uid://cldmhg4lf5vpj" path="res://Scripts/UIElements/ScrollEventPassthrough.cs" id="7_y0et6"]
+[ext_resource type="Script" uid="uid://b3ijrivr05qtp" path="res://Scripts/UserInterface/Timeline/TimelineMinimap.cs" id="8_bjmsb"]
 [ext_resource type="PackedScene" uid="uid://c05wr0e7f85bf" path="res://Scenes/TimelineEntries/timeline_mini_marker.tscn" id="9_6mc3c"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ikx1i"]
@@ -21,6 +21,12 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 expand_margin_right = 15.0
+
+[sub_resource type="Gradient" id="Gradient_0lnsw"]
+colors = PackedColorArray(1, 0, 0, 0.1254902, 1, 0, 0, 0.3137255)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_0lnsw"]
+gradient = SubResource("Gradient_0lnsw")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uxk8n"]
 bg_color = Color(0.101961, 0.101961, 0.101961, 1)
@@ -59,7 +65,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Timeline" type="MarginContainer"]
+[node name="Timeline" type="MarginContainer" unique_id=284254168]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -67,52 +73,53 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 4
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." node_paths=PackedStringArray("minimap", "stripPlacer")]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=550765425 node_paths=PackedStringArray("minimap", "stripPlacer", "weeklyProgress")]
 custom_minimum_size = Vector2(0, 675)
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("1_wvyw3")
 minimap = NodePath("PanelContainer/ScrollContainer/MarginContainer")
 stripPlacer = NodePath("HBoxContainer/PanelContainer/MarginContainer")
+weeklyProgress = NodePath("HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/ProgressBar")
 
-[node name="LineEdit" type="LineEdit" parent="VBoxContainer"]
+[node name="LineEdit" type="LineEdit" parent="VBoxContainer" unique_id=502374905]
 visible = false
 layout_mode = 2
 placeholder_text = "Search Timeline"
 clear_button_enabled = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1373527046]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = -16
 
-[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer/HBoxContainer"]
+[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=1531989447]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 theme_type_variation = &"Panel5PadB"
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2" unique_id=220076745]
 layout_mode = 2
 theme_override_constants/margin_right = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer" unique_id=796920033]
 layout_mode = 2
 theme_override_constants/separation = 0
 alignment = 2
 
-[node name="MarginContainer6" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer"]
+[node name="MarginContainer6" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer" unique_id=1569132550]
 custom_minimum_size = Vector2(0, 25)
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer6"]
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer6" unique_id=770389403]
 modulate = Color(0, 0, 0, 1)
 custom_minimum_size = Vector2(2, 2)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_ikx1i")
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer6"]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer6" unique_id=1961135620]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
@@ -120,20 +127,20 @@ theme_override_colors/font_color = Color(0.5019608, 0.5019608, 0.5019608, 1)
 theme_override_font_sizes/font_size = 12
 text = "Months"
 
-[node name="MarginContainer5" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer"]
+[node name="MarginContainer5" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer" unique_id=1334704648]
 custom_minimum_size = Vector2(0, 75)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer5"]
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer5" unique_id=792885575]
 modulate = Color(0, 0, 0, 1)
 custom_minimum_size = Vector2(2, 2)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_ikx1i")
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer5"]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer5" unique_id=1428898511]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
@@ -141,19 +148,19 @@ theme_override_colors/font_color = Color(0.5019608, 0.5019608, 0.5019608, 1)
 theme_override_font_sizes/font_size = 12
 text = "Game Events"
 
-[node name="MarginContainer4" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer"]
+[node name="MarginContainer4" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer" unique_id=1602992977]
 custom_minimum_size = Vector2(0, 145)
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer4"]
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer4" unique_id=456639180]
 modulate = Color(0, 0, 0, 1)
 custom_minimum_size = Vector2(2, 2)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_ikx1i")
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer4"]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer4" unique_id=1787368744]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
@@ -161,19 +168,19 @@ theme_override_colors/font_color = Color(0.5019608, 0.5019608, 0.5019608, 1)
 theme_override_font_sizes/font_size = 12
 text = "Questlines"
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer" unique_id=1797504326]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer"]
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer" unique_id=1808447095]
 modulate = Color(0, 0, 0, 1)
 custom_minimum_size = Vector2(2, 2)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_ikx1i")
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer"]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer" unique_id=972833195]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
@@ -183,19 +190,19 @@ theme_override_font_sizes/font_size = 12
 text = "Shop Items"
 horizontal_alignment = 1
 
-[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer"]
+[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer" unique_id=1947259075]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer2"]
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer2" unique_id=565414103]
 modulate = Color(0, 0, 0, 1)
 custom_minimum_size = Vector2(2, 2)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_ikx1i")
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer2"]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer2" unique_id=1783411547]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
@@ -203,12 +210,12 @@ theme_override_colors/font_color = Color(0.5019608, 0.5019608, 0.5019608, 1)
 theme_override_font_sizes/font_size = 12
 text = "Seasons"
 
-[node name="MarginContainer3" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer"]
+[node name="MarginContainer3" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer" unique_id=2130507541]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer3"]
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer3" unique_id=836016053]
 visible = false
 modulate = Color(0, 0, 0, 1)
 custom_minimum_size = Vector2(2, 2)
@@ -216,7 +223,7 @@ layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_ikx1i")
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer3"]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/MarginContainer/VBoxContainer/MarginContainer3" unique_id=157912270]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 8
@@ -225,13 +232,13 @@ theme_override_colors/font_color = Color(0.5019608, 0.5019608, 0.5019608, 1)
 theme_override_font_sizes/font_size = 12
 text = "Week Numbers"
 
-[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/HBoxContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=920963409]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
 theme_type_variation = &"Panel3Pad"
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer" node_paths=PackedStringArray("stripParent", "timelineScrollArea", "weekParent")]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer" unique_id=1363268966 node_paths=PackedStringArray("stripParent", "timelineScrollArea", "weekParent")]
 layout_mode = 2
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 3
@@ -251,11 +258,11 @@ shopStartHeight = -58.0
 questlineStartHeight = -110.0
 eventStartHeight = -255.0
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer" unique_id=1624614225]
 layout_mode = 2
 horizontal_scroll_mode = 3
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer" node_paths=PackedStringArray("target")]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer" unique_id=1497871319 node_paths=PackedStringArray("target")]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 0
@@ -268,171 +275,181 @@ script = ExtResource("7_y0et6")
 target = NodePath("../../../../../PanelContainer/HScrollBar")
 scale = -4.0
 
-[node name="Weeks" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer"]
+[node name="ProgressBar" type="TextureProgressBar" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer" unique_id=445506021]
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+max_value = 1.0
+step = 0.001
+value = 1.0
+nine_patch_stretch = true
+texture_progress = SubResource("GradientTexture1D_0lnsw")
+
+[node name="Weeks" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer" unique_id=381582321]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="TimelineWeek" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1564015000 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1891653605 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2084090587 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek4" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek4" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=430532903 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek5" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek5" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2007447353 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek6" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek6" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=327485871 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek7" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek7" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=760024925 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek8" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek8" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1432588833 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek9" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek9" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1712737420 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek10" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek10" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1407389856 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek11" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek11" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=504627396 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek12" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek12" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=49738333 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek13" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek13" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1249839833 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek14" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek14" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1698171232 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek15" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek15" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=451258892 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek16" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek16" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=569069773 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek17" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek17" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=680261639 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek18" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek18" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=834301016 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek19" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek19" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1104473160 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek20" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek20" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1104400005 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek21" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek21" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2133425090 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek22" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek22" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2095322174 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek23" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek23" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=385728745 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek24" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek24" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1958394665 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek25" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek25" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2126465110 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek26" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek26" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1097557865 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek27" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek27" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2065354806 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek28" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek28" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1853189209 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek29" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek29" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1044609605 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek30" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek30" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1288781735 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek31" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek31" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=30511542 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek32" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek32" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1663170924 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek33" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek33" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1804888465 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek34" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek34" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1410595317 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek35" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek35" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1558571525 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek36" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek36" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1864563080 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek37" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek37" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1427285961 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek38" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek38" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=917102735 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek39" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek39" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1729667792 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek40" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek40" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1061190024 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek41" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek41" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1323184959 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek42" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek42" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=235123614 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek43" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek43" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=166340741 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek44" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek44" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=968701506 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek45" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek45" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1854086020 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek46" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek46" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1152042717 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek47" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek47" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1281626850 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek48" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek48" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1387562481 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek49" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek49" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1693656617 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek50" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek50" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1772610679 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek51" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek51" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1677028954 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="TimelineWeek52" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" instance=ExtResource("1_05ouq")]
+[node name="TimelineWeek52" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1825481939 instance=ExtResource("1_05ouq")]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer"]
+[node name="Control" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer" unique_id=1366487581]
 visible = false
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control" unique_id=1788402522]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 1.0
@@ -440,12 +457,12 @@ anchor_bottom = 1.0
 grow_vertical = 0
 theme_override_constants/margin_bottom = 16
 
-[node name="EventStripsOld" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer"]
+[node name="EventStripsOld" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer" unique_id=1513696060]
 visible = false
 layout_mode = 2
 size_flags_vertical = 8
 
-[node name="TimelineShortEvent" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("5_uxk8n")]
+[node name="TimelineShortEvent" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=880106496 instance=ExtResource("5_uxk8n")]
 layout_mode = 0
 anchors_preset = 0
 anchor_top = 0.0
@@ -455,7 +472,7 @@ offset_right = 50.0
 offset_bottom = -270.0
 grow_vertical = 1
 
-[node name="TimelineShortEvent2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("5_uxk8n")]
+[node name="TimelineShortEvent2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1123475804 instance=ExtResource("5_uxk8n")]
 layout_mode = 0
 anchors_preset = 0
 anchor_top = 0.0
@@ -466,7 +483,7 @@ offset_right = 100.0
 offset_bottom = -390.0
 grow_vertical = 1
 
-[node name="TimelineShortEvent3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("5_uxk8n")]
+[node name="TimelineShortEvent3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1516830794 instance=ExtResource("5_uxk8n")]
 layout_mode = 0
 anchors_preset = 0
 anchor_top = 0.0
@@ -477,7 +494,7 @@ offset_right = 150.0
 offset_bottom = -390.0
 grow_vertical = 1
 
-[node name="TimelineShortEvent4" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("5_uxk8n")]
+[node name="TimelineShortEvent4" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1007168630 instance=ExtResource("5_uxk8n")]
 layout_mode = 0
 anchors_preset = 0
 anchor_top = 0.0
@@ -488,7 +505,7 @@ offset_right = 200.0
 offset_bottom = -450.0
 grow_vertical = 1
 
-[node name="TimelineShortEvent5" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("5_uxk8n")]
+[node name="TimelineShortEvent5" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1983545980 instance=ExtResource("5_uxk8n")]
 layout_mode = 0
 anchors_preset = 0
 anchor_top = 0.0
@@ -499,7 +516,7 @@ offset_right = 250.0
 offset_bottom = -450.0
 grow_vertical = 1
 
-[node name="TimelineShortEvent6" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("5_uxk8n")]
+[node name="TimelineShortEvent6" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=298360631 instance=ExtResource("5_uxk8n")]
 layout_mode = 0
 anchors_preset = 0
 anchor_top = 0.0
@@ -510,7 +527,7 @@ offset_right = 300.0
 offset_bottom = -450.0
 grow_vertical = 1
 
-[node name="TimelineShortEvent7" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("5_uxk8n")]
+[node name="TimelineShortEvent7" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1548602062 instance=ExtResource("5_uxk8n")]
 layout_mode = 0
 anchors_preset = 0
 anchor_top = 0.0
@@ -521,14 +538,14 @@ offset_right = 350.0
 offset_bottom = -450.0
 grow_vertical = 1
 
-[node name="TimelineEvent2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("3_fwiak")]
+[node name="TimelineEvent2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1608705977 instance=ExtResource("3_fwiak")]
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 1
 offset_top = -266.0
 offset_right = 350.0
 offset_bottom = -210.0
 
-[node name="TimelineEvent" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("3_fwiak")]
+[node name="TimelineEvent" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=756339755 instance=ExtResource("3_fwiak")]
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 1
 offset_left = 350.0
@@ -536,46 +553,46 @@ offset_top = -209.0
 offset_right = 1050.0
 offset_bottom = -153.0
 
-[node name="TimelineEvent3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("3_fwiak")]
+[node name="TimelineEvent3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=461778562 instance=ExtResource("3_fwiak")]
 layout_mode = 1
 offset_top = -152.0
 offset_right = 2100.0
 offset_bottom = -96.0
 
-[node name="TimelineShop" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("2_l6ek5")]
+[node name="TimelineShop" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1022012165 instance=ExtResource("2_l6ek5")]
 layout_mode = 1
 offset_top = -93.0
 offset_bottom = -43.0
 
-[node name="TimelineShop2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("2_l6ek5")]
+[node name="TimelineShop2" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=949827824 instance=ExtResource("2_l6ek5")]
 layout_mode = 1
 offset_left = 350.0
 offset_top = -93.0
 offset_right = 538.0
 offset_bottom = -43.0
 
-[node name="TimelineShop3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("2_l6ek5")]
+[node name="TimelineShop3" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=780825950 instance=ExtResource("2_l6ek5")]
 layout_mode = 1
 offset_left = 700.0
 offset_top = -93.0
 offset_right = 888.0
 offset_bottom = -43.0
 
-[node name="TimelineShop4" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("2_l6ek5")]
+[node name="TimelineShop4" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=2050186830 instance=ExtResource("2_l6ek5")]
 layout_mode = 1
 offset_left = 1050.0
 offset_top = -93.0
 offset_right = 1238.0
 offset_bottom = -43.0
 
-[node name="TimelineSeason" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" instance=ExtResource("4_hashl")]
+[node name="TimelineSeason" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=827626562 instance=ExtResource("4_hashl")]
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 1
 offset_top = -42.0
 offset_right = 3500.0
 offset_bottom = -4.0
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld" unique_id=1714216936]
 visible = false
 layout_mode = 0
 offset_left = 1417.0
@@ -583,27 +600,27 @@ offset_top = -350.0
 offset_right = 1680.0
 offset_bottom = -310.0
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer"]
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer" unique_id=79602617]
 layout_mode = 2
 color = Color(0, 0, 0, 1)
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer" unique_id=848869277]
 layout_mode = 2
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 2
 theme_override_constants/margin_bottom = 2
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer"]
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer" unique_id=547527858]
 layout_mode = 2
 color = Color(0.4351923, 0.43519226, 0.43519226, 1)
 
-[node name="MarginContainer" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer" node_paths=PackedStringArray("stripRoot")]
+[node name="MarginContainer" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer" unique_id=1113343244 node_paths=PackedStringArray("stripRoot")]
 layout_mode = 2
 script = ExtResource("7_6mc3c")
 stripRoot = NodePath("../..")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer" unique_id=1660701436]
 layout_mode = 1
 anchors_preset = -1
 anchor_bottom = 1.0
@@ -611,22 +628,22 @@ grow_vertical = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 0
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer"]
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer" unique_id=502319125]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 color = Color(1, 0, 0, 1)
 
-[node name="ColorRect2" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer"]
+[node name="ColorRect2" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer" unique_id=1590947777]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 color = Color(0, 1, 0, 1)
 
-[node name="ColorRect3" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer"]
+[node name="ColorRect3" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer" unique_id=228700131]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 color = Color(0, 0, 1, 1)
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer" unique_id=685090671]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -638,25 +655,25 @@ grow_vertical = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 0
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer2"]
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer2" unique_id=1012082672]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 color = Color(1, 0, 0, 1)
 
-[node name="ColorRect2" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer2"]
+[node name="ColorRect2" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer2" unique_id=1738141716]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 color = Color(0, 1, 0, 1)
 
-[node name="ColorRect3" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer2"]
+[node name="ColorRect3" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/Control/MarginContainer/EventStripsOld/MarginContainer/MarginContainer/MarginContainer/HBoxContainer2" unique_id=854563178]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 color = Color(0, 0, 1, 1)
 
-[node name="EventStrips" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer"]
+[node name="EventStrips" type="Control" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer" unique_id=703059882]
 layout_mode = 2
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/EventStrips"]
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/MarginContainer/EventStrips" unique_id=919846556]
 visible = false
 layout_mode = 1
 anchors_preset = -1
@@ -668,27 +685,27 @@ offset_right = 44.0
 offset_bottom = -332.0
 grow_vertical = 0
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer"]
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer" unique_id=193371078]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_uxk8n")
 
-[node name="Panel2" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer"]
+[node name="Panel2" type="Panel" parent="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer" unique_id=1337352700]
 layout_mode = 2
 size_flags_horizontal = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_uxk8n")
 
-[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=1330615383]
 custom_minimum_size = Vector2(0, 102)
 layout_mode = 2
 theme_type_variation = &"Panel5PadB"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/PanelContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/PanelContainer" unique_id=278815302]
 layout_mode = 2
 horizontal_scroll_mode = 3
 vertical_scroll_mode = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer" node_paths=PackedStringArray("markerParent", "scrollContainer", "fullScrollContainer", "scrollBar", "customPage")]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer" unique_id=591380270 node_paths=PackedStringArray("markerParent", "scrollContainer", "fullScrollContainer", "scrollBar", "customPage")]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -706,1053 +723,1053 @@ customPage = NodePath("../../MarginContainer/Control2/MarginContainer")
 sizeOfWeek = 70.0
 sizeOfLane = 10.0
 
-[node name="Weeks" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer"]
+[node name="Weeks" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer" unique_id=935255454]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=177501351]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer" unique_id=1203764382]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=612020337]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer2"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer2" unique_id=831591738]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer3" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer3" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=106274061]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer3"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer3" unique_id=2058096224]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer4" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer4" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=446471952]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer4"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer4" unique_id=2035641428]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer5" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer5" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1489756614]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer5"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer5" unique_id=729121297]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer6" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer6" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=698615603]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer6"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer6" unique_id=1153091254]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer7" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer7" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1631787021]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer7"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer7" unique_id=994859813]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer8" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer8" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=233441277]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer8"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer8" unique_id=1756331163]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer9" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer9" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1512838932]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer9"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer9" unique_id=1357867653]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer10" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer10" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1621393167]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer10"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer10" unique_id=729395884]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer11" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer11" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1304000153]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer11"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer11" unique_id=459459946]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer12" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer12" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1875531910]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer12"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer12" unique_id=1183963999]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer13" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer13" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1370286680]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer13"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer13" unique_id=999980135]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer14" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer14" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=596906061]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer14"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer14" unique_id=2131112338]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer15" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer15" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=115136488]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer15"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer15" unique_id=245511785]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer16" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer16" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=41618101]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer16"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer16" unique_id=708304922]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer17" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer17" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=942310414]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer17"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer17" unique_id=81136357]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer18" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer18" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=877889505]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer18"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer18" unique_id=1269405443]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer19" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer19" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=347859209]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer19"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer19" unique_id=1635014905]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer20" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer20" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1762224145]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer20"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer20" unique_id=792265163]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer21" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer21" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2056351726]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer21"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer21" unique_id=235851140]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer22" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer22" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=411720239]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer22"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer22" unique_id=605883400]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer23" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer23" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=556213766]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer23"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer23" unique_id=561002393]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer24" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer24" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1073764934]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer24"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer24" unique_id=795862708]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer25" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer25" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=838638091]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer25"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer25" unique_id=264568456]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer26" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer26" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1805168123]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer26"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer26" unique_id=163307882]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer27" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer27" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1851389998]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer27"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer27" unique_id=901087193]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer28" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer28" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1013762938]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer28"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer28" unique_id=1038603908]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer29" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer29" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=789919314]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer29"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer29" unique_id=1683032681]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer30" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer30" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1655363879]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer30"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer30" unique_id=1583351532]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer31" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer31" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1595622953]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer31"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer31" unique_id=1740557809]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer32" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer32" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=486446700]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer32"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer32" unique_id=1313687101]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer33" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer33" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1842129105]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer33"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer33" unique_id=1567520681]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer34" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer34" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1631678126]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer34"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer34" unique_id=1702316053]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer35" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer35" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1163956689]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer35"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer35" unique_id=1082160058]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer36" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer36" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2049956450]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer36"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer36" unique_id=1946807837]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer37" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer37" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=683309555]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer37"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer37" unique_id=795334938]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer38" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer38" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=937185380]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer38"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer38" unique_id=59370264]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer39" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer39" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1821240098]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer39"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer39" unique_id=1710610888]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer40" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer40" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=967411104]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer40"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer40" unique_id=1251648952]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer41" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer41" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=475713706]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer41"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer41" unique_id=1363628752]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer42" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer42" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=804826427]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer42"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer42" unique_id=549971436]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer43" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer43" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=583572043]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer43"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer43" unique_id=269190292]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer44" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer44" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=562350766]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer44"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer44" unique_id=1009734739]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer45" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer45" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=875158935]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer45"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer45" unique_id=746371702]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer46" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer46" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1262131253]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer46"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer46" unique_id=49334619]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer47" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer47" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=934991078]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer47"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer47" unique_id=1854962309]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer48" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer48" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=941489741]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer48"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer48" unique_id=394308219]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer49" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer49" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=555035062]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer49"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer49" unique_id=253892812]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer50" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer50" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=2143106931]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer50"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer50" unique_id=1021765862]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer51" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer51" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=1905809542]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer51"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer51" unique_id=1805938223]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarginContainer52" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks"]
+[node name="MarginContainer52" type="MarginContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks" unique_id=61460962]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer52"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/Weeks/MarginContainer52" unique_id=1685928895]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qahwk")
 
-[node name="MarkerScale1" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer"]
+[node name="MarkerScale1" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer" unique_id=85005019]
 layout_mode = 2
 
-[node name="MarkerScale2" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/MarkerScale1"]
+[node name="MarkerScale2" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/MarkerScale1" unique_id=1911165811]
 layout_mode = 1
 anchor_right = 0.001
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Markers" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/MarkerScale1/MarkerScale2"]
+[node name="Markers" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/MarkerScale1/MarkerScale2" unique_id=649924161]
 layout_mode = 1
 anchor_right = 19.231
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ProtoMarkerLanes" type="VBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer"]
+[node name="ProtoMarkerLanes" type="VBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer" unique_id=1181808823]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 0
 alignment = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=903957527]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=791277727]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1289473784]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer4" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer4" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=34092598]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer5" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer5" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1541288314]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer6" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer6" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=371522546]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer7" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer7" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=161376379]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer8" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer8" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1650455649]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer9" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer9" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=227532585]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer10" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer10" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1296343566]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer11" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer11" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=817705974]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11"]
+[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11" unique_id=1194199494]
 modulate = Color(0.6862745, 0.3529412, 0.92941177, 1)
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel5" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11"]
+[node name="Panel5" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11" unique_id=1863223677]
 modulate = Color(0.6862745, 0.3529412, 0.92941177, 1)
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel6" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11"]
+[node name="Panel6" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11" unique_id=375104547]
 modulate = Color(0.6862745, 0.3529412, 0.92941177, 1)
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel7" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11"]
+[node name="Panel7" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11" unique_id=726895536]
 modulate = Color(0.6862745, 0.3529412, 0.92941177, 1)
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11" unique_id=1719670231]
 modulate = Color(0.6862745, 0.3529412, 0.92941177, 1)
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11" unique_id=393260430]
 modulate = Color(0.6862745, 0.3529412, 0.92941177, 1)
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel10" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11"]
+[node name="Panel10" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer11" unique_id=570408462]
 modulate = Color(0.6862745, 0.3529412, 0.92941177, 1)
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer12" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer12" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1619752619]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer12"]
+[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer12" unique_id=511956825]
 modulate = Color(0.74, 0.73494333, 0.43660003, 1)
 custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel5" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer12"]
+[node name="Panel5" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer12" unique_id=1277547497]
 modulate = Color(0.74, 0.73494333, 0.43660003, 1)
 custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer13" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer13" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1069124576]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer13"]
+[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer13" unique_id=2062110093]
 modulate = Color(0.74, 0.73494333, 0.43660003, 1)
 custom_minimum_size = Vector2(168, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer14" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer14" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=572882985]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=765404925]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer" unique_id=1361299314]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer" unique_id=593372810]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer" unique_id=878326179]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=1757539948]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer2"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer2" unique_id=1279213288]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer2"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer2" unique_id=948121396]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer2"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer2" unique_id=1228678724]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=85665271]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer3"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer3" unique_id=1124656696]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer3"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer3" unique_id=1996231574]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer3"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer3" unique_id=948088828]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer4" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer4" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=60351461]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer4"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer4" unique_id=84315502]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer4"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer4" unique_id=461054565]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer4"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer4" unique_id=1184317370]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer5" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer5" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=1599760126]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer5"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer5" unique_id=1295991121]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer5"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer5" unique_id=704415894]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer5"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer5" unique_id=375575754]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer6" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer6" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=917782212]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer6"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer6" unique_id=374251693]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer6"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer6" unique_id=40432697]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer6"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer6" unique_id=502088574]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer7" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer7" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=22988478]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer7"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer7" unique_id=74279072]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer7"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer7" unique_id=446573701]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer7"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer7" unique_id=1885646971]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer8" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer8" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=1386373866]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer8"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer8" unique_id=989442440]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer8"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer8" unique_id=534965501]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer8"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer8" unique_id=2114616037]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer9" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer9" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=378953544]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer9"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer9" unique_id=1595680493]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer9"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer9" unique_id=1238139542]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer9"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer9" unique_id=1563967634]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer10" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer10" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=1233951051]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer10"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer10" unique_id=1665792490]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer10"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer10" unique_id=883725676]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer10"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer10" unique_id=73545861]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer11" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer11" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=1340532170]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer11"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer11" unique_id=259320757]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer11"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer11" unique_id=1255979032]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer11"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer11" unique_id=534677082]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer12" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14"]
+[node name="HBoxContainer12" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14" unique_id=2095127656]
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer12"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer12" unique_id=494880205]
 modulate = Color(0.9, 0, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer12"]
+[node name="Panel8" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer12" unique_id=1750639595]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer12"]
+[node name="Panel9" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer14/HBoxContainer12" unique_id=1798312615]
 modulate = Color(0.8980392, 0.5686275, 0, 1)
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="HBoxContainer15" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="HBoxContainer15" type="HBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1482861505]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Panel2" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15"]
+[node name="Panel2" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15" unique_id=1352535370]
 modulate = Color(0.46313995, 0.4067, 0.83, 1)
 custom_minimum_size = Vector2(462, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15"]
+[node name="Panel3" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15" unique_id=37503250]
 modulate = Color(0.5976, 0.83, 0.82225335, 1)
 custom_minimum_size = Vector2(378, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15"]
+[node name="Panel4" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15" unique_id=547039302]
 modulate = Color(0.83, 0.42537504, 0.29050002, 1)
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Panel5" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15"]
+[node name="Panel5" type="Panel" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes/HBoxContainer15" unique_id=2132783116]
 modulate = Color(0.5962166, 0.83, 0.29050002, 1)
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6mc3c")
 
-[node name="Control" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes"]
+[node name="Control" type="Control" parent="VBoxContainer/PanelContainer/ScrollContainer/MarginContainer/ProtoMarkerLanes" unique_id=1824124983]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer" unique_id=248798864]
 layout_mode = 2
 theme_override_constants/margin_left = 123
 theme_override_constants/margin_right = 123
 
-[node name="Control2" type="Control" parent="VBoxContainer/PanelContainer/MarginContainer"]
+[node name="Control2" type="Control" parent="VBoxContainer/PanelContainer/MarginContainer" unique_id=1128955207]
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer/MarginContainer/Control2"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer/MarginContainer/Control2" unique_id=35009037]
 custom_minimum_size = Vector2(245, 0)
 layout_mode = 1
 anchors_preset = -1
@@ -1764,20 +1781,20 @@ theme_override_constants/margin_top = -2
 theme_override_constants/margin_right = -4
 theme_override_constants/margin_bottom = -2
 
-[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer"]
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer" unique_id=1037176356]
 modulate = Color(0.59, 0.59, 0.59, 1)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bjmsb")
 
-[node name="HoverFX" type="MarginContainer" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer"]
+[node name="HoverFX" type="MarginContainer" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer" unique_id=1664961835]
 visible = false
 layout_mode = 2
 
-[node name="Panel2" type="Panel" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer/HoverFX"]
+[node name="Panel2" type="Panel" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer/HoverFX" unique_id=129947761]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bjmsb")
 
-[node name="TextureRect" type="TextureRect" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer/HoverFX"]
+[node name="TextureRect" type="TextureRect" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer/HoverFX" unique_id=1087861899]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 8
@@ -1785,7 +1802,7 @@ size_flags_vertical = 0
 texture = ExtResource("7_ikx1i")
 expand_mode = 1
 
-[node name="TextureRect2" type="TextureRect" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer/HoverFX"]
+[node name="TextureRect2" type="TextureRect" parent="VBoxContainer/PanelContainer/MarginContainer/Control2/MarginContainer/HoverFX" unique_id=1136267506]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -1794,7 +1811,7 @@ texture = ExtResource("7_ikx1i")
 expand_mode = 1
 flip_h = true
 
-[node name="HScrollBar" type="HScrollBar" parent="VBoxContainer/PanelContainer"]
+[node name="HScrollBar" type="HScrollBar" parent="VBoxContainer/PanelContainer" unique_id=112452559]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_vertical = 1

@@ -63,9 +63,9 @@ public partial class TooltipFixer : Node
 		try
 		{
 			var oldCSF = pp.ContentScaleFactor;
-			pp.ContentScaleFactor = 1f;
+			pp.ContentScaleFactor = (float)AppConfig.Get("ui", "tooltip_scale", 1.0);
 			var oldSize = pp.Size;
-			pp.Size = (Vector2I)((Vector2)pp.Size/oldCSF);
+			pp.Size = (Vector2I)((Vector2)pp.Size * pp.ContentScaleFactor / oldCSF);
 			var diff = pp.Size - oldSize;
 			var mousePos = DisplayServer.MouseGetPosition();
 			if (pp.Position.X < mousePos.X)

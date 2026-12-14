@@ -415,7 +415,8 @@ public partial class GameOffer
 		return null;
 	}
 
-	public async void FetchDisplayAssetImage()
+	public async void FetchDisplayAssetImage() => await FetchDisplayAssetImageTask();
+	public async Task FetchDisplayAssetImageTask()
 	{
 		ImageTexture result = null;
 		if (CosmeticDAV2Image is { } realImage)

@@ -1,0 +1,434 @@
+[gd_scene format=3 uid="uid://jnk06ctd3icr"]
+
+[ext_resource type="PackedScene" uid="uid://dta7ntrychbp1" path="res://Scenes/Desktop/Overlays/basic_modal_window.tscn" id="1_fgyyf"]
+[ext_resource type="Texture2D" uid="uid://cafi24mcdg78p" path="res://Images/Wallpapers/FORT_Load_Missions_Outpost.png" id="2_5rcxo"]
+[ext_resource type="Script" uid="uid://dinj2dciha51c" path="res://Scripts/Overlays/TokenClaimAnimation.cs" id="2_i0be8"]
+[ext_resource type="Shader" uid="uid://dy7q5y2jo0yox" path="res://Shaders/GlowSpin.gdshader" id="5_5rcxo"]
+[ext_resource type="Texture2D" uid="uid://bc8n5bh6cc05o" path="res://Images/InterfaceIcons/T_Flare_Streaks.png" id="6_8kbpi"]
+[ext_resource type="Texture2D" uid="uid://by27usoarfre0" path="res://Images/AnimationProps/PegLegShoppingCartInside.png" id="7_6ij5y"]
+[ext_resource type="PackedScene" uid="uid://clajmysj4hbmm" path="res://Scenes/OfferEntries/cosmetic_offer_entry_new_pirate.tscn" id="7_fgyyf"]
+[ext_resource type="Texture2D" uid="uid://dgyw7mbhfodhy" path="res://Images/AnimationProps/PegLegShoppingCart.png" id="8_2m1vf"]
+[ext_resource type="Texture2D" uid="uid://ca7hd1rtu2jhw" path="res://Images/InterfaceIcons/PirateTextBoxSide.tres" id="8_4pn6a"]
+[ext_resource type="Texture2D" uid="uid://cw4u1rol40qcw" path="res://Images/InterfaceIcons/PirateItemBox.png" id="8_fgyyf"]
+[ext_resource type="Texture2D" uid="uid://rldu6wgpokwt" path="res://Images/InterfaceIcons/PirateTextBoxMiddle.tres" id="9_j6rca"]
+[ext_resource type="Texture2D" uid="uid://bgwtg7d4p0ywv" path="res://Images/InterfaceIcons/Fortnite_Pirate_Shop_Token.png" id="9_uyomx"]
+[ext_resource type="AudioStream" uid="uid://0b6n672hr3hq" path="res://Audio/Music/PirateClaim/MX_S41_Extraction_Intro_1_STNG.ogg" id="13_5rcxo"]
+[ext_resource type="AudioStream" uid="uid://c0gb6ltbhibv0" path="res://Audio/Music/PirateClaim/MX_S41_Extraction_BaseLayer_2_LP.ogg" id="14_8kbpi"]
+[ext_resource type="AudioStream" uid="uid://cpbp536tljl5m" path="res://Audio/Music/PirateClaim/MX_S41_Extraction_ActiveLayer_2_LP.ogg" id="15_6ij5y"]
+[ext_resource type="AudioStream" uid="uid://euw7qju8xr73" path="res://Audio/Music/PirateClaim/IMX_S41_Extraction_Ending_2_STNG.ogg" id="16_2m1vf"]
+[ext_resource type="AudioStream" uid="uid://befviecnnws23" path="res://Audio/SFX/Shop/Cart_Foley_Grab_04b.wav" id="17_8kbpi"]
+[ext_resource type="AudioStream" uid="uid://c2r3q0snt7xye" path="res://Audio/SFX/Notifs/PLVendingItemNotif.ogg" id="18_6ij5y"]
+[ext_resource type="AudioStream" uid="uid://db1iimlt7vmi7" path="res://Audio/SFX/Shop/store_purchaseitem_athena_01.ogg" id="19_2m1vf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v25rf"]
+shader = ExtResource("5_5rcxo")
+shader_parameter/rotationSpeed = 0.5
+
+[sub_resource type="Gradient" id="Gradient_fgyyf"]
+offsets = PackedFloat32Array(0, 0.9982639)
+colors = PackedColorArray(0.53, 0.28266665, 0, 1, 0.99, 0.7821, 0.36630002, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_51cgl"]
+gradient = SubResource("Gradient_fgyyf")
+fill_from = Vector2(1, 1)
+metadata/_snap_enabled = true
+
+[sub_resource type="Gradient" id="Gradient_utks7"]
+offsets = PackedFloat32Array(0, 0.7638889)
+colors = PackedColorArray(0.53, 0.28266665, 0, 1, 0.53, 0.28266665, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_o0rr6"]
+gradient = SubResource("Gradient_utks7")
+fill_from = Vector2(1, 0)
+fill_to = Vector2(1, 1)
+metadata/_snap_enabled = true
+
+[sub_resource type="Gradient" id="Gradient_uyomx"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 0.65, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bp4h1"]
+gradient = SubResource("Gradient_uyomx")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+metadata/_snap_enabled = true
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_51cgl"]
+random_pitch = 1.2599211
+random_volume_offset_db = 5.0
+streams_count = 1
+stream_0/stream = ExtResource("17_8kbpi")
+
+[node name="TokenClaimAnimation" unique_id=1575789765 node_paths=PackedStringArray("windowControl") instance=ExtResource("1_fgyyf")]
+offset_left = 0.0
+offset_right = 0.0
+windowControl = NodePath("Control/CenterContainer")
+
+[node name="TextureRect" type="TextureRect" parent="." index="0" unique_id=2140675475]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_5rcxo")
+expand_mode = 1
+
+[node name="CloseBtn" parent="." index="2" unique_id=929538038]
+visible = false
+
+[node name="CenterContainer" type="CenterContainer" parent="Control" parent_id_path=PackedInt32Array(2057559241) index="1" unique_id=1545245704 node_paths=PackedStringArray("modalWindow", "cancelButton", "spaceObject", "bgText", "tokenFrame", "tokenIcon", "progressFrame", "progressLabel", "warningLabel", "startPlayer", "basePlayer", "activePlayer", "endPlayer", "cartLandPlayer", "openFXPlayer", "finishFXPlayer", "cartScale", "cart", "offerEntry")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -128.0
+offset_top = -128.0
+offset_right = 128.0
+offset_bottom = 128.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_i0be8")
+modalWindow = NodePath("../..")
+cancelButton = NodePath("Control/PurchaseText/VBoxContainer/ExtraDetails/CancelButton")
+spaceObject = NodePath("Control/PurchaseText/VBoxContainer/Space")
+bgText = NodePath("Control/PurchaseText/VBoxContainer/MarginContainer3/BGText")
+tokenFrame = NodePath("Control/PurchaseText/VBoxContainer/MarginContainer3/TokenFrame")
+tokenIcon = NodePath("Control/PurchaseText/VBoxContainer/MarginContainer3/TokenFrame/TokenIcon")
+progressFrame = NodePath("Control/PurchaseText/VBoxContainer/MarginContainer/Control/ProgressFrame")
+progressLabel = NodePath("Control/PurchaseText/VBoxContainer/MarginContainer/MarginContainer/Progress")
+warningLabel = NodePath("Control/PurchaseText/VBoxContainer/ExtraDetails/Warning")
+bpm = 172.0
+startPlayer = NodePath("../../MusIntro")
+basePlayer = NodePath("../../MusBase")
+activePlayer = NodePath("../../MusActive")
+endPlayer = NodePath("../../MusEnd")
+cartLandPlayer = NodePath("../../CartLand")
+openFXPlayer = NodePath("../../OpenFX")
+finishFXPlayer = NodePath("../../FinishFX")
+cartScale = NodePath("Control/Scale")
+cart = NodePath("Control/Scale/Rotation")
+offerEntry = NodePath("Control/Scale/FallColumn/CosmeticOfferEntry")
+
+[node name="Control" type="Control" parent="Control/CenterContainer" index="0" unique_id=243735995]
+custom_minimum_size = Vector2(256, 256)
+layout_mode = 2
+offset_transform_enabled = true
+
+[node name="Scale" type="Control" parent="Control/CenterContainer/Control" index="0" unique_id=1192931341]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 70.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(128, 256)
+offset_transform_enabled = true
+
+[node name="Rotation" type="Control" parent="Control/CenterContainer/Control/Scale" index="0" unique_id=616331935]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.32, 0.83)
+offset_transform_enabled = true
+offset_transform_pivot_ratio = Vector2(0.32, 0.83)
+
+[node name="TextureRect" type="TextureRect" parent="Control/CenterContainer/Control/Scale/Rotation" index="0" unique_id=1774381057]
+custom_minimum_size = Vector2(256, 256)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("7_6ij5y")
+expand_mode = 1
+
+[node name="TextureRect2" type="TextureRect" parent="Control/CenterContainer/Control/Scale/Rotation" index="1" unique_id=1266842173]
+z_index = 3
+custom_minimum_size = Vector2(256, 256)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_2m1vf")
+expand_mode = 1
+
+[node name="FallColumn" type="Control" parent="Control/CenterContainer/Control/Scale" index="1" unique_id=678146426]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+
+[node name="CosmeticOfferEntry" parent="Control/CenterContainer/Control/Scale/FallColumn" index="0" unique_id=1963553576 instance=ExtResource("7_fgyyf")]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_pivot_ratio = Vector2(0.5, 1)
+useCustomFilter = true
+immediateIcon = true
+
+[node name="PurchaseText" type="CenterContainer" parent="Control/CenterContainer/Control" index="1" unique_id=155341870]
+z_index = 3
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+use_top_left = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/CenterContainer/Control/PurchaseText" index="0" unique_id=686136388]
+layout_mode = 2
+
+[node name="MarginContainer3" type="MarginContainer" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer" index="0" unique_id=1673823346]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Control" type="Control" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3" index="0" unique_id=934615347]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Glow" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3/Control" index="0" unique_id=1287464080]
+self_modulate = Color(1, 0.7, 0, 1)
+z_index = -2
+material = SubResource("ShaderMaterial_v25rf")
+custom_minimum_size = Vector2(512, 512)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -512.0
+offset_top = -512.0
+offset_right = 512.0
+offset_bottom = 512.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.5, 1.5)
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+texture = ExtResource("6_8kbpi")
+expand_mode = 1
+metadata/_edit_lock_ = true
+
+[node name="BGText" type="VBoxContainer" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3" index="1" unique_id=1723498661]
+layout_mode = 2
+size_flags_vertical = 4
+offset_transform_enabled = true
+theme_override_constants/separation = -15
+
+[node name="Label2" type="Label" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3/BGText" index="0" unique_id=1711447132]
+clip_children = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.5254902)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 0
+theme_override_font_sizes/font_size = 100
+text = "PIRATE SHOP ACCESS"
+horizontal_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3/BGText/Label2" index="0" unique_id=1678680547]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_51cgl")
+
+[node name="Label3" type="Label" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3/BGText" index="1" unique_id=384372657]
+clip_children = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.37175, 0.215, 0.3764706)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_outline_size = 0
+theme_override_font_sizes/font_size = 100
+text = "PIRATE SHOP ACCESS"
+horizontal_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3/BGText/Label3" index="0" unique_id=175258399]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_o0rr6")
+
+[node name="TokenFrame" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3" index="2" unique_id=171443508]
+custom_minimum_size = Vector2(225, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+offset_transform_enabled = true
+texture = ExtResource("8_fgyyf")
+expand_mode = 5
+
+[node name="TokenIcon" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer3/TokenFrame" index="0" unique_id=186827482]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.65, 0.65)
+pivot_offset_ratio = Vector2(0.5, 0.5)
+size_flags_horizontal = 4
+offset_transform_enabled = true
+texture = ExtResource("9_uyomx")
+expand_mode = 5
+
+[node name="Space" type="Control" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer" index="1" unique_id=314460125]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer" index="2" unique_id=696098774]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Control" type="Control" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer" index="0" unique_id=397321046]
+layout_mode = 2
+
+[node name="ProgressFrame" type="MarginContainer" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer/Control" index="0" unique_id=1889018542]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = -102
+theme_override_constants/margin_top = -34
+theme_override_constants/margin_right = -102
+theme_override_constants/margin_bottom = -4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer/Control/ProgressFrame" index="0" unique_id=1224195507]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TextureRect" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer/Control/ProgressFrame/HBoxContainer" index="0" unique_id=616856781]
+layout_mode = 2
+texture = ExtResource("8_4pn6a")
+expand_mode = 3
+
+[node name="TextureRect2" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer/Control/ProgressFrame/HBoxContainer" index="1" unique_id=1305816197]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("9_j6rca")
+expand_mode = 1
+
+[node name="TextureRect3" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer/Control/ProgressFrame/HBoxContainer" index="2" unique_id=529468553]
+layout_mode = 2
+texture = ExtResource("8_4pn6a")
+expand_mode = 3
+flip_h = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer" index="1" unique_id=1842399996]
+layout_mode = 2
+theme_override_constants/margin_left = -45
+theme_override_constants/margin_right = -45
+
+[node name="Progress" type="Label" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer/MarginContainer" index="0" unique_id=879404443]
+clip_children = 2
+custom_minimum_size = Vector2(570, 0)
+layout_mode = 2
+offset_transform_enabled = true
+theme_override_colors/font_color = Color(0.9843137, 0.98039216, 0.9098039, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 0
+theme_override_font_sizes/font_size = 56
+text = "100/500 Offers Claimed"
+horizontal_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/MarginContainer/MarginContainer/Progress" index="0" unique_id=2023072854]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_bp4h1")
+
+[node name="ExtraDetails" type="VBoxContainer" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer" index="3" unique_id=1524379808]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+alignment = 1
+
+[node name="CancelButton" type="Button" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/ExtraDetails" index="0" unique_id=696296801]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Stop Claiming"
+
+[node name="Warning" type="Label" parent="Control/CenterContainer/Control/PurchaseText/VBoxContainer/ExtraDetails" index="1" unique_id=292680548]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "1 Failed Claim"
+
+[node name="MusIntro" type="AudioStreamPlayer" parent="." index="4" unique_id=6374501]
+stream = ExtResource("13_5rcxo")
+bus = &"MusicOvr"
+
+[node name="MusBase" type="AudioStreamPlayer" parent="." index="5" unique_id=818913633]
+stream = ExtResource("14_8kbpi")
+bus = &"MusicOvr"
+
+[node name="MusActive" type="AudioStreamPlayer" parent="." index="6" unique_id=1202587667]
+stream = ExtResource("15_6ij5y")
+bus = &"MusicOvr"
+
+[node name="MusEnd" type="AudioStreamPlayer" parent="." index="7" unique_id=1615857506]
+stream = ExtResource("16_2m1vf")
+bus = &"MusicOvr"
+
+[node name="CartLand" type="AudioStreamPlayer" parent="." index="8" unique_id=1815207844]
+stream = SubResource("AudioStreamRandomizer_51cgl")
+volume_db = -15.0
+pitch_scale = 1.5
+max_polyphony = 5
+bus = &"SFX"
+
+[node name="OpenFX" type="AudioStreamPlayer" parent="." index="9" unique_id=61812456]
+stream = ExtResource("18_6ij5y")
+max_polyphony = 5
+bus = &"SFX"
+
+[node name="FinishFX" type="AudioStreamPlayer" parent="." index="10" unique_id=71692423]
+stream = ExtResource("19_2m1vf")
+max_polyphony = 5
+bus = &"Notifications"
+
+[connection signal="pressed" from="Control/CenterContainer/Control/PurchaseText/VBoxContainer/ExtraDetails/CancelButton" to="Control/CenterContainer" method="CancelClaim"]

@@ -1,7 +1,9 @@
 using Godot;
+using LibGit2Sharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 public partial class CosmeticOfferEntryNew : Control, IListEntry<GameOffer>
 {
@@ -59,6 +61,8 @@ public partial class CosmeticOfferEntryNew : Control, IListEntry<GameOffer>
 	bool useCustomFilter = false;
 	[Export]
 	bool skipTodayMarker = false;
+	[Export]
+	bool immediateIcon = false;
 
 	[ExportGroup("Curves")]
 	[Export]
@@ -193,7 +197,8 @@ public partial class CosmeticOfferEntryNew : Control, IListEntry<GameOffer>
 		bool isBundle = currentOffer.IsDynamicBundle;
 		var owned = isBundle ? currentOffer.CosmeticBundleOwned() : !GameAccount.ActiveAccount.MatchesItemRequirements(currentOffer);
 		EmitSignalOwnedVisibility(owned);
-		EmitSignalFreeVisibility(price == 0);
+		bool hasPirateAccess = GameAccount.ActiveAccount.IsPirateAcessActive();
+		EmitSignalFreeVisibility(price == 0 || hasPirateAccess);
 
 		EmitSignalDiscountVisibility(price != basePrice);
 		if (price != basePrice)
@@ -385,7 +390,12 @@ public partial class CosmeticOfferEntryNew : Control, IListEntry<GameOffer>
 		displayImage.Visible = !buffering.Visible;
 
 		if (buffering.Visible)
-			Helpers.Defer(() => imageFetchTimer.Start());
+		{
+			if (immediateIcon)
+				StartImageLoad();
+			else
+				Helpers.Defer(() => imageFetchTimer.Start());
+		}
 	}
 
 	Tween hoverTween;

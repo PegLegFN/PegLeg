@@ -570,20 +570,16 @@ public partial class GameItemViewer : ModalWindow
 		var targetOffer = currentOffer;
 		var targetQuantity = currentOfferEntry.currentPurchaseQuantity;
 		var template = currentOffer.itemGrants[0].templateId;
-		bool workaround = false;
-		//workaround |= template.Equals("Token:accountinventorybonus", StringComparison.OrdinalIgnoreCase);
-		//workaround |= template.StartsWith("CardPack:cardpack_schematic", StringComparison.OrdinalIgnoreCase);
 		ShopPurchaseAnimation.PlayAnimation(
 			currentOffer.itemGrants[0].GetTexture(),
 			currentOfferEntry.currentPurchaseQuantity,
 			async () =>
 			{
-				GameProfile.printChanges = true;
-				var res = await GameAccount.ActiveAccount.PurchaseOffer(targetOffer, workaround ? 1 : targetQuantity, workaround);
+				//GameProfile.printChanges = true;
+				var res = await GameAccount.ActiveAccount.PurchaseOffer(targetOffer, targetQuantity);
 				//targetOffer.NotifyChanged();
 				return res;
-			},
-			workaround
+			}
 		);
 		SetWindowOpen(false);
 	}

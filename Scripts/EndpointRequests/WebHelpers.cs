@@ -28,7 +28,7 @@ public static class WebHelpers
 				return plClient;
 			plClient = new()
 			{
-				Timeout = TimeSpan.FromSeconds(60),
+				Timeout = TimeSpan.FromSeconds(10),
 			};
 			plClient.DefaultRequestHeaders.Add("User-Agent", $"PegLeg/PegLeg-{AppConfig.PegLegVersion}");
 			return plClient;

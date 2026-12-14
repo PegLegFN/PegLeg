@@ -6,7 +6,7 @@ public partial class CopyOfferIdCtx : AbstractContextComponent
 	GameOffer currentOffer;
 	public override void Update(ContextMenuHook hook)
 	{
-		currentOffer = hook?.offerSource?.currentOffer;
+		currentOffer = hook?.offerSource?.currentOffer ?? hook?.newCosmeticSource?.currentOffer;
 		SetDisabled(currentOffer is null);
 	}
 
