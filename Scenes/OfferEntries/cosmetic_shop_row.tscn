@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://bxtg4b3d8bebd"]
+[gd_scene format=3 uid="uid://bxtg4b3d8bebd"]
 
 [ext_resource type="PackedScene" uid="uid://khtmsxilpw3n" path="res://Scenes/OfferEntries/cosmetic_offer_entry.tscn" id="1_6qpo0"]
 [ext_resource type="Script" uid="uid://0oda6tiwfc3m" path="res://Scripts/UserInterface/ListEntries/CosmeticShopRow.cs" id="1_teyg3"]
@@ -9,7 +9,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_oe7ey"]
 resource_local_to_scene = true
 shader = ExtResource("3_bpa6m")
-shader_parameter/ControlSize = Vector2(1260, 313)
+shader_parameter/ControlSize = Vector2(1330, 313)
 shader_parameter/SliceAmount = Vector2(8, 8)
 shader_parameter/FPS = 30.0
 shader_parameter/CellCount = -4
@@ -18,8 +18,13 @@ shader_parameter/Repeat = true
 shader_parameter/HorizontalMask = 0.1
 shader_parameter/VerticalMask = 0.0
 shader_parameter/Frame = -1
+shader_parameter/scriptTime = false
+shader_parameter/time = 0.0
+shader_parameter/UseShadow = false
+shader_parameter/shadowBrightness = 0.0
+shader_parameter/shadowOpacity = 1.0
 
-[node name="CosmeticShopRow" type="ScrollContainer" node_paths=PackedStringArray("entryParent", "loadingCubes", "jamTrackViewerButton", "contentNode")]
+[node name="CosmeticShopRow" type="ScrollContainer" unique_id=1643763441 node_paths=PackedStringArray("entryParent", "loadingCubes", "contentNode")]
 custom_minimum_size = Vector2(0, 333)
 anchors_preset = 10
 anchor_right = 1.0
@@ -33,10 +38,9 @@ script = ExtResource("1_teyg3")
 cosmeticShopEntry = ExtResource("1_6qpo0")
 entryParent = NodePath("MarginContainer/HBoxContainer/VFlowContainer")
 loadingCubes = NodePath("MarginContainer/LoadingIcon5")
-jamTrackViewerButton = NodePath("MarginContainer/HBoxContainer/CenterContainer")
 contentNode = NodePath("MarginContainer")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1389027970]
 custom_minimum_size = Vector2(0, 325)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -46,23 +50,23 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=1690581203]
 layout_mode = 2
 
-[node name="VFlowContainer" type="VFlowContainer" parent="MarginContainer/HBoxContainer"]
+[node name="VFlowContainer" type="VFlowContainer" parent="MarginContainer/HBoxContainer" unique_id=1401322222]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/h_separation = 5
 theme_override_constants/v_separation = 5
 
-[node name="CenterContainer" type="CenterContainer" parent="MarginContainer/HBoxContainer"]
+[node name="CenterContainer" type="CenterContainer" parent="MarginContainer/HBoxContainer" unique_id=522254415]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 
-[node name="Control" type="Control" parent="MarginContainer/HBoxContainer/CenterContainer"]
+[node name="Control" type="Control" parent="MarginContainer/HBoxContainer/CenterContainer" unique_id=10606213]
 layout_mode = 2
 
-[node name="Button" type="Button" parent="MarginContainer/HBoxContainer/CenterContainer/Control"]
+[node name="Button" type="Button" parent="MarginContainer/HBoxContainer/CenterContainer/Control" unique_id=2137864610]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -81,7 +85,7 @@ text = "View all
 Jam Tracks
 (WIP)"
 
-[node name="LoadingIcon5" type="TextureRect" parent="MarginContainer"]
+[node name="LoadingIcon5" type="TextureRect" parent="MarginContainer" unique_id=1280905196]
 material = SubResource("ShaderMaterial_oe7ey")
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2

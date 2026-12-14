@@ -1,4 +1,4 @@
-[gd_resource type="VisualShader" load_steps=17 format=3 uid="uid://c7qw0gc6a1mip"]
+[gd_resource type="VisualShader" format=3 uid="uid://c7qw0gc6a1mip"]
 
 [sub_resource type="VisualShaderNodeFloatOp" id="VisualShaderNodeFloatOp_4305s"]
 default_input_values = [0, 0.0, 1, 0.5]
@@ -61,94 +61,6 @@ operator = 1
 function = 12
 
 [resource]
-code = "shader_type canvas_item;
-render_mode blend_mix;
-
-
-
-
-void fragment() {
-	vec4 n_out3p0;
-// Texture2D:3
-	n_out3p0 = texture(TEXTURE, UV);
-	float n_out3p4 = n_out3p0.a;
-
-
-// Input:4
-	vec2 n_out4p0 = UV;
-	float n_out4p1 = n_out4p0.r;
-	float n_out4p2 = n_out4p0.g;
-
-
-// Compare:15
-	float n_in15p1 = 0.50000;
-	bool n_out15p0 = n_out4p2 > n_in15p1;
-
-
-// Distance:5
-	vec2 n_in5p1 = vec2(0.50000, 0.50000);
-	float n_out5p0 = distance(n_out4p0, n_in5p1);
-
-
-// FloatFunc:6
-	float n_out6p0 = 1.0 - n_out5p0;
-
-
-// FloatOp:7
-	float n_in7p1 = 50.00000;
-	float n_out7p0 = n_out6p0 * n_in7p1;
-
-
-// FloatOp:8
-	float n_in8p1 = 25.00000;
-	float n_out8p0 = n_out7p0 - n_in8p1;
-
-
-// FloatOp:10
-	float n_in10p1 = 0.50000;
-	float n_out10p0 = n_out4p1 - n_in10p1;
-
-
-// FloatFunc:9
-	float n_out9p0 = abs(n_out10p0);
-
-
-// FloatFunc:11
-	float n_out11p0 = 1.0 - n_out9p0;
-
-
-// FloatOp:13
-	float n_in13p1 = 50.00000;
-	float n_out13p0 = n_out11p0 * n_in13p1;
-
-
-// FloatOp:12
-	float n_in12p1 = 25.00000;
-	float n_out12p0 = n_out13p0 - n_in12p1;
-
-
-	float n_out14p0;
-// Switch:14
-	n_out14p0 = mix(n_out12p0, n_out8p0, float(n_out15p0));
-
-
-// Clamp:17
-	float n_in17p1 = 0.00000;
-	float n_in17p2 = 1.00000;
-	float n_out17p0 = clamp(n_out14p0, n_in17p1, n_in17p2);
-
-
-// FloatOp:16
-	float n_out16p0 = n_out3p4 * n_out17p0;
-
-
-// Output:0
-	COLOR.rgb = vec3(n_out3p0.xyz);
-	COLOR.a = n_out16p0;
-
-
-}
-"
 mode = 1
 flags/light_only = false
 nodes/fragment/0/position = Vector2(1760, -300)

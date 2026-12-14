@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dsboqdh06riu4"]
+[gd_scene format=3 uid="uid://dsboqdh06riu4"]
 
 [ext_resource type="Texture2D" uid="uid://dmki0jynk48ik" path="res://Images/InterfaceIcons/T-SlotIcon-Remove-64.png" id="2_s2q2f"]
 [ext_resource type="Texture2D" uid="uid://c1evt872olbra" path="res://Images/InterfaceIcons/Icon-Mission-Critical-XL.png" id="3_0pu27"]
@@ -20,12 +20,12 @@ border_color = Color(0.33, 0.33, 0.33, 0)
 corner_radius_top_left = 1
 corner_radius_bottom_left = 1
 
-[node name="DesktopNotificationInstance" type="Control"]
+[node name="DesktopNotificationInstance" type="Control" unique_id=1706494523]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 3
 anchors_preset = 0
 
-[node name="AnimTarget" type="MarginContainer" parent="."]
+[node name="AnimTarget" type="MarginContainer" parent="." unique_id=1165674805]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -37,27 +37,27 @@ mouse_filter = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_right = -10
 
-[node name="AnimBasis" type="MarginContainer" parent="AnimTarget"]
+[node name="AnimBasis" type="MarginContainer" parent="AnimTarget" unique_id=79842965]
 layout_mode = 2
 size_flags_horizontal = 8
 theme_override_constants/margin_bottom = 2
 
-[node name="EdgePanel" type="Panel" parent="AnimTarget/AnimBasis"]
+[node name="EdgePanel" type="Panel" parent="AnimTarget/AnimBasis" unique_id=803361959]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wtds7")
 
-[node name="MainPanel" type="Panel" parent="AnimTarget/AnimBasis"]
+[node name="MainPanel" type="Panel" parent="AnimTarget/AnimBasis" unique_id=1763789246]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_te271")
 
-[node name="Button" type="Button" parent="AnimTarget/AnimBasis" groups=["ExcludeHoverSounds"]]
+[node name="Button" type="Button" parent="AnimTarget/AnimBasis" unique_id=2030841332 groups=["ExcludeHoverSounds"]]
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 button_mask = 4
 
-[node name="Content" type="MarginContainer" parent="AnimTarget/AnimBasis"]
+[node name="Content" type="MarginContainer" parent="AnimTarget/AnimBasis" unique_id=1876188749]
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
@@ -66,24 +66,24 @@ theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 15
 theme_override_constants/margin_bottom = 5
 
-[node name="HBoxContainer" type="HBoxContainer" parent="AnimTarget/AnimBasis/Content"]
+[node name="HBoxContainer" type="HBoxContainer" parent="AnimTarget/AnimBasis/Content" unique_id=526441867]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TextureRect" type="TextureRect" parent="AnimTarget/AnimBasis/Content/HBoxContainer"]
+[node name="TextureRect" type="TextureRect" parent="AnimTarget/AnimBasis/Content/HBoxContainer" unique_id=890153855]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("3_0pu27")
 expand_mode = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="AnimTarget/AnimBasis/Content/HBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="AnimTarget/AnimBasis/Content/HBoxContainer" unique_id=295616843]
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = -4
 alignment = 1
 
-[node name="HeaderLabel" type="Label" parent="AnimTarget/AnimBasis/Content/HBoxContainer/VBoxContainer"]
+[node name="HeaderLabel" type="Label" parent="AnimTarget/AnimBasis/Content/HBoxContainer/VBoxContainer" unique_id=1100173541]
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_font_sizes/font_size = 20
@@ -91,7 +91,7 @@ text = "Notification"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BodyLabel" type="Label" parent="AnimTarget/AnimBasis/Content/HBoxContainer/VBoxContainer"]
+[node name="BodyLabel" type="Label" parent="AnimTarget/AnimBasis/Content/HBoxContainer/VBoxContainer" unique_id=487978985]
 visible = false
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
@@ -104,13 +104,13 @@ vertical_alignment = 1
 autowrap_mode = 3
 text_overrun_behavior = 3
 
-[node name="Button" type="Button" parent="AnimTarget/AnimBasis/Content/HBoxContainer"]
+[node name="Button" type="Button" parent="AnimTarget/AnimBasis/Content/HBoxContainer" unique_id=1351770726]
 custom_minimum_size = Vector2(15, 15)
 layout_mode = 2
 size_flags_vertical = 0
 theme_type_variation = &"TinyButton"
 
-[node name="TextureRect" type="TextureRect" parent="AnimTarget/AnimBasis/Content/HBoxContainer/Button"]
+[node name="TextureRect" type="TextureRect" parent="AnimTarget/AnimBasis/Content/HBoxContainer/Button" unique_id=456973165]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -121,7 +121,7 @@ mouse_filter = 2
 texture = ExtResource("2_s2q2f")
 expand_mode = 1
 
-[node name="SoundEffect" type="AudioStreamPlayer" parent="."]
+[node name="SoundEffect" type="AudioStreamPlayer" parent="." unique_id=1521684508]
 stream = ExtResource("5_hd5bk")
 volume_db = -10.0
 bus = &"SFX"

@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://b8cv7fnnprix6"]
+[gd_scene format=3 uid="uid://b8cv7fnnprix6"]
 
 [ext_resource type="Script" uid="uid://vbxrkx54h0ax" path="res://Scripts/UserInterface/Extra/StatChangeInterface.cs" id="1_o6gcj"]
 [ext_resource type="Script" uid="uid://ni2kue85s6jc" path="res://Scripts/UIElements/DynamicGridContainer.cs" id="2_1rxij"]
 [ext_resource type="PackedScene" uid="uid://bsogk7j88gee5" path="res://Scenes/GameItemEntry/StatChange/stat_change_weapon.tscn" id="3_qu6jd"]
 
-[node name="Balancing" type="MarginContainer" node_paths=PackedStringArray("importMeleeBtn", "clearMeleeBtn", "importRangedBtn", "clearRangedBtn", "statWeaponParent", "emptyChanges")]
+[node name="Balancing" type="MarginContainer" unique_id=1038792102 node_paths=PackedStringArray("importMeleeBtn", "clearMeleeBtn", "importRangedBtn", "clearRangedBtn", "statWeaponParent", "emptyChanges")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -19,77 +19,76 @@ statWeaponScene = ExtResource("3_qu6jd")
 statWeaponParent = NodePath("VBoxContainer/MarginContainer/ScrollContainer/MarginContainer/WeaponParent")
 emptyChanges = NodePath("VBoxContainer/MarginContainer/Empty")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1734063489]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=413420652]
 layout_mode = 2
 
-[node name="ImportMelee" type="Button" parent="VBoxContainer/HBoxContainer"]
+[node name="ImportMelee" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=695626249]
 layout_mode = 2
 text = "Import Melee Stats"
 
-[node name="ClearMelee" type="Button" parent="VBoxContainer/HBoxContainer"]
+[node name="ClearMelee" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=396756373]
 layout_mode = 2
 text = "Clear Melee Stats"
 
-[node name="ImportRanged" type="Button" parent="VBoxContainer/HBoxContainer"]
+[node name="ImportRanged" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1790624187]
 layout_mode = 2
 text = "Import Ranged Stats"
 
-[node name="ClearRanged" type="Button" parent="VBoxContainer/HBoxContainer"]
+[node name="ClearRanged" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=409131817]
 layout_mode = 2
 text = "Clear Ranged Stats"
 
-[node name="Control" type="Control" parent="VBoxContainer/HBoxContainer"]
+[node name="Control" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=860313282]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer"]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer" unique_id=873572197]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Drag + Drop MeleeWeapons.json or RangedWeapons.json to import automatically"
 horizontal_alignment = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer" unique_id=1102443868]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/MarginContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/MarginContainer" unique_id=472050280]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/MarginContainer/ScrollContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/MarginContainer/ScrollContainer" unique_id=229321898]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="WeaponParent" type="Container" parent="VBoxContainer/MarginContainer/ScrollContainer/MarginContainer"]
+[node name="WeaponParent" type="Container" parent="VBoxContainer/MarginContainer/ScrollContainer/MarginContainer" unique_id=325519759]
 layout_mode = 2
 script = ExtResource("2_1rxij")
 CompressSpacing = true
-Spacing = Vector2(5, 5)
 
-[node name="Empty" type="PanelContainer" parent="VBoxContainer/MarginContainer"]
+[node name="Empty" type="PanelContainer" parent="VBoxContainer/MarginContainer" unique_id=1447687191]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_type_variation = &"Panel5Pad"
 
-[node name="Label" type="Label" parent="VBoxContainer/MarginContainer/Empty"]
+[node name="Label" type="Label" parent="VBoxContainer/MarginContainer/Empty" unique_id=983582004]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "No Changes"
 
-[node name="SubViewport" type="SubViewport" parent="."]
+[node name="SubViewport" type="SubViewport" parent="." unique_id=2075951073]
 disable_3d = true
 transparent_bg = true
 size = Vector2i(600, 228)
 
-[node name="WeaponStatChange" parent="SubViewport" instance=ExtResource("3_qu6jd")]
+[node name="WeaponStatChange" parent="SubViewport" unique_id=651244175 instance=ExtResource("3_qu6jd")]
 scale = Vector2(2, 2)
 
-[node name="MeleeFileDialog" type="FileDialog" parent="."]
+[node name="MeleeFileDialog" type="FileDialog" parent="." unique_id=12782956]
 title = "Open a File"
 ok_button_text = "Open"
 file_mode = 0
@@ -97,7 +96,7 @@ access = 2
 filters = PackedStringArray("*.json")
 use_native_dialog = true
 
-[node name="RangedFileDialog" type="FileDialog" parent="."]
+[node name="RangedFileDialog" type="FileDialog" parent="." unique_id=1561068695]
 auto_translate_mode = 1
 title = "Open a File"
 ok_button_text = "Open"

@@ -17,7 +17,6 @@
 [ext_resource type="Resource" uid="uid://bdw3rbaif6srh" path="res://Scripts/ContextMenu/ComponentLists/RewardItemCtxList.tres" id="9_l2ljy"]
 [ext_resource type="Texture2D" uid="uid://docjdjoems0ia" path="res://Images/InterfaceIcons/T-Icon-S-Loot-Crystal-Black-L.png" id="10_8avjx"]
 
-
 [sub_resource type="ButtonGroup" id="ButtonGroup_eourx"]
 resource_name = "RarityButtonGrouo"
 
@@ -31,7 +30,7 @@ corner_radius_bottom_left = 4
 [sub_resource type="ButtonGroup" id="ButtonGroup_l2ljy"]
 resource_name = "CoreToggleGroup"
 
-[node name="WeaponStatChange" type="MarginContainer" node_paths=PackedStringArray("statChangeParent", "currentItem", "rarityToggles", "tierToggles", "coreContainer", "crystalToggle", "oreToggle", "rangeSliderContainer", "rangeSlider")]
+[node name="WeaponStatChange" type="MarginContainer" unique_id=1675327827 node_paths=PackedStringArray("statChangeParent", "currentItem", "rarityToggles", "tierToggles", "coreContainer", "crystalToggle", "oreToggle", "rangeSliderContainer", "rangeSlider")]
 custom_minimum_size = Vector2(300, 0)
 script = ExtResource("1_txq0a")
 statChangeScene = ExtResource("5_n11jr")
@@ -49,24 +48,24 @@ excludedStats = ExtResource("3_tlcyk")
 statNameLookup = ExtResource("3_eourx")
 statPriorityLookup = ExtResource("4_ha8c7")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=913005365]
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1935867192]
 layout_mode = 2
 theme_override_constants/margin_left = 5
 theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 5
 theme_override_constants/margin_bottom = 5
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=955895754]
 layout_mode = 2
 
-[node name="ItemEntry" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="ItemEntry" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=572380662]
 layout_mode = 2
 script = ExtResource("2_emxwm")
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry" unique_id=391441584]
 self_modulate = Color(0.901961, 0.509804, 0, 1)
 material = ExtResource("1_1hoho")
 custom_minimum_size = Vector2(100, 100)
@@ -76,30 +75,30 @@ expand_mode = 1
 script = ExtResource("9_hi25n")
 syncControlSize = true
 
-[node name="Ctx" type="Node" parent="MarginContainer/VBoxContainer/ItemEntry/TextureRect" node_paths=PackedStringArray("itemSource")]
+[node name="Ctx" type="Node" parent="MarginContainer/VBoxContainer/ItemEntry/TextureRect" unique_id=1837678379 node_paths=PackedStringArray("itemSource")]
 script = ExtResource("8_8avjx")
 itemSource = NodePath("../..")
 componentList = ExtResource("9_l2ljy")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry" unique_id=1611859594]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer"]
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer" unique_id=570618352]
 layout_mode = 2
 text = "Item Name"
 
-[node name="RaritySelector" type="PanelContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer"]
+[node name="RaritySelector" type="PanelContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer" unique_id=1559525165]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 theme_type_variation = &"CheckContainer"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector" unique_id=762353826]
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="Common" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer"]
+[node name="Common" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer" unique_id=854489060]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Common"
@@ -109,7 +108,7 @@ button_group = SubResource("ButtonGroup_eourx")
 text = " "
 metadata/rarity = "Common"
 
-[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Common"]
+[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Common" unique_id=163775151]
 self_modulate = Color(0.61, 0.61, 0.61, 1)
 layout_mode = 1
 anchors_preset = -1
@@ -124,7 +123,7 @@ grow_vertical = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_3ahsn")
 
-[node name="Uncommon" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer"]
+[node name="Uncommon" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer" unique_id=1420258255]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Uncommon"
@@ -134,7 +133,7 @@ button_group = SubResource("ButtonGroup_eourx")
 text = " "
 metadata/rarity = "Uncommon"
 
-[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Uncommon"]
+[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Uncommon" unique_id=327848256]
 self_modulate = Color(0, 0.717647, 0, 1)
 layout_mode = 1
 anchors_preset = -1
@@ -149,7 +148,7 @@ grow_vertical = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_3ahsn")
 
-[node name="Rare" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer"]
+[node name="Rare" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer" unique_id=1451983786]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Rare"
@@ -158,7 +157,7 @@ button_group = SubResource("ButtonGroup_eourx")
 text = " "
 metadata/rarity = "Rare"
 
-[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Rare"]
+[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Rare" unique_id=1901548668]
 self_modulate = Color(0, 0.490196, 1, 1)
 layout_mode = 1
 anchors_preset = -1
@@ -173,7 +172,7 @@ grow_vertical = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_3ahsn")
 
-[node name="Epic" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer"]
+[node name="Epic" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer" unique_id=1631490918]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Epic"
@@ -182,7 +181,7 @@ button_group = SubResource("ButtonGroup_eourx")
 text = " "
 metadata/rarity = "Epic"
 
-[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Epic"]
+[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Epic" unique_id=1671332064]
 self_modulate = Color(0.701961, 0, 1, 1)
 layout_mode = 1
 anchors_preset = -1
@@ -197,7 +196,7 @@ grow_vertical = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_3ahsn")
 
-[node name="Legendary" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer"]
+[node name="Legendary" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer" unique_id=1997040268]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Legendary"
@@ -206,7 +205,7 @@ button_group = SubResource("ButtonGroup_eourx")
 text = " "
 metadata/rarity = "Legendary"
 
-[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Legendary"]
+[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/RaritySelector/HBoxContainer/Legendary" unique_id=1821153199]
 self_modulate = Color(1, 0.690196, 0.2, 1)
 layout_mode = 1
 anchors_preset = -1
@@ -221,20 +220,20 @@ grow_vertical = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_3ahsn")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer" unique_id=453990585]
 layout_mode = 2
 
-[node name="TierSelector" type="PanelContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer"]
+[node name="TierSelector" type="PanelContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer" unique_id=1765352620]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 theme_type_variation = &"CheckContainer"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector" unique_id=928059529]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="T1" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer"]
+[node name="T1" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer" unique_id=737980942]
 custom_minimum_size = Vector2(23, 0)
 layout_mode = 2
 tooltip_text = "Common"
@@ -243,7 +242,7 @@ button_pressed = true
 text = " "
 metadata/rarity = "Common"
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T1"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T1" unique_id=1610213010]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -257,7 +256,7 @@ grow_vertical = 2
 texture = ExtResource("3_7ltgx")
 expand_mode = 1
 
-[node name="T2" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer"]
+[node name="T2" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer" unique_id=117543996]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Uncommon"
@@ -266,7 +265,7 @@ button_pressed = true
 text = " "
 metadata/rarity = "Uncommon"
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T2"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T2" unique_id=2041766006]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -280,7 +279,7 @@ grow_vertical = 2
 texture = ExtResource("3_7ltgx")
 expand_mode = 1
 
-[node name="T3" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer"]
+[node name="T3" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer" unique_id=1973842079]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Rare"
@@ -289,7 +288,7 @@ button_pressed = true
 text = " "
 metadata/rarity = "Rare"
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T3"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T3" unique_id=872678430]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -303,7 +302,7 @@ grow_vertical = 2
 texture = ExtResource("3_7ltgx")
 expand_mode = 1
 
-[node name="T4" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer"]
+[node name="T4" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer" unique_id=2020994369]
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 tooltip_text = "Epic"
@@ -313,7 +312,7 @@ button_pressed = true
 text = " "
 metadata/rarity = "Epic"
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T4"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T4" unique_id=153835047]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -327,7 +326,7 @@ grow_vertical = 2
 texture = ExtResource("3_7ltgx")
 expand_mode = 1
 
-[node name="T5" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer"]
+[node name="T5" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer" unique_id=12311870]
 custom_minimum_size = Vector2(23, 0)
 layout_mode = 2
 tooltip_text = "Legendary"
@@ -337,7 +336,7 @@ button_pressed = true
 text = " "
 metadata/rarity = "Legendary"
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T5"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/TierSelector/HBoxContainer/T5" unique_id=1666057089]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -351,17 +350,17 @@ grow_vertical = 2
 texture = ExtResource("3_7ltgx")
 expand_mode = 1
 
-[node name="CoreSelector" type="PanelContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer"]
+[node name="CoreSelector" type="PanelContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer" unique_id=1597761301]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 theme_type_variation = &"CheckContainer"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector" unique_id=1089930738]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Ore" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer"]
+[node name="Ore" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer" unique_id=135013171]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 tooltip_text = "Common"
@@ -370,7 +369,7 @@ button_group = SubResource("ButtonGroup_l2ljy")
 text = " "
 metadata/rarity = "Common"
 
-[node name="TextureRect3" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Ore"]
+[node name="TextureRect3" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Ore" unique_id=1222448424]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -382,7 +381,7 @@ grow_vertical = 2
 texture = ExtResource("7_pb6xd")
 expand_mode = 1
 
-[node name="TextureRect4" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Ore"]
+[node name="TextureRect4" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Ore" unique_id=1004275051]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -394,7 +393,7 @@ grow_vertical = 2
 texture = ExtResource("8_eourx")
 expand_mode = 1
 
-[node name="Crystal" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer"]
+[node name="Crystal" type="CheckButton" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer" unique_id=1175162244]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 tooltip_text = "Legendary"
@@ -404,7 +403,7 @@ button_group = SubResource("ButtonGroup_l2ljy")
 text = " "
 metadata/rarity = "Legendary"
 
-[node name="TextureRect3" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Crystal"]
+[node name="TextureRect3" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Crystal" unique_id=2144499416]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -416,7 +415,7 @@ grow_vertical = 2
 texture = ExtResource("9_ha8c7")
 expand_mode = 1
 
-[node name="TextureRect4" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Crystal"]
+[node name="TextureRect4" type="TextureRect" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer/CoreSelector/HBoxContainer/Crystal" unique_id=741907897]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -428,14 +427,14 @@ grow_vertical = 2
 texture = ExtResource("10_8avjx")
 expand_mode = 1
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer" unique_id=250664081]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer2"]
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer2" unique_id=478693881]
 layout_mode = 2
 text = "Range"
 
-[node name="HSlider" type="HSlider" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer2"]
+[node name="HSlider" type="HSlider" parent="MarginContainer/VBoxContainer/ItemEntry/VBoxContainer/HBoxContainer2" unique_id=1912545281]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 3.0
@@ -443,7 +442,7 @@ value = 3.0
 tick_count = 4
 ticks_on_borders = true
 
-[node name="StatParent" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="StatParent" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1265283027]
 layout_mode = 2
 theme_override_constants/separation = 8
 

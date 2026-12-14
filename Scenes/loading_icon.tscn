@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://76mx3dxck070"]
+[gd_scene format=3 uid="uid://76mx3dxck070"]
 
 [ext_resource type="Shader" uid="uid://bwjb0dpm2clix" path="res://Shaders/FlipbookAnimation.gdshader" id="1_d3dh0"]
 [ext_resource type="Texture2D" uid="uid://dlbasrvn2ilmd" path="res://Images/TextureResources/progress-wheel.tres" id="1_d4oea"]
@@ -16,8 +16,13 @@ shader_parameter/Repeat = false
 shader_parameter/HorizontalMask = 0.0
 shader_parameter/VerticalMask = 0.0
 shader_parameter/Frame = -1
+shader_parameter/scriptTime = false
+shader_parameter/time = 0.0
+shader_parameter/UseShadow = false
+shader_parameter/shadowBrightness = 0.0
+shader_parameter/shadowOpacity = 1.0
 
-[node name="LoadingIcon" type="TextureProgressBar"]
+[node name="LoadingIcon" type="TextureProgressBar" unique_id=194673430]
 custom_minimum_size = Vector2(300, 300)
 anchors_preset = 8
 anchor_left = 0.5
@@ -35,7 +40,7 @@ fill_mode = 4
 nine_patch_stretch = true
 texture_progress = ExtResource("1_d4oea")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=21528861]
 material = SubResource("ShaderMaterial_x2uyv")
 layout_mode = 1
 anchors_preset = -1

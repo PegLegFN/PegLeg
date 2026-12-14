@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://b7bfdlitheyn0"]
+[gd_scene format=3 uid="uid://b7bfdlitheyn0"]
 
 [ext_resource type="Script" uid="uid://cdvq6qv3t1bf6" path="res://Scripts/Quests/QuestGroupEntry.cs" id="1_w3wew"]
 [ext_resource type="Texture2D" uid="uid://oswq7qnr3vbd" path="res://Images/InterfaceIcons/FNIconLib/T_UI_IconLibrary_Play_128.png" id="2_0w5ib"]
@@ -62,7 +62,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[node name="QuestGroup" type="MarginContainer" node_paths=PackedStringArray("pinnedIcon", "completeIcon", "notification", "highlightCheck", "eventTimer", "sequenceProgress")]
+[node name="QuestGroup" type="MarginContainer" unique_id=1661158696 node_paths=PackedStringArray("pinnedIcon", "completeIcon", "notification", "highlightCheck", "eventTimer", "sequenceProgress")]
 custom_minimum_size = Vector2(160, 0)
 offset_right = 200.0
 offset_bottom = 42.0
@@ -75,16 +75,16 @@ highlightCheck = NodePath("HighlightCheckButton")
 eventTimer = NodePath("Overlays/BottomBar/HBoxContainer/RefreshTimerContainer")
 sequenceProgress = NodePath("Overlays/BottomBar/HBoxContainer/QuestProgress")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=1335686186]
 layout_mode = 2
 theme_type_variation = &"PanelButton"
 
-[node name="HighlightCheckButton" type="CheckButton" parent="."]
+[node name="HighlightCheckButton" type="CheckButton" parent="." unique_id=1387213879]
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TextureRect" type="TextureRect" parent="HighlightCheckButton"]
+[node name="TextureRect" type="TextureRect" parent="HighlightCheckButton" unique_id=968870245]
 visible = false
 self_modulate = Color(1, 0, 0, 1)
 z_index = 2
@@ -98,36 +98,36 @@ grow_vertical = 2
 texture = ExtResource("2_0w5ib")
 expand_mode = 3
 
-[node name="MainButton" type="MarginContainer" parent="."]
+[node name="MainButton" type="MarginContainer" parent="." unique_id=428614667]
 layout_mode = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MainButton"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MainButton" unique_id=1172621993]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainButton/HBoxContainer"]
+[node name="Label" type="Label" parent="MainButton/HBoxContainer" unique_id=846808324]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 text = "Quest Group"
 text_overrun_behavior = 3
 
-[node name="TimerLayout" type="Control" parent="MainButton/HBoxContainer"]
+[node name="TimerLayout" type="Control" parent="MainButton/HBoxContainer" unique_id=365910356]
 visible = false
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 
-[node name="Responsive Button Area" parent="." instance=ExtResource("2_a7j3g")]
+[node name="Responsive Button Area" parent="." unique_id=1307904419 instance=ExtResource("2_a7j3g")]
 layout_mode = 2
 
-[node name="Overlays" type="Control" parent="."]
+[node name="Overlays" type="Control" parent="." unique_id=1917451930]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BottomBar" type="MarginContainer" parent="Overlays"]
+[node name="BottomBar" type="MarginContainer" parent="Overlays" unique_id=8420840]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 1.0
@@ -140,12 +140,12 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Overlays/BottomBar"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Overlays/BottomBar" unique_id=1857800083]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 5
 
-[node name="QuestProgress" type="ProgressBar" parent="Overlays/BottomBar/HBoxContainer"]
+[node name="QuestProgress" type="ProgressBar" parent="Overlays/BottomBar/HBoxContainer" unique_id=21432668]
 self_modulate = Color(1, 1, 0, 1)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -156,7 +156,7 @@ max_value = 7.0
 value = 5.0
 show_percentage = false
 
-[node name="RefreshTimerContainer" type="VBoxContainer" parent="Overlays/BottomBar/HBoxContainer" node_paths=PackedStringArray("target", "tooltipTarget", "progressBar")]
+[node name="RefreshTimerContainer" type="VBoxContainer" parent="Overlays/BottomBar/HBoxContainer" unique_id=1919644476 node_paths=PackedStringArray("target", "tooltipTarget", "progressBar")]
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_vertical = 4
@@ -172,14 +172,14 @@ customWarningTime = 10080
 customCritTime = 4320
 progressBar = NodePath("TimerProgress")
 
-[node name="TimerPanel" type="PanelContainer" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer"]
+[node name="TimerPanel" type="PanelContainer" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer" unique_id=2005809178]
 custom_minimum_size = Vector2(47, 0)
 layout_mode = 2
 size_flags_horizontal = 8
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_to8er")
 
-[node name="LeavingSoonAlert" type="MarginContainer" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel"]
+[node name="LeavingSoonAlert" type="MarginContainer" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel" unique_id=703638159]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -188,23 +188,23 @@ theme_override_constants/margin_top = -2
 theme_override_constants/margin_right = -3
 theme_override_constants/margin_bottom = -2
 
-[node name="Panel" type="Panel" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel/LeavingSoonAlert"]
+[node name="Panel" type="Panel" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel/LeavingSoonAlert" unique_id=183975374]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wgesd")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel" unique_id=1773182504]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TextureRect" type="TextureRect" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel/HBoxContainer"]
+[node name="TextureRect" type="TextureRect" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel/HBoxContainer" unique_id=1686970230]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("6_to8er")
 expand_mode = 3
 
-[node name="TimerLabel" type="Label" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel/HBoxContainer"]
+[node name="TimerLabel" type="Label" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer/TimerPanel/HBoxContainer" unique_id=1848445331]
 layout_mode = 2
 size_flags_horizontal = 10
 theme_override_constants/shadow_offset_x = 1
@@ -212,7 +212,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 12
 text = "99h"
 
-[node name="TimerProgress" type="ProgressBar" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer"]
+[node name="TimerProgress" type="ProgressBar" parent="Overlays/BottomBar/HBoxContainer/RefreshTimerContainer" unique_id=1604110296]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
@@ -225,7 +225,7 @@ step = 0.0
 value = 0.615
 show_percentage = false
 
-[node name="PinnedIcon" type="TextureRect" parent="Overlays"]
+[node name="PinnedIcon" type="TextureRect" parent="Overlays" unique_id=1957834424]
 visible = false
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 1
@@ -239,7 +239,7 @@ grow_vertical = 2
 texture = ExtResource("2_dxose")
 expand_mode = 1
 
-[node name="CompleteIcon" type="TextureRect" parent="Overlays"]
+[node name="CompleteIcon" type="TextureRect" parent="Overlays" unique_id=972207236]
 visible = false
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 1
@@ -251,7 +251,7 @@ grow_vertical = 2
 texture = ExtResource("3_om4n4")
 expand_mode = 1
 
-[node name="NotificationLabel" type="Label" parent="Overlays"]
+[node name="NotificationLabel" type="Label" parent="Overlays" unique_id=764112131]
 visible = false
 layout_mode = 1
 anchors_preset = -1

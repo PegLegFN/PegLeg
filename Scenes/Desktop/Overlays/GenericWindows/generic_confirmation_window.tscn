@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://2okdom0nii2b"]
+[gd_scene format=3 uid="uid://2okdom0nii2b"]
 
 [ext_resource type="PackedScene" uid="uid://dta7ntrychbp1" path="res://Scenes/Desktop/Overlays/basic_modal_window.tscn" id="1_8rk17"]
 [ext_resource type="Script" uid="uid://hbr5mgk8mqsh" path="res://Scripts/Overlays/GenericWindows/GenericConfirmationWindow.cs" id="2_xtj6o"]
@@ -11,7 +11,7 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
-[node name="GenericConfirmationWindow" node_paths=PackedStringArray("header", "content", "warningLabel", "cancelButton", "negativeButton", "positiveButton") instance=ExtResource("1_8rk17")]
+[node name="GenericConfirmationWindow" unique_id=595191830 node_paths=PackedStringArray("header", "content", "warningLabel", "cancelButton", "negativeButton", "positiveButton") instance=ExtResource("1_8rk17")]
 script = ExtResource("2_xtj6o")
 header = NodePath("Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Header")
 content = NodePath("Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Context")
@@ -21,10 +21,10 @@ negativeButton = NodePath("Control/WindowContents/CenterContainer/PanelContainer
 positiveButton = NodePath("Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons/PositiveBtn")
 isUserClosable = true
 
-[node name="CloseBtn" parent="." index="1"]
+[node name="CloseBtn" parent="." index="1" unique_id=929538038]
 visible = false
 
-[node name="CloseBtn2" type="Button" parent="." index="2" groups=["ExcludeButtonSounds"]]
+[node name="CloseBtn2" type="Button" parent="." index="2" unique_id=436490662 groups=["ExcludeButtonSounds"]]
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = -1
@@ -32,65 +32,65 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/focus = SubResource("StyleBoxFlat_k6l75")
-theme_override_styles/disabled = ExtResource("3_26egw")
-theme_override_styles/hover = ExtResource("3_26egw")
-theme_override_styles/pressed = ExtResource("3_26egw")
 theme_override_styles/normal = ExtResource("3_26egw")
+theme_override_styles/pressed = ExtResource("3_26egw")
+theme_override_styles/hover = ExtResource("3_26egw")
+theme_override_styles/disabled = ExtResource("3_26egw")
+theme_override_styles/focus = SubResource("StyleBoxFlat_k6l75")
 
-[node name="CenterContainer" type="CenterContainer" parent="Control/WindowContents" index="0"]
+[node name="CenterContainer" type="CenterContainer" parent="Control/WindowContents" parent_id_path=PackedInt32Array(1567660947) index="0" unique_id=1007369771]
 use_top_left = true
 
-[node name="PanelContainer" type="PanelContainer" parent="Control/WindowContents/CenterContainer" index="0"]
+[node name="PanelContainer" type="PanelContainer" parent="Control/WindowContents/CenterContainer" index="0" unique_id=1732527910]
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Control/WindowContents/CenterContainer/PanelContainer" index="0"]
+[node name="MarginContainer" type="MarginContainer" parent="Control/WindowContents/CenterContainer/PanelContainer" index="0" unique_id=1050097208]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer" index="0"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer" index="0" unique_id=911595253]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Header" type="Label" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="0"]
+[node name="Header" type="Label" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="0" unique_id=1263164012]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Title Goes Here"
 
-[node name="Context" type="Label" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="1"]
+[node name="Context" type="Label" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="1" unique_id=1659648241]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Extra context goes here here here here here"
 autowrap_mode = 3
 
-[node name="Warning" type="Label" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="2"]
+[node name="Warning" type="Label" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="2" unique_id=52721285]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.501961, 0, 1)
 text = "Warning: Goes here"
 autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="3"]
+[node name="Buttons" type="HBoxContainer" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" index="3" unique_id=375312966]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CancelBtn" type="Button" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" index="0"]
+[node name="CancelBtn" type="Button" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" index="0" unique_id=481033014]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"LargeButton"
 theme_override_font_sizes/font_size = 24
 text = "Cancel"
 
-[node name="NegativeBtn" type="Button" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" index="1"]
+[node name="NegativeBtn" type="Button" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" index="1" unique_id=1040256704]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"LargeButton"
 theme_override_font_sizes/font_size = 24
 text = "Negative"
 
-[node name="PositiveBtn" type="Button" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" index="2"]
+[node name="PositiveBtn" type="Button" parent="Control/WindowContents/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" index="2" unique_id=1723442763]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"ActionButton"

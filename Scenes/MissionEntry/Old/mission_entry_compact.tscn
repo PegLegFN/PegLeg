@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://dfetgl4vetabf"]
+[gd_scene format=3 uid="uid://dfetgl4vetabf"]
 
 [ext_resource type="Script" uid="uid://cti7ijxybv3iw" path="res://Scripts/ContextMenu/ContextMenuHook.cs" id="2_kjmaf"]
 [ext_resource type="Resource" uid="uid://da112m72yfpe2" path="res://Scripts/ContextMenu/ComponentLists/MissionRewardCtxList.tres" id="3_aylkg"]
@@ -11,8 +11,10 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_w6d4a"]
 shader = ExtResource("5_plbok")
+shader_parameter/scalar = 2.0
+shader_parameter/base = 1.0
 
-[node name="MissionEntry" type="MarginContainer" node_paths=PackedStringArray("missionRewardLayout", "missionRewardParent", "alertRewardLayout", "alertRewardParent")]
+[node name="MissionEntry" type="MarginContainer" unique_id=1663859318 node_paths=PackedStringArray("missionRewardLayout", "missionRewardParent", "alertRewardLayout", "alertRewardParent")]
 custom_minimum_size = Vector2(340, 30)
 offset_right = 260.0
 offset_bottom = 30.0
@@ -23,19 +25,19 @@ missionRewardParent = NodePath("MarginContainer/HBoxContainer/HBoxContainer2/Mar
 alertRewardLayout = NodePath("MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3")
 alertRewardParent = NodePath("MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2")
 
-[node name="Button" type="Button" parent="."]
+[node name="Button" type="Button" parent="." unique_id=60046484]
 show_behind_parent = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 theme_type_variation = &"LargeButton"
 
-[node name="Ctx" type="Node" parent="Button" node_paths=PackedStringArray("missionSource", "itemSource")]
+[node name="Ctx" type="Node" parent="Button" unique_id=364140810 node_paths=PackedStringArray("missionSource", "itemSource")]
 script = ExtResource("2_kjmaf")
 missionSource = NodePath("../..")
 itemSource = NodePath("../../MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer/MissionCollectionHighlightItem")
 componentList = ExtResource("3_aylkg")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=163622724]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 3
@@ -43,17 +45,17 @@ theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 3
 theme_override_constants/margin_bottom = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=1220717303]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=641575265]
 custom_minimum_size = Vector2(75, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="TheaterCat" type="Label" parent="MarginContainer/HBoxContainer/HBoxContainer"]
+[node name="TheaterCat" type="Label" parent="MarginContainer/HBoxContainer/HBoxContainer" unique_id=345480086]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme_override_constants/outline_size = 4
@@ -62,7 +64,7 @@ text = "T"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TextureRect" type="ColorRect" parent="MarginContainer/HBoxContainer/HBoxContainer/TheaterCat"]
+[node name="TextureRect" type="ColorRect" parent="MarginContainer/HBoxContainer/HBoxContainer/TheaterCat" unique_id=1005368928]
 show_behind_parent = true
 material = SubResource("ShaderMaterial_w6d4a")
 layout_mode = 1
@@ -73,13 +75,13 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.688, 0.28, 1, 1)
 
-[node name="Icon" type="TextureRect" parent="MarginContainer/HBoxContainer/HBoxContainer"]
+[node name="Icon" type="TextureRect" parent="MarginContainer/HBoxContainer/HBoxContainer" unique_id=1935754905]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("6_bnmc3")
 expand_mode = 3
 
-[node name="TextureRect2" type="TextureRect" parent="MarginContainer/HBoxContainer/HBoxContainer/Icon"]
+[node name="TextureRect2" type="TextureRect" parent="MarginContainer/HBoxContainer/HBoxContainer/Icon" unique_id=2131321578]
 self_modulate = Color(1, 0.37, 0.37, 1)
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 1
@@ -92,7 +94,7 @@ tooltip_text = "This mission can't be accessed with this account alone "
 texture = ExtResource("7_pd80m")
 expand_mode = 1
 
-[node name="PowerLevel" type="Label" parent="MarginContainer/HBoxContainer/HBoxContainer"]
+[node name="PowerLevel" type="Label" parent="MarginContainer/HBoxContainer/HBoxContainer" unique_id=1606052070]
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
@@ -100,12 +102,12 @@ text = "144"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="MarginContainer/HBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=1399358449]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="MarginContainer3" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2"]
+[node name="MarginContainer3" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2" unique_id=1537947380]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 size_flags_horizontal = 2
@@ -115,7 +117,7 @@ theme_override_constants/margin_top = -3
 theme_override_constants/margin_right = -2
 theme_override_constants/margin_bottom = -3
 
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3"]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3" unique_id=591392643]
 layout_mode = 2
 size_flags_horizontal = 2
 mouse_filter = 0
@@ -124,44 +126,44 @@ theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 3
 theme_override_constants/margin_bottom = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer" unique_id=1262226868]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 1
 
-[node name="MissionCollectionHighlightItem" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" unique_id=1993768089 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="MissionCollectionHighlightItem2" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem2" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" unique_id=616340659 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="MissionCollectionHighlightItem3" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem3" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" unique_id=923606545 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="MissionCollectionHighlightItem4" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem4" parent="MarginContainer/HBoxContainer/HBoxContainer2/MarginContainer3/MarginContainer/HBoxContainer" unique_id=1176075373 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2"]
+[node name="HBoxContainer3" type="HBoxContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2" unique_id=2071843656]
 layout_mode = 2
 size_flags_horizontal = 10
 
-[node name="VSeparator" type="VSeparator" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3"]
+[node name="VSeparator" type="VSeparator" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3" unique_id=1555773636]
 visible = false
 layout_mode = 2
 
-[node name="MarginContainer4" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3"]
+[node name="MarginContainer4" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3" unique_id=923911813]
 layout_mode = 2
 size_flags_horizontal = 10
 mouse_filter = 2
@@ -170,7 +172,7 @@ theme_override_constants/margin_top = -3
 theme_override_constants/margin_right = -2
 theme_override_constants/margin_bottom = -3
 
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4"]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4" unique_id=1048901031]
 layout_mode = 2
 size_flags_horizontal = 10
 mouse_filter = 0
@@ -179,57 +181,57 @@ theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 3
 theme_override_constants/margin_bottom = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer" unique_id=1156455472]
 layout_mode = 2
 size_flags_horizontal = 10
 mouse_filter = 2
 theme_override_constants/separation = 1
 alignment = 2
 
-[node name="MissionCollectionHighlightItem" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" unique_id=190181302 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="MissionCollectionHighlightItem2" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem2" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" unique_id=504305846 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="MissionCollectionHighlightItem3" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem3" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" unique_id=1063719567 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="MissionCollectionHighlightItem4" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" instance=ExtResource("8_cgab4")]
+[node name="MissionCollectionHighlightItem4" parent="MarginContainer/HBoxContainer/HBoxContainer2/HBoxContainer3/MarginContainer4/MarginContainer/HBoxContainer2" unique_id=2047787927 instance=ExtResource("8_cgab4")]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 0
 compactifyAmount = true
 
-[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/HBoxContainer"]
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/HBoxContainer" unique_id=1376001349]
 layout_mode = 2
 theme_override_constants/margin_left = -3
 theme_override_constants/margin_top = -3
 theme_override_constants/margin_right = -3
 theme_override_constants/margin_bottom = -3
 
-[node name="MarginContainer3" type="MarginContainer" parent="MarginContainer/HBoxContainer/MarginContainer2"]
+[node name="MarginContainer3" type="MarginContainer" parent="MarginContainer/HBoxContainer/MarginContainer2" unique_id=1353688441]
 layout_mode = 2
 theme_override_constants/margin_left = 3
 theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 3
 theme_override_constants/margin_bottom = 3
 
-[node name="Button" type="Button" parent="MarginContainer/HBoxContainer/MarginContainer2/MarginContainer3"]
+[node name="Button" type="Button" parent="MarginContainer/HBoxContainer/MarginContainer2/MarginContainer3" unique_id=1091758725]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 theme_type_variation = &"LargeButton"
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/MarginContainer2/MarginContainer3/Button"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/MarginContainer2/MarginContainer3/Button" unique_id=347084272]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

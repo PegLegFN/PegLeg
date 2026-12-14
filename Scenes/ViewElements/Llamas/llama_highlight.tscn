@@ -11,21 +11,20 @@
 [ext_resource type="Script" uid="uid://b2rq4djulgv6m" path="res://Scripts/UIElements/Signal Logic/BooleanPair.cs" id="4_qhdba"]
 [ext_resource type="Script" uid="uid://cf1wi6mkqvf8" path="res://Scripts/ShaderHook.cs" id="6_vnib3"]
 
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mijsb"]
 resource_local_to_scene = true
 shader = ExtResource("3_7qe0w")
 shader_parameter/packIcon = ExtResource("4_fotjd")
 shader_parameter/useMask = false
 
-[node name="LlamaHighlight" type="MarginContainer" node_paths=PackedStringArray("grantedItemEntry", "priceEntry")]
+[node name="LlamaHighlight" type="MarginContainer" unique_id=1845427810 node_paths=PackedStringArray("grantedItemEntry", "priceEntry")]
 custom_minimum_size = Vector2(0, 120)
 size_flags_vertical = 4
 script = ExtResource("1_6kb4b")
 grantedItemEntry = NodePath("LlamaItem")
 priceEntry = NodePath("Price")
 
-[node name="LlamaItem" type="MarginContainer" parent="."]
+[node name="LlamaItem" type="MarginContainer" parent="." unique_id=859313234]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = -10
@@ -33,7 +32,7 @@ theme_override_constants/margin_right = -10
 theme_override_constants/margin_bottom = 18
 script = ExtResource("2_h36cs")
 
-[node name="TextureRect" type="TextureRect" parent="LlamaItem"]
+[node name="TextureRect" type="TextureRect" parent="LlamaItem" unique_id=1796317177]
 material = SubResource("ShaderMaterial_mijsb")
 layout_mode = 2
 size_flags_horizontal = 4
@@ -43,34 +42,34 @@ texture = ExtResource("1_3u34y")
 expand_mode = 3
 script = ExtResource("6_vnib3")
 
-[node name="IsFree" type="Node" parent="."]
+[node name="IsFree" type="Node" parent="." unique_id=798301288]
 script = ExtResource("4_qhdba")
 
-[node name="Price" type="HBoxContainer" parent="."]
+[node name="Price" type="HBoxContainer" parent="." unique_id=1832798364]
 layout_mode = 2
 size_flags_vertical = 8
 mouse_filter = 2
 alignment = 1
 script = ExtResource("2_2lswe")
 
-[node name="TextureRect" type="TextureRect" parent="Price"]
+[node name="TextureRect" type="TextureRect" parent="Price" unique_id=1125592014]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 texture = ExtResource("2_ppu0d")
 expand_mode = 1
 
-[node name="Label" type="Label" parent="Price"]
+[node name="Label" type="Label" parent="Price" unique_id=471255641]
 layout_mode = 2
 size_flags_vertical = 8
 text = "1000"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." unique_id=347091763]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="LlamaName" type="Label" parent="Control"]
+[node name="LlamaName" type="Label" parent="Control" unique_id=67823296]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 1.0
@@ -87,7 +86,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="LlamaStock" type="Label" parent="Control"]
+[node name="LlamaStock" type="Label" parent="Control" unique_id=543074544]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -100,7 +99,7 @@ text = "x2"
 horizontal_alignment = 2
 autowrap_mode = 3
 
-[node name="FreeMarker" type="Label" parent="Control"]
+[node name="FreeMarker" type="Label" parent="Control" unique_id=914635531]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -117,7 +116,7 @@ text = "FREE"
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="Responsive Button Area" parent="." instance=ExtResource("2_2wjsr")]
+[node name="Responsive Button Area" parent="." unique_id=1649684783 instance=ExtResource("2_2wjsr")]
 visible = false
 layout_mode = 2
 

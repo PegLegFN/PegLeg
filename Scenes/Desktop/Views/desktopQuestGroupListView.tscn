@@ -7,8 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://76mx3dxck070" path="res://Scenes/loading_icon.tscn" id="5_n3re1"]
 [ext_resource type="PackedScene" uid="uid://c3okokomiywve" path="res://Scenes/ViewElements/Quests/questGroupPanel.tscn" id="6_ai2ub"]
 
-
-[node name="Quests" type="MarginContainer" node_paths=PackedStringArray("questGroupViewer", "foldoutParent", "questListLayout", "loadingIcon")]
+[node name="Quests" type="MarginContainer" unique_id=1822336470 node_paths=PackedStringArray("questGroupViewer", "foldoutParent", "questListLayout", "loadingIcon")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -23,22 +22,23 @@ questGroupScene = ExtResource("3_oo2ti")
 questListLayout = NodePath("HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer")
 loadingIcon = NodePath("HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/LoadingIcon")
 
-[node name="HSplitContainer" type="HSplitContainer" parent="."]
+[node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=1784032569]
 layout_mode = 2
+split_offsets = PackedInt32Array(450)
 split_offset = 450
 
-[node name="MarginContainer2" type="MarginContainer" parent="HSplitContainer"]
+[node name="MarginContainer2" type="MarginContainer" parent="HSplitContainer" unique_id=472130165]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="HSplitContainer/MarginContainer2"]
+[node name="Panel" type="Panel" parent="HSplitContainer/MarginContainer2" unique_id=957695483]
 layout_mode = 2
 
-[node name="QuestGroupList" type="ScrollContainer" parent="HSplitContainer/MarginContainer2"]
+[node name="QuestGroupList" type="ScrollContainer" parent="HSplitContainer/MarginContainer2" unique_id=1359189373]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList"]
+[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList" unique_id=1504635557]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -47,53 +47,53 @@ theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = -5
 theme_override_constants/margin_bottom = 5
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer" unique_id=1593725529]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 
-[node name="QuestFoldouts" type="VBoxContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer"]
+[node name="QuestFoldouts" type="VBoxContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer" unique_id=713582506]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ClearPinnedButton" type="MarginContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer"]
+[node name="ClearPinnedButton" type="MarginContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer" unique_id=162799981]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="Panel" type="Panel" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton"]
+[node name="Panel" type="Panel" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton" unique_id=1331995314]
 layout_mode = 2
 theme_type_variation = &"PanelButton"
 
-[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton"]
+[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton" unique_id=123703670]
 layout_mode = 2
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 4
 
-[node name="Label" type="Label" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton/MarginContainer"]
+[node name="Label" type="Label" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton/MarginContainer" unique_id=97526675]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Clear Pinned Quests"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Responsive Button Area" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton" instance=ExtResource("4_66lw5")]
+[node name="Responsive Button Area" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton" unique_id=996814151 instance=ExtResource("4_66lw5")]
 layout_mode = 2
 useHold = true
 
-[node name="LoadingIcon" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer" instance=ExtResource("5_n3re1")]
+[node name="LoadingIcon" parent="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer" unique_id=1504307829 instance=ExtResource("5_n3re1")]
 custom_minimum_size = Vector2(256, 256)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer" unique_id=871838659]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 
-[node name="QuestGroupViewer" parent="HSplitContainer/MarginContainer" instance=ExtResource("6_ai2ub")]
+[node name="QuestGroupViewer" parent="HSplitContainer/MarginContainer" unique_id=1437028068 instance=ExtResource("6_ai2ub")]
 layout_mode = 2
 
 [connection signal="HoldPressed" from="HSplitContainer/MarginContainer2/QuestGroupList/MarginContainer/VBoxContainer/ClearPinnedButton/Responsive Button Area" to="." method="ClearPinnedQuests"]

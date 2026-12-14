@@ -23,7 +23,6 @@
 [ext_resource type="Texture2D" uid="uid://cvs1fvndmmumc" path="res://Images/AppIcons/PegLegLogo.png" id="18_5geer"]
 [ext_resource type="AudioStream" uid="uid://cb1e6fcri5nxg" path="res://Audio/SFX/AssetLoading/loadingSequence.tres" id="18_pbj83"]
 
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xg3me"]
 content_margin_left = 5.0
 content_margin_top = 3.0
@@ -45,7 +44,7 @@ shader = ExtResource("13_m3fci")
 shader_parameter/ControlSize = Vector2(1350, 720)
 shader_parameter/RevealScale = 0.0
 
-[node name="DesktopOnboarding" type="Control"]
+[node name="DesktopOnboarding" type="Control" unique_id=1844621514]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -53,14 +52,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TargetResolution" type="Node" parent="."]
+[node name="TargetResolution" type="Node" parent="." unique_id=679773100]
 script = ExtResource("1_r66cy")
 TargetResolution = Vector2i(400, 500)
 
-[node name="AutoButtonSounds" type="Node" parent="."]
+[node name="AutoButtonSounds" type="Node" parent="." unique_id=966432015]
 script = ExtResource("2_0vif4")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=202550767]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -71,10 +70,10 @@ texture = ExtResource("2_x510n")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1368780769]
 stream = ExtResource("4_ko31a")
 
-[node name="CenterContainer" type="CenterContainer" parent="." node_paths=PackedStringArray("curtain", "music", "loadingWheel", "loginCodeContent", "loginLabel", "retryLoginButton", "continueButton", "importButton")]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1450028505 node_paths=PackedStringArray("curtain", "music", "loadingWheel", "loginCodeContent", "loginLabel", "retryLoginButton", "continueButton", "importButton")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -82,7 +81,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("5_p8lju")
-mainInterfacePath = "res://Scenes/Desktop/desktopInterface.tscn"
 curtain = NodePath("../Curtain")
 music = NodePath("../Music")
 loadingWheel = NodePath("MarginContainer/LoadingIcon")
@@ -92,29 +90,29 @@ retryLoginButton = NodePath("MarginContainer/Content/LoginCode/VBoxContainer/HBo
 continueButton = NodePath("MarginContainer/Content/LoginCode/VBoxContainer/HBoxContainer/CompleteLogin")
 importButton = NodePath("MarginContainer/Content/LoginCode/ImportButton")
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer" unique_id=1007130560]
 custom_minimum_size = Vector2(300, 300)
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="CenterContainer/MarginContainer"]
+[node name="Panel" type="Panel" parent="CenterContainer/MarginContainer" unique_id=331276914]
 layout_mode = 2
 theme_override_styles/panel = ExtResource("2_c5h7f")
 
-[node name="Content" type="MarginContainer" parent="CenterContainer/MarginContainer"]
+[node name="Content" type="MarginContainer" parent="CenterContainer/MarginContainer" unique_id=484657082]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 30
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="LoginCode" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content"]
+[node name="LoginCode" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content" unique_id=1725535955]
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/LoginCode"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/LoginCode" unique_id=1197523276]
 custom_minimum_size = Vector2(0, 95)
 layout_mode = 2
 
-[node name="GreetingText" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer"]
+[node name="GreetingText" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer" unique_id=1697644355]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 theme_override_constants/line_spacing = 0
@@ -122,17 +120,17 @@ text = "To use Regular mode, you'll need to log in to your Epic Games account. C
 horizontal_alignment = 3
 autowrap_mode = 3
 
-[node name="FromAccountSelector" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer"]
+[node name="FromAccountSelector" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer" unique_id=326913804]
 visible = false
 layout_mode = 2
 
-[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer/FromAccountSelector"]
+[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer/FromAccountSelector" unique_id=394795771]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 text = "<- Back to Accounts"
 
-[node name="GreetingText" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer/FromAccountSelector"]
+[node name="GreetingText" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer/FromAccountSelector" unique_id=1064632117]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 theme_override_constants/line_spacing = 0
@@ -140,12 +138,12 @@ theme_override_font_sizes/font_size = 15
 text = "To log in to your Epic Games account, click the link and enter in the code shown below."
 autowrap_mode = 3
 
-[node name="PanelContainer" type="PanelContainer" parent="CenterContainer/MarginContainer/Content/LoginCode"]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer/MarginContainer/Content/LoginCode" unique_id=1504031845]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_xg3me")
 
-[node name="LinkButton" type="LinkButton" parent="CenterContainer/MarginContainer/Content/LoginCode/PanelContainer"]
+[node name="LinkButton" type="LinkButton" parent="CenterContainer/MarginContainer/Content/LoginCode/PanelContainer" unique_id=267520054]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -154,11 +152,11 @@ theme_override_font_sizes/font_size = 12
 text = "https://www.epicgames.com/id/activate"
 uri = "https://www.epicgames.com/id/activate"
 
-[node name="MarginContainer2" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode"]
+[node name="MarginContainer2" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode" unique_id=600831258]
 layout_mode = 2
 alignment = 1
 
-[node name="LinkCodeText" type="LineEdit" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer2"]
+[node name="LinkCodeText" type="LineEdit" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer2" unique_id=1794157705]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -173,7 +171,7 @@ alignment = 1
 editable = false
 script = ExtResource("6_t48oj")
 
-[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer2"]
+[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/MarginContainer2" unique_id=173674037]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -183,90 +181,90 @@ icon = ExtResource("8_xg3me")
 icon_alignment = 1
 expand_icon = true
 
-[node name="ImportButton" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode"]
+[node name="ImportButton" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode" unique_id=1871061294]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 12
 text = "Import accounts from PegLeg (Release)"
 
-[node name="LiteButton" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode"]
+[node name="LiteButton" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode" unique_id=947343463]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
 theme_override_font_sizes/font_size = 12
 text = "Use Lite Mode Instead"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode" unique_id=672179962]
 layout_mode = 2
 size_flags_vertical = 10
 
-[node name="HSeparator3" type="HSeparator" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer"]
+[node name="HSeparator3" type="HSeparator" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer" unique_id=1498533428]
 layout_mode = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer" unique_id=1637568229]
 visible = false
 layout_mode = 2
 theme_override_styles/panel = ExtResource("2_d8lrk")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer" unique_id=519098913]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer"]
+[node name="Label" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer" unique_id=378934247]
 layout_mode = 2
 size_flags_horizontal = 3
 text = " Remember login details? "
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer" unique_id=1295101241]
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer"]
+[node name="Panel" type="Panel" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer" unique_id=1849140800]
 layout_mode = 2
 theme_override_styles/panel = ExtResource("3_hui55")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer" unique_id=1833928443]
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="CheckButton" type="CheckButton" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer/HBoxContainer"]
+[node name="CheckButton" type="CheckButton" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer/HBoxContainer" unique_id=643018460]
 layout_mode = 2
 theme_type_variation = &"LeftCheckButton"
 button_group = SubResource("ButtonGroup_rx0xh")
 text = " Yes"
 
-[node name="CheckButton2" type="CheckButton" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer/HBoxContainer"]
+[node name="CheckButton2" type="CheckButton" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/PanelContainer/HBoxContainer/MarginContainer/HBoxContainer" unique_id=1983631335]
 layout_mode = 2
 theme_type_variation = &"RightCheckButton"
 button_pressed = true
 button_group = SubResource("ButtonGroup_rx0xh")
 text = " No"
 
-[node name="RememberLogin" type="CheckBox" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer"]
+[node name="RememberLogin" type="CheckBox" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer" unique_id=636890150]
 visible = false
-layout_direction = 3
 layout_mode = 2
+layout_direction = 3
 tooltip_text = "amongus"
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "Stay logged in"
 alignment = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer" unique_id=1214099796]
 layout_mode = 2
 
-[node name="CompleteLogin" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/HBoxContainer"]
+[node name="CompleteLogin" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/HBoxContainer" unique_id=1811448296]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 24
 text = "Login"
 
-[node name="RetryLogn" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/HBoxContainer"]
+[node name="RetryLogn" type="Button" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/HBoxContainer" unique_id=1864682447]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 tooltip_text = "Retry Login"
 theme_type_variation = &"LargeButton"
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/HBoxContainer/RetryLogn"]
+[node name="TextureRect" type="TextureRect" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer/HBoxContainer/RetryLogn" unique_id=2008535150]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -280,41 +278,41 @@ grow_vertical = 2
 texture = ExtResource("10_cpy3n")
 expand_mode = 1
 
-[node name="Label2" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer"]
+[node name="Label2" type="Label" parent="CenterContainer/MarginContainer/Content/LoginCode/VBoxContainer" unique_id=186090804]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
 theme_override_font_sizes/font_size = 12
 text = "PegLeg is not affiliated with Epic Games"
 horizontal_alignment = 1
 
-[node name="AccountSelector" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content"]
+[node name="AccountSelector" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content" unique_id=1294488148]
 visible = false
 layout_mode = 2
 size_flags_vertical = 0
 alignment = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector"]
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector" unique_id=1265792798]
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("11_xg430")
 maxSize = Vector2(0, 200)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector/ScrollContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector/ScrollContainer" unique_id=2006016343]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="AddAccount" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector"]
+[node name="AddAccount" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector" unique_id=253320595]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount"]
+[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount" unique_id=2052197248]
 custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 theme_type_variation = &"AccountButton"
 text = "
 "
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount" unique_id=287300278]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 3
@@ -322,11 +320,11 @@ theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 3
 theme_override_constants/margin_bottom = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount/MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount/MarginContainer" unique_id=1517789935]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount/MarginContainer/HBoxContainer"]
+[node name="TextureRect" type="TextureRect" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount/MarginContainer/HBoxContainer" unique_id=1377447516]
 custom_minimum_size = Vector2(21, 0)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -334,14 +332,14 @@ mouse_filter = 2
 texture = ExtResource("12_6hrnm")
 expand_mode = 1
 
-[node name="Label" type="Label" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount/MarginContainer/HBoxContainer"]
+[node name="Label" type="Label" parent="CenterContainer/MarginContainer/Content/AccountSelector/AddAccount/MarginContainer/HBoxContainer" unique_id=1365311043]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Sign In"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
-[node name="ErrorMessage" type="MarginContainer" parent="CenterContainer/MarginContainer/Content"]
+[node name="ErrorMessage" type="MarginContainer" parent="CenterContainer/MarginContainer/Content" unique_id=2003972867]
 visible = false
 layout_mode = 2
 theme_override_constants/margin_left = -2
@@ -349,42 +347,42 @@ theme_override_constants/margin_top = -2
 theme_override_constants/margin_right = -2
 theme_override_constants/margin_bottom = -2
 
-[node name="Panel" type="Panel" parent="CenterContainer/MarginContainer/Content/ErrorMessage"]
+[node name="Panel" type="Panel" parent="CenterContainer/MarginContainer/Content/ErrorMessage" unique_id=2056040888]
 layout_mode = 2
 theme_type_variation = &"SecondaryPanel"
 
-[node name="ErrorContent" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/ErrorMessage"]
+[node name="ErrorContent" type="MarginContainer" parent="CenterContainer/MarginContainer/Content/ErrorMessage" unique_id=2135622459]
 layout_mode = 2
 theme_override_constants/margin_left = 5
 theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 5
 theme_override_constants/margin_bottom = 5
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent" unique_id=1377907027]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent/VBoxContainer"]
+[node name="Label" type="Label" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent/VBoxContainer" unique_id=47052650]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Error"
 
-[node name="RichTextLabel" type="RichTextLabel" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent/VBoxContainer"]
+[node name="RichTextLabel" type="RichTextLabel" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent/VBoxContainer" unique_id=1754215813]
 layout_mode = 2
 size_flags_vertical = 3
 text = "Error Context"
 
-[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent/VBoxContainer"]
+[node name="Button" type="Button" parent="CenterContainer/MarginContainer/Content/ErrorMessage/ErrorContent/VBoxContainer" unique_id=724043055]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ActionButton"
 text = "Dismiss"
 
-[node name="LoadingIcon" parent="CenterContainer/MarginContainer" instance=ExtResource("11_6kqv5")]
+[node name="LoadingIcon" parent="CenterContainer/MarginContainer" unique_id=1024134437 instance=ExtResource("11_6kqv5")]
 visible = false
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MarginContainer" unique_id=1049338785]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 5
@@ -392,7 +390,7 @@ theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 5
 theme_override_constants/margin_bottom = 5
 
-[node name="MuteBtn" type="Button" parent="CenterContainer/MarginContainer/MarginContainer"]
+[node name="MuteBtn" type="Button" parent="CenterContainer/MarginContainer/MarginContainer" unique_id=111703960]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_horizontal = 8
@@ -402,7 +400,7 @@ theme_type_variation = &"TinyButton"
 script = ExtResource("8_42nsr")
 targetBusName = "Master"
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer/MarginContainer/MarginContainer/MuteBtn"]
+[node name="TextureRect" type="TextureRect" parent="CenterContainer/MarginContainer/MarginContainer/MuteBtn" unique_id=343219975]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -417,7 +415,7 @@ texture = ExtResource("9_gp42o")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MarginContainer2" type="MarginContainer" parent="CenterContainer/MarginContainer"]
+[node name="MarginContainer2" type="MarginContainer" parent="CenterContainer/MarginContainer" unique_id=1026255151]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 5
@@ -425,11 +423,11 @@ theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 5
 theme_override_constants/margin_bottom = 5
 
-[node name="Control2" type="Control" parent="CenterContainer/MarginContainer"]
+[node name="Control2" type="Control" parent="CenterContainer/MarginContainer" unique_id=1500596777]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="AppIcon" type="HBoxContainer" parent="CenterContainer/MarginContainer/Control2"]
+[node name="AppIcon" type="HBoxContainer" parent="CenterContainer/MarginContainer/Control2" unique_id=883248217]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -440,7 +438,7 @@ pivot_offset = Vector2(128, 128)
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="AppIcon" type="TextureRect" parent="CenterContainer/MarginContainer/Control2/AppIcon"]
+[node name="AppIcon" type="TextureRect" parent="CenterContainer/MarginContainer/Control2/AppIcon" unique_id=900397998]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -449,7 +447,7 @@ mouse_filter = 2
 texture = ExtResource("1_7xbjg")
 expand_mode = 1
 
-[node name="AppLogo" type="TextureRect" parent="CenterContainer/MarginContainer/Control2/AppIcon"]
+[node name="AppLogo" type="TextureRect" parent="CenterContainer/MarginContainer/Control2/AppIcon" unique_id=1778017718]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -458,7 +456,7 @@ mouse_filter = 2
 texture = ExtResource("18_5geer")
 expand_mode = 3
 
-[node name="Curtain" type="ColorRect" parent="."]
+[node name="Curtain" type="ColorRect" parent="." unique_id=556098055]
 visible = false
 texture_repeat = 2
 material = SubResource("ShaderMaterial_ay2nj")
@@ -473,7 +471,7 @@ script = ExtResource("14_eunyv")
 syncControlSize = true
 modTime = 8.0
 
-[node name="PreCurtain" type="Control" parent="."]
+[node name="PreCurtain" type="Control" parent="." unique_id=1978400198]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -482,7 +480,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CubesOrigin" type="Control" parent="PreCurtain"]
+[node name="CubesOrigin" type="Control" parent="PreCurtain" unique_id=1666091756]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -492,38 +490,38 @@ anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DownloadCube" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube" parent="PreCurtain/CubesOrigin" unique_id=2053043993 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 
-[node name="DownloadCube2" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube2" parent="PreCurtain/CubesOrigin" unique_id=5961260 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 rotation = 0.785398
 
-[node name="DownloadCube3" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube3" parent="PreCurtain/CubesOrigin" unique_id=1213863850 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 rotation = 1.5708
 
-[node name="DownloadCube4" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube4" parent="PreCurtain/CubesOrigin" unique_id=1577091800 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 rotation = 2.35619
 
-[node name="DownloadCube5" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube5" parent="PreCurtain/CubesOrigin" unique_id=2067422864 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 rotation = 3.14159
 
-[node name="DownloadCube6" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube6" parent="PreCurtain/CubesOrigin" unique_id=1405364203 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 rotation = 3.92699
 
-[node name="DownloadCube7" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube7" parent="PreCurtain/CubesOrigin" unique_id=531623258 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 rotation = 4.71239
 
-[node name="DownloadCube8" parent="PreCurtain/CubesOrigin" instance=ExtResource("15_jvi10")]
+[node name="DownloadCube8" parent="PreCurtain/CubesOrigin" unique_id=1780174229 instance=ExtResource("15_jvi10")]
 layout_mode = 1
 rotation = 5.49779
 
-[node name="CurtainIcon" type="TextureRect" parent="PreCurtain"]
+[node name="CurtainIcon" type="TextureRect" parent="PreCurtain" unique_id=1356393567]
 z_index = 1
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 1
@@ -543,7 +541,7 @@ mouse_filter = 0
 texture = ExtResource("1_7xbjg")
 expand_mode = 1
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="PreCurtain"]
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="PreCurtain" unique_id=418209223]
 stream = ExtResource("18_pbj83")
 volume_db = -12.0
 max_polyphony = 2

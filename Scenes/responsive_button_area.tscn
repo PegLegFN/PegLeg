@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://xvc01jygcwse"]
+[gd_scene format=3 uid="uid://xvc01jygcwse"]
 
 [ext_resource type="Script" uid="uid://birwiuiks1yhp" path="res://Scripts/UIElements/ResponsiveButton.cs" id="1_3bhad"]
 [ext_resource type="Shader" uid="uid://c1cu5jabwr16n" path="res://Shaders/ButtonOutlineShader.gdshader" id="2_gilom"]
@@ -42,7 +42,7 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 corner_detail = 18
 
-[node name="Responsive Button Area" type="TextureButton" node_paths=PackedStringArray("target", "outlineObject", "fallbackOutlineObject", "fallbackProgressBar") groups=["ExcludeButtonSounds"]]
+[node name="Responsive Button Area" type="TextureButton" unique_id=1644584920 node_paths=PackedStringArray("target", "outlineObject", "fallbackOutlineObject", "fallbackProgressBar") groups=["ExcludeButtonSounds"]]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -59,7 +59,7 @@ outlineObject = NodePath("MarginContainer/TextureRect")
 fallbackOutlineObject = NodePath("MarginContainer/Panel")
 fallbackProgressBar = NodePath("MarginContainer/ProgressBar")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=2100896818]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 15
@@ -73,7 +73,7 @@ theme_override_constants/margin_top = -5
 theme_override_constants/margin_right = -5
 theme_override_constants/margin_bottom = -5
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer" unique_id=143818932]
 z_index = 1
 material = SubResource("ShaderMaterial_133ye")
 layout_mode = 2
@@ -83,14 +83,14 @@ expand_mode = 1
 script = ExtResource("4_f4dwi")
 syncControlSize = true
 
-[node name="Panel" type="Panel" parent="MarginContainer"]
+[node name="Panel" type="Panel" parent="MarginContainer" unique_id=927298452]
 visible = false
 z_index = 1
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_wikbw")
 
-[node name="ProgressBar" type="ProgressBar" parent="MarginContainer"]
+[node name="ProgressBar" type="ProgressBar" parent="MarginContainer" unique_id=1803193017]
 visible = false
 layout_mode = 2
 size_flags_vertical = 1

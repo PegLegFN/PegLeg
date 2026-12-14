@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dlcir857s2b7u"]
+[gd_scene format=3 uid="uid://dlcir857s2b7u"]
 
 [ext_resource type="PackedScene" uid="uid://crl5su2stqsku" path="res://Scenes/ContextComponents/basic_ctx.tscn" id="1_leuku"]
 [ext_resource type="Script" uid="uid://gxsn65poqm0f" path="res://Scripts/ContextMenu/Components/CopyCosmeticIconCtx.cs" id="2_leuku"]
@@ -13,15 +13,14 @@ shader_parameter/smoothness = 0.35
 shader_parameter/msdf = true
 shader_parameter/skipSDF = false
 
-[node name="CopyCosmeticIconCtx" node_paths=PackedStringArray("disabledPanel") instance=ExtResource("1_leuku")]
+[node name="CopyCosmeticIconCtx" unique_id=1199931631 instance=ExtResource("1_leuku")]
 script = ExtResource("2_leuku")
-disabledPanel = NodePath("Disabled")
 
-[node name="Icon" parent="MarginContainer/HBoxContainer/IconArea" index="0"]
+[node name="Icon" parent="MarginContainer/HBoxContainer/IconArea" parent_id_path=PackedInt32Array(16911845) index="0" unique_id=1417089072]
 material = SubResource("ShaderMaterial_wyyog")
 texture = ExtResource("4_2h4po")
 
-[node name="Label" parent="MarginContainer/HBoxContainer" index="1"]
+[node name="Label" parent="MarginContainer/HBoxContainer" parent_id_path=PackedInt32Array(650842185) index="1" unique_id=1106396072]
 text = "Copy Icon"
 
 [connection signal="pressed" from="TextureButton" to="." method="Copy"]
