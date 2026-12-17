@@ -474,6 +474,7 @@ public partial class HeroLoadoutSlotSelector : Control, IRecyclableElementProvid
 			var target = GetRecycleElement(index);
 			if (selectionTarget != target)
 			{
+				GD.Print($"Applying blueprint to {target.uuid}");
 				using var _ = LoadingOverlay.CreateToken();
 				await selectionTarget.profile.CopyLoadoutToItem(selectionTarget, target.uuid);
 				selectionTarget.profile.account.SetCustomNameForLoadoutSlot(target, selectionTarget.attributes?["displayName"]?.ToString());

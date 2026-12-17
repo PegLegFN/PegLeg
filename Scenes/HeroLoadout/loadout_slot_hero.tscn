@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://csgloybnhxnil"]
 
 [ext_resource type="Script" uid="uid://cn7n18bl0ayro" path="res://Scripts/UserInterface/ListEntries/GameItem/HeroEntry.cs" id="1_vhc4q"]
-[ext_resource type="Material" uid="uid://cwag018nxlpqn" path="res://Shaders/Materials/ShadowImageMat.tres" id="1_xsoch"]
 [ext_resource type="Script" uid="uid://cdjdgbb3ere1f" path="res://Scripts/Config/ConfigToggleHook.cs" id="2_4fndh"]
 [ext_resource type="Script" uid="uid://dfnqrcwtrgxw3" path="res://Scripts/UserInterface/ListEntries/HeroAbilityEntry.cs" id="2_a8kop"]
 [ext_resource type="Texture2D" uid="uid://4gudg1raxie8" path="res://Images/AspectRatios/1x1Aspect.png" id="2_j1pml"]
@@ -22,11 +21,12 @@ shader_parameter/ApplyCornersToFit = false
 shader_parameter/CornerRadius = 2.0
 shader_parameter/ClipOOB = false
 
-[node name="LoadoutSlotHero" type="MarginContainer" unique_id=2118263375 node_paths=PackedStringArray("heroAbilityEntries")]
+[node name="LoadoutSlotHero" type="MarginContainer" unique_id=2118263375 node_paths=PackedStringArray("heroAbilityEntries", "heroPerkEntry")]
 offset_right = 32.0
 offset_bottom = 32.0
 script = ExtResource("1_vhc4q")
 heroAbilityEntries = []
+heroPerkEntry = NodePath("PerkEntry")
 useHeroPerkDescription = true
 defaultClearIconToNull = true
 
@@ -50,7 +50,6 @@ defaultClearIconToNull = true
 
 [node name="PerkIcon" type="TextureRect" parent="." unique_id=869305010]
 visible = false
-material = ExtResource("1_xsoch")
 layout_mode = 2
 texture = ExtResource("2_xwwiy")
 expand_mode = 1

@@ -724,7 +724,6 @@ public partial class GameAccount
 			onProgress?.Invoke(curProgress, successProgress);
 			offer.NotifyChanged();
 			results.Add(result);
-			offer.NotifyChanged();
 			if (ct.IsCancellationRequested)
 			{
 				GD.Print("cancelled");
@@ -1506,8 +1505,8 @@ public partial class GameAccount
 		{
 			return new()
 			{
-				displayTemplate = defenderTemplate.TemplateId,
-				defenderType = defenderTemplate.SubType
+				displayTemplate = defenderTemplate?.TemplateId,
+				defenderType = defenderTemplate?.SubType
 			};
 		}
 

@@ -234,6 +234,11 @@ public partial class GameItemViewer : ModalWindow
 	{
 		itemChoiceParent.Visible = false;
 		prevButtonLayout.Visible = false;
+		currentOfferEntry.Visible = false;
+		currentOfferEntry.ClearOffer();
+		currentOffer = null;
+		defenderEquipmentEntry.Visible = false;
+
 		if (currentItem is not null && newItem != currentItem)
 		{
 			if (itemHistory.Contains(newItem))
@@ -249,10 +254,6 @@ public partial class GameItemViewer : ModalWindow
 		}
 		currentItem = newItem;
 		SetWindowOpen(true);
-		currentOfferEntry.Visible = false;
-		currentOfferEntry.ClearOffer();
-		currentOffer = null;
-		defenderEquipmentEntry.Visible = false;
 
 		if (!preserveUnseen && newItem.profile?.account.isOwned == true && newItem.profile.profileId == "campaign")
 			newItem.MarkItemSeen();
@@ -284,11 +285,14 @@ public partial class GameItemViewer : ModalWindow
 
 	public async void ShowOffer(GameOffer offer)
 	{
+		prevButtonLayout.Visible = false;
+		prevButtonEntry.ClearItem();
+		itemHistory.Clear();
 		upgrader.Visible = false;
-		//displayUUID.Visible = false;
 		itemChoiceParent.Visible = false;
 		defenderEquipmentEntry.Visible = false;
 		cardPackOpenPanel?.Visible = false;
+
 		currentOffer = offer;
 		currentItem = currentOffer.itemGrants[0];
 		SetDisplayItem(currentItem);

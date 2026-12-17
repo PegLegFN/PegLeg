@@ -302,7 +302,7 @@ public partial class SpriteLibraryInterface : Control
 			.ThenBy(s => s.template?["Parent"]?.ToString())
 			.ThenBy(s =>
 			{
-				var augs = s.template?["Augments"]?.AsArray();
+				var augs = s.template?["Augments"]?.AsArray() ?? [];
 				return augs.Count > 1 ? augs[1].ToString() : "";
 			})
 		];

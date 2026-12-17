@@ -12,8 +12,8 @@ public partial class Bootstrap : Node
 {
 	public const string processLockPath = "user://pid";
 	const string pipeName = "PegLegPipe";
-	const int majorPackageVersion = 4;
-	const int minorPackageVersion = 1;
+	const int majorPackageVersion = 5;
+	const int minorPackageVersion = 0;
 
 	public static event Action OnBootComplete;
 
@@ -387,6 +387,7 @@ public partial class Bootstrap : Node
 			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:DAv2_Bundle_Featured_Wheel_EvilOrnament01", "preview_image"));
 			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_387_f_golf", "store_image", [1], "2048x2048"));
 			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_387_f_golf", "store_image", [1], "2048x2048"));
+			PrintCosmo(CosmoRequests.GetItemIcon("MagpieEntitlementReward:magpiereward_snowman_sprite"));
 			PrintCosmo(CosmoRequests.GetItemPreview("AthenaCharacter:character_glamclaws"));
 			PrintCosmo(CosmoRequests.GetItemPreview("AthenaCharacter:character_loosecreep"));
 			PrintCosmo(CosmoRequests.GetImageData("AthenaCharacter:character_humorshale_teak", "preview_image"));

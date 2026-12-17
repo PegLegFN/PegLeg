@@ -318,40 +318,22 @@ public class GameProfile
 
 		if (account is null)
 			return;
-		//this may not work with low level accounts
-		//await account.profileOperationSemaphore.WaitAsync();
-		try
-		{
-			var targetLoadout = GetItem(destinationLoadoutId);
-			await Task.WhenAll(
-				CopyHero(sourceLoadout, targetLoadout, "commanderslot"),
-				CopyTeamPerk(sourceLoadout, targetLoadout),
-				CopyHero(sourceLoadout, targetLoadout, "followerslot1"),
-				CopyHero(sourceLoadout, targetLoadout, "followerslot2"),
-				CopyHero(sourceLoadout, targetLoadout, "followerslot3"),
-				CopyHero(sourceLoadout, targetLoadout, "followerslot4"),
-				CopyHero(sourceLoadout, targetLoadout, "followerslot5"),
-				CopyGadget(sourceLoadout, targetLoadout, 0),
-				CopyGadget(sourceLoadout, targetLoadout, 1)
-			);
-			//foreach (var att in sourceLoadout.attributes)
-			//{
-			//    targetLoadout.attributes[att.Key] = att.Value.DeepClone();
-			//}
-			//var keys = targetLoadout.attributes.Select(kvp => kvp.Key).ToArray();
-			//foreach (var att in keys)
-			//{
-			//    if (!sourceLoadout.attributes.ContainsKey(att))
-			//        targetLoadout.attributes.Remove(att);
-			//}
-			//targetLoadout.NotifyChanged();
-			//OnItemUpdated?.Invoke(targetLoadout);
-		}
-		finally
-		{
-			//account.profileOperationSemaphore.Release();
-		}
-		//await Query(true, true);
+		//this may not work with low level accounts. todo: validate slots are unlocked before copying
+		var targetLoadout = GetItem(destinationLoadoutId);
+		await Task.WhenAll(
+			CopyHero(sourceLoadout, targetLoadout, "commanderslot"),
+			CopyTeamPerk(sourceLoadout, targetLoadout),
+			CopyHero(sourceLoadout, targetLoadout, "followerslot1"),
+			CopyHero(sourceLoadout, targetLoadout, "followerslot2"),
+			CopyHero(sourceLoadout, targetLoadout, "followerslot3"),
+			CopyHero(sourceLoadout, targetLoadout, "followerslot4"),
+			CopyHero(sourceLoadout, targetLoadout, "followerslot5"),
+			CopyGadget(sourceLoadout, targetLoadout, 0),
+			CopyGadget(sourceLoadout, targetLoadout, 1),
+			CopyDefender(sourceLoadout, targetLoadout, "defenderslot1"),
+			CopyDefender(sourceLoadout, targetLoadout, "defenderslot2"),
+			CopyDefender(sourceLoadout, targetLoadout, "defenderslot3")
+		);
 	}
 
 	private async Task CopyHero(GameItem sourceLoadout, GameItem destLoadout, string slotName)
@@ -396,6 +378,20 @@ public class GameProfile
             "gadgetId": "{{gadgetId}}",
             "loadoutId": "{{destLoadout.uuid}}",
             "slotIndex": {{slotIdx}}
+        }
+        """);
+	}
+
+	private async Task CopyDefender(GameItem sourceLoadout, GameItem destLoadout, string slotName)
+	{
+		string did = sourceLoadout.attributes["crew_members"][slotName]?.ToString();
+		if (did == destLoadout.attributes["crew_members"][slotName]?.ToString())
+			return;
+		await PerformOperation("AssignDefenderToLoadout", $$"""
+        {
+            "defenderId": "{{did}}",
+            "loadoutId": "{{destLoadout.uuid}}",
+            "slotName": "{{slotName}}"
         }
         """);
 	}

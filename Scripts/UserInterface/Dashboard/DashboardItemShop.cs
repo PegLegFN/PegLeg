@@ -60,14 +60,14 @@ public partial class DashboardItemShop : Control
 			.FirstOrDefault() ??
 			offers.FirstOrDefault(o => o.itemGrants.FirstOrDefault()?.templateId == "AccountResource:reagent_alteration_upgrade_sr") ??
 			offers.FirstOrDefault(o => o.itemGrants.FirstOrDefault()?.templateId == "AccountResource:reagent_alteration_upgrade_vr");
-		var topSchematic = offers
-			.Where(o => o.itemGrants.FirstOrDefault()?.templateId.StartsWith("Schematic") == true)
+		var topHeroOrSchematic = offers
+			.Where(o => o.itemGrants.FirstOrDefault()?.templateId is string tid && (tid.StartsWith("Schematic") || tid.StartsWith("Hero")))
 			.OrderByDescending(o => o.SortPriority)
 			.FirstOrDefault();
 		offerEntries[0].SetOffer(boostedAccountResource).StartTask();
 		offerEntries[0].Visible = boostedAccountResource is not null;
-		offerEntries[1].SetOffer(topSchematic).StartTask();
-		offerEntries[1].Visible = topSchematic is not null;
+		offerEntries[1].SetOffer(topHeroOrSchematic).StartTask();
+		offerEntries[1].Visible = topHeroOrSchematic is not null;
 	}
 
 	void SetEventItems(GameOffer[] offers)

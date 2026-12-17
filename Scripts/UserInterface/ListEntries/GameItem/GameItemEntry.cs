@@ -388,7 +388,7 @@ public partial class GameItemEntry : Control, IRecyclableEntry, IListEntry<GameI
 			amountText = $"{amountText} x{rewardStack}";
 		bool amountNeeded = amountText != "";
 
-		string name = displayItem.template?.ItemName ?? displayItem.templateId?.Split(":")[1];
+		string name = displayItem.customData["customName"]?.ToString() ?? displayItem.template?.ItemName ?? displayItem.templateId?.Split(":")[1];
 		string displayType = displayItem.template?.Type;
 
 		if (displayItem.template?.Rarity is string rarity && name.StartsWith(rarity))
@@ -680,7 +680,7 @@ public partial class GameItemEntry : Control, IRecyclableEntry, IListEntry<GameI
 		}
 
 		var tooltip = CustomTooltip.GenerateSimpleTooltip(
-			displayItem.template?.ItemName ?? displayItem.templateId?.Split(":")[1],
+			displayItem.customData["customName"]?.ToString() ?? displayItem.template?.ItemName ?? displayItem.templateId?.Split(":")[1],
 			tooltipAmount,
 			[.. tooltipDescriptions],
 			(displayItem.template?.RarityColor ?? missingRarityColor).ToHtml(),

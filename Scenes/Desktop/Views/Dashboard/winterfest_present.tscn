@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://b34p7j668pb5t"]
+
+[ext_resource type="PackedScene" uid="uid://xvc01jygcwse" path="res://Scenes/responsive_button_area.tscn" id="1_1uplj"]
+[ext_resource type="Texture2D" uid="uid://cs2v3mt4il1o2" path="res://Images/InterfaceIcons/BanjoPlaceholders/T-Soldier-HID-Commando-GunTough-R-T01-L.png" id="2_p65v4"]
+[ext_resource type="Material" uid="uid://cwag018nxlpqn" path="res://Shaders/Materials/ShadowImageMat.tres" id="3_rdsrt"]
+[ext_resource type="Texture2D" uid="uid://0dsm5rygx6qr" path="res://Images/InterfaceIcons/FNIconLib/T_UI_IconLibrary_checkmark_64.png" id="4_uco1p"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3uu1j"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vh4oe"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+expand_margin_left = 2.0
+expand_margin_right = 2.0
+
+[node name="WinterfestPresent" type="MarginContainer" unique_id=733889203]
+custom_minimum_size = Vector2(95, 50)
+
+[node name="Responsive Button Area" parent="." unique_id=1644584920 instance=ExtResource("1_1uplj")]
+layout_mode = 2
+
+[node name="Present" type="PanelContainer" parent="Responsive Button Area" unique_id=1440087648]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_3uu1j")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Responsive Button Area/Present" unique_id=1692554424]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Lid" type="Panel" parent="Responsive Button Area/Present/VBoxContainer" unique_id=910212054]
+self_modulate = Color(0.52, 0.52, 0.52, 1)
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_vh4oe")
+
+[node name="Wrap" type="Control" parent="Responsive Button Area/Present" unique_id=1486705125]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ColorRect" type="ColorRect" parent="Responsive Button Area/Present/Wrap" unique_id=1082307031]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 0
+offset_left = 42.0
+offset_right = 52.0
+offset_bottom = 50.0
+size_flags_horizontal = 4
+mouse_filter = 1
+color = Color(0.67, 0.67, 0.67, 1)
+
+[node name="ColorRect2" type="ColorRect" parent="Responsive Button Area/Present/Wrap" unique_id=287643522]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 0
+offset_top = 20.0
+offset_right = 95.0
+offset_bottom = 30.0
+size_flags_vertical = 4
+mouse_filter = 1
+color = Color(0.67, 0.67, 0.67, 1)
+
+[node name="Rewards" type="HBoxContainer" parent="Responsive Button Area" unique_id=2010694711]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -47.5
+offset_top = -39.0
+offset_right = 47.5
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 3
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Responsive Button Area/Rewards" unique_id=1474299567]
+layout_mode = 2
+texture = ExtResource("2_p65v4")
+expand_mode = 3
+
+[node name="TextureRect2" type="TextureRect" parent="Responsive Button Area/Rewards" unique_id=1643306108]
+layout_mode = 2
+texture = ExtResource("2_p65v4")
+expand_mode = 3
+
+[node name="TextureRect" type="TextureRect" parent="Responsive Button Area" unique_id=488405588]
+modulate = Color(0, 1, 0.07331419, 1)
+material = ExtResource("3_rdsrt")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_uco1p")
+expand_mode = 1

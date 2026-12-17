@@ -1,7 +1,6 @@
 ﻿
 using Godot;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -30,10 +29,12 @@ public static class WebHelpers
 			{
 				Timeout = TimeSpan.FromSeconds(10),
 			};
-			plClient.DefaultRequestHeaders.Add("User-Agent", $"PegLeg/PegLeg-{AppConfig.PegLegVersion}");
+			plClient.DefaultRequestHeaders.Add("User-Agent", UserAgent);
 			return plClient;
 		}
 	}
+
+	public static string UserAgent => field ??= $"PegLeg/PegLeg-{AppConfig.PegLegVersion}";
 
 	public class BoundHttpsRequestMessage : HttpRequestMessage
 	{
@@ -83,6 +84,13 @@ public static class WebHelpers
 	public static T SetAuthorisation<T>(this T msg, AuthenticationHeaderValue auth) where T : HttpRequestMessage
 	{
 		msg.Headers.Authorization = auth;
+		return msg;
+	}
+
+	public static T SetClient<T>(this T msg, HttpClient client = null) where T : BoundHttpsRequestMessage
+	{
+		client ??= PLClient;
+		msg.BoundClient = client;
 		return msg;
 	}
 

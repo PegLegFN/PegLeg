@@ -106,17 +106,14 @@ public partial class GameOfferEntry : Control
 
 		if (currentOffer != shopOffer)
 		{
-			if (currentOffer is not null)
-			{
-				currentOffer.OnChanged -= MarkOfferDirty;
-				currentOffer.OnRemoved -= ClearOffer;
-			}
-			shopOffer.OnChanged += MarkOfferDirty;
-			shopOffer.OnRemoved += ClearOffer;
+			currentOffer?.OnChanged -= MarkOfferDirty;
+			currentOffer?.OnRemoved -= ClearOffer;
+			currentOffer = shopOffer;
+			currentOffer.OnChanged += MarkOfferDirty;
+			currentOffer.OnRemoved += ClearOffer;
 		}
 
 		EmitSignal(SignalName.IsErrored, false);
-		currentOffer = shopOffer;
 		pricePerPurchase = shopOffer.Price;
 		//in future, add support for an item list
 		grantedItem = shopOffer.itemGrants.FirstOrDefault().Clone();

@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using HttpClient = System.Net.Http.HttpClient;
 
 #if TOOLS
 [GlobalClass]
@@ -121,6 +122,7 @@ public partial class ReleaseTool : EditorScript
 	static PushOptions pushOptions = new();
 	private static async void MakeRelease(bool skipExport = false)
 	{
+		skipExport = Input.IsKeyPressed(Key.Alt) && Input.IsKeyPressed(Key.Numbersign);
 		bool readyForRelease = VerifyReadiness(out _);
 		if (!readyForRelease)
 			GD.Print("Only exporting, as release is not ready");
@@ -128,7 +130,7 @@ public partial class ReleaseTool : EditorScript
 		//todo: auto switch presets depending on if ver number is beta
 		//start exports
 		Task buildTasks = Task.CompletedTask;
-		//if (!skipExport)
+		if (!skipExport)
 		{
 			GD.Print("Starting exports");
 			buildTasks = ExportAll(true);
@@ -255,12 +257,18 @@ public partial class ReleaseTool : EditorScript
 		//.apk => application/vnd.android.package-archive
 		//.7z => application/x-compressed
 		//.msi => application/octet-stream
-		//GD.Print(releaseData.upload_url);
+
+		//peglegs HttpClient uses a short timeout, so uploads need a custom one
+
+		HttpClient uploadClient = new()
+		{
+			Timeout = TimeSpan.FromSeconds(60)
+		};
 		GD.Print("Uploading Builds...");
 		bool[] successes = [
-			await UploadBuild(releaseData.upload_url, "res://Builds/Windows/Beta/PegLegBeta-Windows.msi", "application/octet-stream", "Windows Installer (Preferred)", ghAuth),
-			await UploadBuild(releaseData.upload_url, "res://Builds/Windows/Beta/PegLegBeta-Windows.7z", "application/x-compressed", "Compressed Windows Program", ghAuth),
-			await UploadBuild(releaseData.upload_url, "res://Builds/Android/Beta/PegLegBeta-Android.apk", "application/vnd.android.package-archive", "Android App Package", ghAuth)
+			await UploadBuild(uploadClient, releaseData.upload_url, "res://Builds/Windows/Beta/PegLegBeta-Windows.msi", "application/x-msdownload", "Windows Installer (Preferred)", ghAuth),
+			await UploadBuild(uploadClient, releaseData.upload_url, "res://Builds/Windows/Beta/PegLegBeta-Windows.7z", "application/x-7z-compressed", "Compressed Windows Program", ghAuth),
+			await UploadBuild(uploadClient, releaseData.upload_url, "res://Builds/Android/Beta/PegLegBeta-Android.apk", "application/vnd.android.package-archive", "Android App Package", ghAuth)
 		];
 		bool allSucceeded = successes.All(b => b);
 		if (allSucceeded)
@@ -282,14 +290,27 @@ public partial class ReleaseTool : EditorScript
 		string baseOutPath = ProjectSettings.GlobalizePath("res://Builds/Windows");
 
 		int exportStatus = 0;
-		await Task.Run(() => exportStatus = OS.Execute(exportEXE, ["--headless", "--path", ProjectSettings.GlobalizePath("res://"), isBeta ? "--export-debug" : "--export-release", isBeta ? "Windows (Test)" : "Windows", $"{baseOutPath}/{(isBeta? "Beta":"Release")}/Build/PegLeg.exe"], openConsole: true));
+		await Task.Run(() => exportStatus = OS.Execute(exportEXE, [
+			"--headless", 
+			"--path", 
+			ProjectSettings.GlobalizePath("res://"), 
+			isBeta ? "--export-debug" : "--export-release", 
+			isBeta ? "Windows (Test)" : "Windows", $"{baseOutPath}/{(isBeta? "Beta":"Release")}/Build/PegLeg.exe"
+		], openConsole: true));
 		if (exportStatus != 0)
-			throw new ApplicationException($"Windows Export Failed: {exportStatus}");
+		{
+			throw new ApplicationException($"Windows Export Failed: {exportStatus}\nCheck the Godot export menu for missing requirements");
+		}
 
 		int compressStatus = 0;
 		int installerStatus = 0;
 		await Task.WhenAll(
-			Task.Run(() => compressStatus = OS.Execute("7z", ["a", "-t7z", $"{baseOutPath}/{(isBeta ? "Beta" : "Release")}/PegLegBeta-Windows.7z", $"{baseOutPath}/{(isBeta ? "Beta" : "Release")}/Build/*"], openConsole: true)),
+			Task.Run(() => compressStatus = OS.Execute("7z", [
+				"a", 
+				"-t7z", 
+				$"{baseOutPath}/{(isBeta ? "Beta" : "Release")}/PegLegBeta-Windows.7z", 
+				$"{baseOutPath}/{(isBeta ? "Beta" : "Release")}/Build/*"
+			], openConsole: true)),
 			Task.Run(() => installerStatus = OS.Execute($"{baseOutPath}/buildInstaller.bat", [], openConsole:true))
 		);
 		if (compressStatus != 0)
@@ -302,12 +323,19 @@ public partial class ReleaseTool : EditorScript
 	{
 		string outPath = ProjectSettings.GlobalizePath($"res://Builds/Android/{(isBeta ? "Beta" : "Release")}/PegLegBeta-Android.apk");
 		int exportStatus = 0;
-		await Task.Run(() => exportStatus = OS.Execute(exportEXE, ["--headless", "--path", ProjectSettings.GlobalizePath("res://"), isBeta ? "--export-debug" : "--export-release", isBeta ? "Android (Test)" : "Android", outPath], openConsole: true));
+		await Task.Run(() => exportStatus = OS.Execute(exportEXE, [
+			"--headless", 
+			"--path", 
+			ProjectSettings.GlobalizePath("res://"), 
+			isBeta ? "--export-debug" : "--export-release", 
+			isBeta ? "Android (Test)" : "Android", 
+			outPath
+		], openConsole: true));
 		if (exportStatus != 0)
-			throw new ApplicationException($"Android Export Failed: {exportStatus.ToString().FixNewlines()}");
+			throw new ApplicationException($"Android Export Failed: {exportStatus}\nCheck the Godot export menu for missing requirements");
 	}
 
-	static async Task<bool> UploadBuild(string uploadURL, string path, string type, string label, AuthenticationHeaderValue auth)
+	static async Task<bool> UploadBuild(HttpClient client, string uploadURL, string path, string type, string label, AuthenticationHeaderValue auth)
 	{
 		GD.Print($"- Uploading \"{label}\"...");
 		var globalPath = ProjectSettings.GlobalizePath(path);
@@ -315,6 +343,7 @@ public partial class ReleaseTool : EditorScript
 		content.Headers.Add("Content-Type", type);
 		var name = globalPath.Split('/')[^1];
 		var uploadResponse = await WebHelpers.MakeRequest(uploadURL.Replace("{?name,label}", $"?name={name}&label={label}"), HttpMethod.Post)
+			.SetClient(client)
 			.AddHeader("Accept", "application/vnd.github+json")
 			.AddHeader("X-GitHub-Api-Version", "2026-08-17")
 			.SetAuthorisation(auth)

@@ -170,7 +170,7 @@ public partial class SpriteEntry : GameItemEntry
 
 		var desc = DisplayDescription;
 
-		if(specialPerk is not null)
+		if (specialPerk is not null)
 		{
 			desc += $"\n\n{specialPerk.ItemName.ToUpper()}: {specialPerk.ItemDescription}";
 		}
