@@ -166,7 +166,7 @@ public partial class ResponsiveButton : BaseButton
 		holdTimer.Stop();
 		holdActive = true;
 		//GD.Print("Hold Pressed");
-		if (usePressSound)
+		if (usePressSound && !Disabled)
 			UISounds.PlaySound("ButtonHoldComplete");
 
 		target.Modulate = holdActivationColor;
@@ -177,7 +177,8 @@ public partial class ResponsiveButton : BaseButton
 		holdPressTween.TweenProperty(target, "modulate", Colors.White, holdTriggerTime);
 		holdPressTween.Finished += () => SetHoverState(false);
 
-		EmitSignal(SignalName.HoldPressed);
+		if (!Disabled)
+			EmitSignal(SignalName.HoldPressed);
 	}
 	private void OnHoldReleased()
 	{
@@ -188,6 +189,7 @@ public partial class ResponsiveButton : BaseButton
 	CancellationTokenSource hoverCT;
 	public async void SetHoverState(bool newHovered, bool playSounds = true)
 	{
+		newHovered &= !Disabled;
 		//cancel a previous hover state change
 		hoverCT?.Cancel();
 		hoverCT?.Dispose();

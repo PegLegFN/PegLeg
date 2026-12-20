@@ -11,5 +11,5 @@ void fragment() {
 	float noise = COLOR.r;
 	COLOR.rgb = vec3(mix(0.5,0.95,UV.y));
 	COLOR.a = (UV.y-noise)*10.0;
-	COLOR.a *= cornerMask(UV,8,ControlSize);
+	COLOR.a *= cornerMask(UV,3,ControlSize);
 }

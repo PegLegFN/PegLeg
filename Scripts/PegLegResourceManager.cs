@@ -246,6 +246,7 @@ public class PegLegResourceManager
 		"AccountResource",
 		"Alteration",
 		"Ammo",
+		"AthenaRewardGraph",
 		"CardPack",
 		"CampaignHeroLoadout",
 		"ConsumableAccountItem",
@@ -258,6 +259,8 @@ public class PegLegResourceManager
 		"HomebaseNode",
 		"Ingredient",
 		"MissionGen",
+		"MagpieReward",
+		"PersonalVehicle",
 		"PlayerAugment",
 		"Quest",
 		"Schematic",
@@ -269,7 +272,6 @@ public class PegLegResourceManager
 		"WorkerPortrait",
 		"WorldItem",
 		"ZoneTheme",
-		"PersonalVehicle",
 	];
 
 	static async Task LoadNamedItems()

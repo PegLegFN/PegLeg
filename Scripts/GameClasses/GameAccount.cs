@@ -297,6 +297,11 @@ public partial class GameAccount
 		progress?.Invoke("Fetching profiles");
 		await account.CheckLocalPinnedQuests();
 		await account.QueryAllProfiles();
+		if (!AppConfig.Get("advanced", "suspend_quests", false))
+		{
+			await account.ClientQuestLoginAthena();
+			await account.ClientQuestLoginCampaign();
+		}
 		progress?.Invoke("Checking calendar");
 		await account.CheckCalender();
 		progress?.Invoke("");

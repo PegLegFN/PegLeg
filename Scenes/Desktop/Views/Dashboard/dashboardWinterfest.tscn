@@ -3,10 +3,16 @@
 [ext_resource type="Texture2D" uid="uid://cir0axuy4xjte" path="res://Images/InterfaceIcons/T_OpenGlow.png" id="1_3uu1j"]
 [ext_resource type="Shader" uid="uid://uhfn1ppb4pax" path="res://Shaders/SnowPile.gdshader" id="1_aofcq"]
 [ext_resource type="Script" uid="uid://cf1wi6mkqvf8" path="res://Scripts/ShaderHook.cs" id="1_iydwj"]
+[ext_resource type="Script" uid="uid://2ow1lepwq3s5" path="res://Scripts/UserInterface/Dashboard/WinterfestPanel.cs" id="1_vh4oe"]
 [ext_resource type="Script" uid="uid://c265r53lioqoe" path="res://Scripts/CurrencyHighlight.cs" id="1_x1ii3"]
 [ext_resource type="Texture2D" uid="uid://dppkmddxb3lbb" path="res://Images/InterfaceIcons/T-T-Icon-BR-Gadget-Present.png" id="2_10a28"]
 [ext_resource type="PackedScene" uid="uid://c5j52ymk713sh" path="res://Scenes/UI/refresh_timer.tscn" id="3_iydwj"]
 [ext_resource type="PackedScene" uid="uid://b34p7j668pb5t" path="res://Scenes/Desktop/Views/Dashboard/winterfest_present.tscn" id="4_10a28"]
+
+[sub_resource type="Gradient" id="Gradient_kwbjw"]
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1)
+colors = PackedColorArray(1, 0.53, 0.53, 1, 0.9216666, 1, 0.53, 1, 0.5165301, 0.94, 0.46060002, 1, 0.39779997, 0.78, 0.70355994, 1, 0.57365, 0.3773, 0.77, 1, 1, 0.53, 0.53, 1)
+metadata/_snap_enabled = true
 
 [sub_resource type="Curve" id="Curve_3uu1j"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.1785124, 1), 0.0, 0.0, 0, 0, Vector2(0.7404959, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -70,12 +76,17 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="DashboardWinterfest" type="PanelContainer" unique_id=654609388]
+[node name="DashboardWinterfest" type="PanelContainer" unique_id=654609388 node_paths=PackedStringArray("keyCurrency", "timer", "gifts")]
 custom_minimum_size = Vector2(520, 200)
 offset_right = 520.0
 offset_bottom = 208.0
 mouse_filter = 1
 theme_type_variation = &"Panel3PadB"
+script = ExtResource("1_vh4oe")
+keyCurrency = NodePath("VBoxContainer/HBoxContainer/ActiveCurrency")
+timer = NodePath("VBoxContainer/HBoxContainer/RefreshTimer")
+giftGradient = SubResource("Gradient_kwbjw")
+gifts = [NodePath("VBoxContainer/GridContainer/WinterfestPresent"), NodePath("VBoxContainer/GridContainer/WinterfestPresent2"), NodePath("VBoxContainer/GridContainer/WinterfestPresent3"), NodePath("VBoxContainer/GridContainer/WinterfestPresent4"), NodePath("VBoxContainer/GridContainer/WinterfestPresent5"), NodePath("VBoxContainer/GridContainer/WinterfestPresent6"), NodePath("VBoxContainer/GridContainer/WinterfestPresent7"), NodePath("VBoxContainer/GridContainer/WinterfestPresent8"), NodePath("VBoxContainer/GridContainer/WinterfestPresent9"), NodePath("VBoxContainer/GridContainer/WinterfestPresent10"), NodePath("VBoxContainer/GridContainer/WinterfestPresent11"), NodePath("VBoxContainer/GridContainer/WinterfestPresent12"), NodePath("VBoxContainer/GridContainer/WinterfestPresent13"), NodePath("VBoxContainer/GridContainer/WinterfestPresent14"), NodePath("VBoxContainer/GridContainer/WinterfestPresent15")]
 
 [node name="SnowOrigin" type="Control" parent="." unique_id=752329110]
 layout_mode = 2
@@ -88,6 +99,7 @@ texture = ExtResource("1_3uu1j")
 lifetime = 11.0
 preprocess = 11.0
 fixed_fps = 10
+local_coords = true
 process_material = SubResource("ParticleProcessMaterial_vh4oe")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1845526600]
@@ -123,7 +135,8 @@ text = "Winterfest Presents"
 layout_mode = 2
 size_flags_horizontal = 8
 script = ExtResource("1_x1ii3")
-fixedCurrencyType = "AccountResource:eventcurrency_scaling"
+fixedCurrencyType = "Nope"
+targetProfile = "athena"
 compactifyAmount = true
 showSingleItemAmount = true
 
@@ -215,6 +228,10 @@ layout_mode = 2
 
 [node name="WinterfestPresent14" parent="VBoxContainer/GridContainer" unique_id=1524150149 instance=ExtResource("4_10a28")]
 layout_mode = 2
+
+[node name="WinterfestPresent15" parent="VBoxContainer/GridContainer" unique_id=1362841536 node_paths=PackedStringArray("rewardEntries") instance=ExtResource("4_10a28")]
+layout_mode = 2
+rewardEntries = [NodePath("../WinterfestPresent14/Responsive Button Area/Rewards/Reward"), NodePath("../WinterfestPresent14/Responsive Button Area/Rewards/Reward2")]
 
 [connection signal="AmountChanged" from="VBoxContainer/HBoxContainer/ActiveCurrency" to="VBoxContainer/HBoxContainer/ActiveCurrency/MarginContainer/HBoxContainer/AmountText" method="set_text"]
 [connection signal="TooltipChanged" from="VBoxContainer/HBoxContainer/ActiveCurrency" to="VBoxContainer/HBoxContainer/ActiveCurrency" method="set_tooltip_text"]

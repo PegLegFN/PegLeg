@@ -1,9 +1,19 @@
 [gd_scene format=3 uid="uid://b34p7j668pb5t"]
 
 [ext_resource type="PackedScene" uid="uid://xvc01jygcwse" path="res://Scenes/responsive_button_area.tscn" id="1_1uplj"]
+[ext_resource type="Script" uid="uid://cmq26q0fisl8k" path="res://Scripts/UserInterface/Dashboard/WinterfestGift.cs" id="1_ltnay"]
 [ext_resource type="Texture2D" uid="uid://cs2v3mt4il1o2" path="res://Images/InterfaceIcons/BanjoPlaceholders/T-Soldier-HID-Commando-GunTough-R-T01-L.png" id="2_p65v4"]
 [ext_resource type="Material" uid="uid://cwag018nxlpqn" path="res://Shaders/Materials/ShadowImageMat.tres" id="3_rdsrt"]
+[ext_resource type="Script" uid="uid://yvqowfy4y5pf" path="res://Scripts/UserInterface/ListEntries/GameItem/CosmeticEntry.cs" id="3_uco1p"]
 [ext_resource type="Texture2D" uid="uid://0dsm5rygx6qr" path="res://Images/InterfaceIcons/FNIconLib/T_UI_IconLibrary_checkmark_64.png" id="4_uco1p"]
+[ext_resource type="Texture2D" uid="uid://3bfqnd6es2lp" path="res://Images/InterfaceIcons/WinterfestFallbacks/T_Sprays_Spray_S44_Winterfest.png" id="5_1ltuy"]
+[ext_resource type="Texture2D" uid="uid://dmapv53h6mj02" path="res://Images/InterfaceIcons/WinterfestFallbacks/T_Sprays_Spray_S44_Winterfest2.png" id="6_hdxsn"]
+[ext_resource type="AudioStream" uid="uid://j3d162ng2wot" path="res://Audio/SFX/LlamaSounds/Open/SupplyDrop_Llama_Interact_Open.ogg" id="6_mcgkj"]
+[ext_resource type="Texture2D" uid="uid://b7xndv3hrkxn6" path="res://Images/InterfaceIcons/T-Icon-Lock-64.png" id="7_nenb5"]
+[ext_resource type="Texture2D" uid="uid://cj4bb145q30xo" path="res://Images/InterfaceIcons/WinterfestFallbacks/T_Sprays_Spray_S44_Winterfest3.png" id="7_ocqs5"]
+[ext_resource type="Texture2D" uid="uid://7eh1ltjof8kk" path="res://Images/InterfaceIcons/WinterfestFallbacks/T_Wraps_GreenLobster.png" id="8_ft5ox"]
+[ext_resource type="Texture2D" uid="uid://cp6kyvstbot87" path="res://Images/InterfaceIcons/WinterfestFallbacks/sid_placeholder_1025.jpg" id="9_40imp"]
+[ext_resource type="Texture2D" uid="uid://jtmqpt8oeg5g" path="res://Images/InterfaceIcons/WinterfestFallbacks/Emoticon_S44_Winterfest.png" id="9_hdxsn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3uu1j"]
 bg_color = Color(1, 1, 1, 1)
@@ -21,13 +31,92 @@ corner_radius_bottom_left = 2
 expand_margin_left = 2.0
 expand_margin_right = 2.0
 
-[node name="WinterfestPresent" type="MarginContainer" unique_id=733889203]
-custom_minimum_size = Vector2(95, 50)
+[sub_resource type="Gradient" id="Gradient_rdsrt"]
+offsets = PackedFloat32Array(0.8391039, 1)
+colors = PackedColorArray(1, 0.51, 0.51, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_uco1p"]
+gradient = SubResource("Gradient_rdsrt")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+metadata/_snap_enabled = true
+
+[sub_resource type="Curve" id="Curve_mcgkj"]
+_data = [Vector2(0.5243129, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_mcgkj"]
+curve = SubResource("Curve_mcgkj")
+
+[sub_resource type="Curve" id="Curve_ltnay"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ltnay"]
+curve = SubResource("Curve_ltnay")
+
+[sub_resource type="Curve" id="Curve_uco1p"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.20084566, 0.62371135), 1.0362117, 1.0362117, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_rdsrt"]
+curve = SubResource("Curve_uco1p")
+
+[sub_resource type="Curve" id="Curve_nenb5"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5051546, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_uhqm0"]
+curve = SubResource("Curve_nenb5")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mcgkj"]
+lifetime_randomness = 0.5
+particle_flag_disable_z = true
+emission_shape_offset = Vector3(0, 5, 0)
+emission_shape = 3
+emission_box_extents = Vector3(40, 0, 0)
+angle_min = -590.0
+angle_max = 404.90002
+angle_curve = SubResource("CurveTexture_ltnay")
+direction = Vector3(0, -1, 0)
+spread = 35.0
+initial_velocity_min = 100.0
+initial_velocity_max = 200.0
+gravity = Vector3(0, 294, 0)
+scale_min = 0.14999999
+scale_max = 0.19999999
+scale_curve = SubResource("CurveTexture_rdsrt")
+alpha_curve = SubResource("CurveTexture_mcgkj")
+hue_variation_min = -2.2351742e-08
+hue_variation_max = 0.99999994
+turbulence_enabled = true
+turbulence_noise_scale = 1.0
+turbulence_influence_over_life = SubResource("CurveTexture_uhqm0")
+
+[node name="WinterfestPresent" type="MarginContainer" unique_id=733889203 node_paths=PackedStringArray("rewardEntries", "tintRoot", "giftLid", "claimIcon", "claimSound", "lockIcon", "lockLabel", "button", "claimParticles")]
+custom_minimum_size = Vector2(96, 50)
+script = ExtResource("1_ltnay")
+rewardEntries = [NodePath("Responsive Button Area/Rewards/Reward"), NodePath("Responsive Button Area/Rewards/Reward2")]
+tintRoot = NodePath("Responsive Button Area/Present")
+giftLid = NodePath("Responsive Button Area/Present/Lid")
+claimIcon = NodePath("Responsive Button Area/Claimed")
+claimSound = NodePath("Claim")
+lockIcon = NodePath("Responsive Button Area/Locked")
+lockLabel = NodePath("Responsive Button Area/Locked/Label")
+button = NodePath("Responsive Button Area")
+claimParticles = NodePath("Responsive Button Area/ParticleSource/GPUParticles2D")
 
 [node name="Responsive Button Area" parent="." unique_id=1644584920 instance=ExtResource("1_1uplj")]
+z_index = 1
 layout_mode = 2
+useHold = true
+usePressSound = false
 
 [node name="Present" type="PanelContainer" parent="Responsive Button Area" unique_id=1440087648]
+z_index = -1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,42 +126,67 @@ grow_vertical = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_3uu1j")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Responsive Button Area/Present" unique_id=1692554424]
-layout_mode = 2
-theme_override_constants/separation = 1
-
-[node name="Lid" type="Panel" parent="Responsive Button Area/Present/VBoxContainer" unique_id=910212054]
-self_modulate = Color(0.52, 0.52, 0.52, 1)
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_vh4oe")
-
 [node name="Wrap" type="Control" parent="Responsive Button Area/Present" unique_id=1486705125]
 layout_mode = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="Responsive Button Area/Present/Wrap" unique_id=1082307031]
 custom_minimum_size = Vector2(10, 10)
-layout_mode = 0
-offset_left = 42.0
-offset_right = 52.0
-offset_bottom = 50.0
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -5.0
+offset_right = 5.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_horizontal = 4
 mouse_filter = 1
 color = Color(0.67, 0.67, 0.67, 1)
 
 [node name="ColorRect2" type="ColorRect" parent="Responsive Button Area/Present/Wrap" unique_id=287643522]
 custom_minimum_size = Vector2(10, 10)
-layout_mode = 0
-offset_top = 20.0
-offset_right = 95.0
-offset_bottom = 30.0
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -5.0
+offset_bottom = 5.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_vertical = 4
 mouse_filter = 1
 color = Color(0.67, 0.67, 0.67, 1)
 
+[node name="Lid" type="Panel" parent="Responsive Button Area/Present" unique_id=910212054]
+self_modulate = Color(0.52, 0.52, 0.52, 1)
+z_index = 1
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_vertical = 0
+offset_transform_enabled = true
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_vh4oe")
+
+[node name="ColorRect" type="ColorRect" parent="Responsive Button Area/Present/Lid" unique_id=753015691]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -4.5
+offset_right = 4.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+color = Color(0.67058825, 0.67058825, 0.67058825, 1)
+
 [node name="Rewards" type="HBoxContainer" parent="Responsive Button Area" unique_id=2010694711]
+z_index = -1
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -87,30 +201,98 @@ grow_vertical = 0
 size_flags_vertical = 3
 alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="Responsive Button Area/Rewards" unique_id=1474299567]
+[node name="Reward" type="TextureRect" parent="Responsive Button Area/Rewards" unique_id=1474299567]
 layout_mode = 2
 texture = ExtResource("2_p65v4")
 expand_mode = 3
+script = ExtResource("3_uco1p")
+scuffedCosmeticFallback = Dictionary[String, Texture2D]({
+"AthenaEmoji:emoticon_s44winterfest": ExtResource("9_hdxsn"),
+"AthenaItemWrapDefinition:wrap_greenlobster": ExtResource("8_ft5ox"),
+"AthenaSpray:spray_s44winterfest": ExtResource("5_1ltuy"),
+"AthenaSpray:spray_s44winterfest2": ExtResource("6_hdxsn"),
+"AthenaSpray:spray_s44winterfest3": ExtResource("7_ocqs5"),
+"SparksSong:sid_placeholder_1025": ExtResource("9_40imp")
+})
 
-[node name="TextureRect2" type="TextureRect" parent="Responsive Button Area/Rewards" unique_id=1643306108]
+[node name="Reward2" type="TextureRect" parent="Responsive Button Area/Rewards" unique_id=175873175]
 layout_mode = 2
 texture = ExtResource("2_p65v4")
 expand_mode = 3
+script = ExtResource("3_uco1p")
+scuffedCosmeticFallback = Dictionary[String, Texture2D]({
+"AthenaEmoji:emoticon_s44winterfest": ExtResource("9_hdxsn"),
+"AthenaItemWrapDefinition:wrap_greenlobster": ExtResource("8_ft5ox"),
+"AthenaSpray:spray_s44winterfest": ExtResource("5_1ltuy"),
+"AthenaSpray:spray_s44winterfest2": ExtResource("6_hdxsn"),
+"AthenaSpray:spray_s44winterfest3": ExtResource("7_ocqs5"),
+"SparksSong:sid_placeholder_1025": ExtResource("9_40imp")
+})
 
-[node name="TextureRect" type="TextureRect" parent="Responsive Button Area" unique_id=488405588]
+[node name="Claimed" type="TextureRect" parent="Responsive Button Area" unique_id=488405588]
+visible = false
 modulate = Color(0, 1, 0.07331419, 1)
+z_index = -1
 material = ExtResource("3_rdsrt")
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_top = -20.0
 offset_right = 20.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
+grow_vertical = 0
 texture = ExtResource("4_uco1p")
 expand_mode = 1
+
+[node name="Locked" type="TextureRect" parent="Responsive Button Area" unique_id=1371704681]
+self_modulate = Color(0.42, 0.42, 0.42, 1)
+z_index = -1
+material = ExtResource("3_rdsrt")
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -20.0
+offset_right = 20.0
+grow_vertical = 0
+texture = ExtResource("7_nenb5")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="Responsive Button Area/Locked" unique_id=21449278]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 12
+text = "4"
+horizontal_alignment = 1
+
+[node name="ParticleSource" type="Control" parent="Responsive Button Area" unique_id=180342287]
+z_index = -1
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Responsive Button Area/ParticleSource" unique_id=817213600]
+z_index = 1
+emitting = false
+amount = 100
+texture = SubResource("GradientTexture2D_uco1p")
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.75
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_mcgkj")
+
+[node name="Claim" type="AudioStreamPlayer" parent="." unique_id=191073213]
+stream = ExtResource("6_mcgkj")
+max_polyphony = 5
+bus = &"SFX"
+
+[connection signal="HoldPressed" from="Responsive Button Area" to="." method="ClaimGift"]
+[connection signal="IconChanged" from="Responsive Button Area/Rewards/Reward" to="Responsive Button Area/Rewards/Reward" method="set_texture"]
+[connection signal="IconChanged" from="Responsive Button Area/Rewards/Reward2" to="Responsive Button Area/Rewards/Reward2" method="set_texture"]

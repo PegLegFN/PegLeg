@@ -219,6 +219,8 @@ public partial class CosmoRequests
 			return CatalogRequests.TryGetCosmeticTexture(uniqueName);
 		}
 
+		public void Print(string title = "Cosmo Test") => GD.PrintRich($"{title}: [url={url}]\"{uniqueName}\"[/url]");
+
 		static bool hasAlertedNotFound = false;
 
 		public async Task<Image> FetchImage(float resolutionScale = 1)

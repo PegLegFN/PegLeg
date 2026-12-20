@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using FileAccess = Godot.FileAccess;
 
 
@@ -112,11 +113,6 @@ public partial class Bootstrap : Node
 
 	static bool hasBooted = false;
 	static bool isFirstBoot = false;
-
-	static void PrintCosmo(CosmoRequests.CosmoImageData imageData)
-	{
-		GD.PrintRich($"Cosmo Test: [url={imageData.url}]\"{imageData.uniqueName}\"[/url]");
-	}
 
 	static void PrintDistinctIconCount(params string[] types)
 	{
@@ -382,20 +378,20 @@ public partial class Bootstrap : Node
 			//await CosmoRequests.LoadConfigOverride();
 
 #if GODOT_PC
-			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_shoes_runnernova", "store_image", [0], "2048x2048"));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_character_hammervice", "store_image", [0], "2048x2048"));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:DAv2_Bundle_Featured_Wheel_EvilOrnament01", "preview_image"));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_387_f_golf", "store_image", [1], "2048x2048"));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_387_f_golf", "store_image", [1], "2048x2048"));
-			PrintCosmo(CosmoRequests.GetItemIcon("MagpieEntitlementReward:magpiereward_snowman_sprite"));
-			PrintCosmo(CosmoRequests.GetItemPreview("AthenaCharacter:character_glamclaws"));
-			PrintCosmo(CosmoRequests.GetItemPreview("AthenaCharacter:character_loosecreep"));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaCharacter:character_humorshale_teak", "preview_image"));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaCharacter:character_humorshale_teak", "preview_image", [1, 0]));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaCharacter:character_humorshale_teak", "locker_preview_image", [1, 0]));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaCharacter:character_techtomato", "locker_preview_image"));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_817_m_dirtydocks", "preview_image", [1]));
-			PrintCosmo(CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:DAv2_Bundle_Featured_Wheel_EvilOrnament01", "store_image"));
+			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_shoes_runnernova", "store_image", [0], "2048x2048").Print();
+			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_character_hammervice", "store_image", [0], "2048x2048").Print();
+			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:DAv2_Bundle_Featured_Wheel_EvilOrnament01", "preview_image").Print();
+			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_387_f_golf", "store_image", [1], "2048x2048").Print();
+			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_387_f_golf", "store_image", [1], "2048x2048").Print();
+			CosmoRequests.GetItemIcon("MagpieEntitlementReward:magpiereward_snowman_sprite").Print();
+			CosmoRequests.GetItemPreview("AthenaCharacter:character_glamclaws").Print();
+			CosmoRequests.GetItemPreview("AthenaCharacter:character_loosecreep").Print();
+			CosmoRequests.GetImageData("AthenaCharacter:character_humorshale_teak", "preview_image").Print();
+			CosmoRequests.GetImageData("AthenaCharacter:character_humorshale_teak", "preview_image", [1, 0]).Print();
+			CosmoRequests.GetImageData("AthenaCharacter:character_humorshale_teak", "locker_preview_image", [1, 0]).Print();
+			CosmoRequests.GetImageData("AthenaCharacter:character_techtomato", "locker_preview_image").Print();
+			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_817_m_dirtydocks", "preview_image", [1]).Print();
+			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:DAv2_Bundle_Featured_Wheel_EvilOrnament01", "store_image").Print();
 #endif
 
 			//PrintDistinctIconCount("Hero", "Defender");
@@ -481,9 +477,20 @@ public partial class Bootstrap : Node
 			await GameStorefront.UpdateCatalog();
 			progressLabel.Text = "Updating XRay Llamas";
 			await GameAccount.ActiveAccount.GenerateXRayLlamaResults();
-			progressLabel.Text = "Updating quests";
-			await GameAccount.ActiveAccount.ClientQuestLoginCampaign();
-			await GameAccount.ActiveAccount.ClientQuestLoginAthena();
+			if (!AppConfig.Get("advanced", "suspend_quests", false))
+			{
+				progressLabel.Text = "Claiming Login items";
+				await GameAccount.ActiveAccount.ClientQuestLoginCampaign();
+				await GameAccount.ActiveAccount.ClientQuestLoginAthena();
+				if (AppConfig.Get("advanced", "bulk_quest_refresh", false))
+				{
+					await Task.WhenAll(GameAccount.OwnedAccounts.Except([GameAccount.ActiveAccount]).Select(async a =>
+					{
+						await a.ClientQuestLoginCampaign();
+						await a.ClientQuestLoginAthena();
+					}));
+				}
+			}
 		}
 
 		if (preloadTexturesTask is not null)

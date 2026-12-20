@@ -7,6 +7,8 @@ public partial class CurrencyHighlight : GameItemEntry
 	[Export]
 	string fixedCurrencyType;
 	[Export]
+	string targetProfile = "campaign";
+	[Export]
 	bool disable;
 
 	public override void _Ready()
@@ -44,20 +46,14 @@ public partial class CurrencyHighlight : GameItemEntry
 			return;
 		currentTemplate = currencyTemplate;
 
-		if (currencyTemplate is null)
+		Visible = currencyTemplate is not null;
+		if (!Visible)
 		{
 			ClearItem();
-			Visible = false;
 			return;
 		}
-		Visible = true;
 
-		if (currentItem?.template != currencyTemplate)
-			SetItem(currencyTemplate.CreateInstance(0));
-
-		var account = GameAccount.ActiveAccount;
-		var profileItem = (await account.GetProfile(FnProfileTypes.AccountItems).Query())?.GetFirstTemplateItem(currencyTemplate.TemplateId);
-
+		var profileItem = GameAccount.ActiveAccount.GetProfile(targetProfile).GetFirstTemplateItem(currencyTemplate.TemplateId);
 		SetItem(profileItem ?? currencyTemplate.CreateInstance(0));
 	}
 }

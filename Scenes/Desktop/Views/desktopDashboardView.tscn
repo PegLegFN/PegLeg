@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bx77yhl4rdcno" path="res://Scenes/Desktop/Views/MissionRewards/notableMissionRewardsPanel.tscn" id="1_k3a2q"]
 [ext_resource type="PackedScene" uid="uid://mocwxx3hkrl3" path="res://Scenes/Desktop/Views/MissionRewards/missionToDoListPanel.tscn" id="2_21lf2"]
 [ext_resource type="PackedScene" uid="uid://dwkncmg0uq77i" path="res://Scenes/Desktop/Views/MissionRewards/allMissionRewardsPanel.tscn" id="3_ury42"]
+[ext_resource type="PackedScene" uid="uid://coeyrf5ik4ln1" path="res://Scenes/Desktop/Views/Dashboard/dashboardWinterfest.tscn" id="5_61r2g"]
 [ext_resource type="PackedScene" uid="uid://bytcic4qvijqc" path="res://Scenes/Desktop/Views/Dashboard/dashboardPowerHourAlert.tscn" id="6_ury42"]
 [ext_resource type="PackedScene" uid="uid://cjo0qsieb4y21" path="res://Scenes/Desktop/Views/Dashboard/dashboardAlertSummary.tscn" id="6_xee71"]
 [ext_resource type="Script" uid="uid://dacb4bdswtpwm" path="res://Scripts/Config/ConfigFoldoutHook.cs" id="7_8j6oq"]
@@ -28,6 +29,16 @@
 [ext_resource type="PackedScene" uid="uid://bcnf5m1xdyb7r" path="res://Scenes/SharedImageGenerators/shareable_alert_summary.tscn" id="52_q8xc3"]
 [ext_resource type="PackedScene" uid="uid://cschg8vgh0q5i" path="res://Scenes/SharedImageGenerators/shareable_llama_summary.tscn" id="53_pll84"]
 [ext_resource type="PackedScene" uid="uid://co461hhd3r2sk" path="res://Scenes/SharedImageGenerators/shareable_xp_summary.tscn" id="54_6ftts"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_61r2g"]
+bg_color = Color(0.101961, 0.101961, 0.101961, 1)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3019608, 0.3019608, 0.3019608, 1)
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_21lf2"]
 shader = ExtResource("16_k3a2q")
@@ -114,6 +125,16 @@ size_flags_vertical = 0
 [node name="DashboardLlamaShop" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer/160_Llamas" unique_id=1829206076 instance=ExtResource("9_db4i7")]
 layout_mode = 2
 size_flags_vertical = 0
+
+[node name="Winterfest" type="FoldableContainer" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer" unique_id=1500453944]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_61r2g")
+title = "Winterfest Presents"
+title_alignment = 1
+
+[node name="DashboardWinterfest" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer/Winterfest" unique_id=654609388 instance=ExtResource("5_61r2g")]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="Shops" type="FoldableContainer" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer" unique_id=475068518]
 layout_mode = 2

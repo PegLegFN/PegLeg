@@ -1,4 +1,5 @@
 using Godot;
+using LibGit2Sharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,47 +43,6 @@ public partial class UpdateChecker : Control
 			possibleLatestRelease = null;
 			var currentVer = AppConfig.PegLegVersion;
 
-			if (OS.HasFeature("editor"))
-			{
-				currentVer = currentVer with { patch = currentVer.patch - 2 };
-				GD.Print($"For testing purposes, the updater considers itself as {currentVer}");
-				//failMsg.Text = "Auto updates disabled in editor builds.";
-				//return;
-			}
-
-			//         using (var verFile = FileAccess.Open(Helpers.GlobalisePath("res://v.txt"), FileAccess.ModeFlags.Read))
-			//{
-			//	if(verFile is null || verFile.GetError() != Error.Ok)
-			//	{
-			//		failMsg.Text = "Failed to read current version.";
-			//		return;
-			//	}
-			//	if(!GithubHelper.ReleaseVersion.Parse(verFile.GetAsText(), out currentVer))
-			//             {
-			//                 failMsg.Text = "Failed to parse current version.";
-			//                 return;
-			//             }
-			//}
-
-			//if (true)
-			//{
-			//    string[] verData = ProjectSettings.GetSetting("application/config/version").AsString().Split(".");
-			//    if (verData.Length == 3)
-			//    {
-			//        int betaAndPatch = int.Parse(verData[2]);
-			//        int patch = betaAndPatch / 1000;
-			//        int beta = betaAndPatch % 1000;
-
-			//        //release version
-			//        currentVer = new(
-			//            int.Parse(verData[0]),
-			//            int.Parse(verData[1]),
-			//            patch,
-			//            beta
-			//        );
-			//    }
-			//}
-
 			bool useBeta = currentVer.IsBeta;
 			try
 			{
@@ -93,21 +53,32 @@ public partial class UpdateChecker : Control
 					return;
 				}
 
-				var filteredReleases = releases.Where(r => r.Version > currentVer && (useBeta || !r.Version.IsBeta)).ToArray();
-				if (filteredReleases.Length == 0)
-				{
-					failMsg.Text = "Up to date :)";
-					return;
-				}
-				UpdateNotificationHook.SetNotifVisible();
-				possibleLatestRelease = filteredReleases[0];
-				var breakpointRelease = filteredReleases.LastOrDefault(r => r.body.Contains("BREAKPOINT"));
-				latestIsBreakpoint = breakpointRelease != default && breakpointRelease == possibleLatestRelease;
-				if (breakpointRelease != default)
-					possibleLatestRelease = breakpointRelease;
+				var recentReleases = releases.Where(r => r.Version <= currentVer && (useBeta || !r.Version.IsBeta)).ToArray();
+				if (recentReleases.Length > 5)
+					recentReleases = recentReleases[..5];
 
-				//show filtered releases
-				for (int i = 0; i < filteredReleases.Length; i++)
+				var futureReleases = releases.Where(r => r.Version > currentVer && (useBeta || !r.Version.IsBeta)).ToArray();
+				if (futureReleases.Length > 0)
+				{
+					UpdateNotificationHook.SetNotifVisible();
+					possibleLatestRelease = futureReleases[0];
+					var breakpointRelease = futureReleases.LastOrDefault(r => r.body.Contains("BREAKPOINT"));
+					latestIsBreakpoint = breakpointRelease != default && breakpointRelease == possibleLatestRelease;
+					if (breakpointRelease != default)
+						possibleLatestRelease = breakpointRelease;
+
+					var lastNotifiedVer = GithubHelper.ReleaseVersion.ParseOrDefault(AppConfig.Get<string>("advanced", "lastUpdateNotification"));
+					if (possibleLatestRelease.Value.Version > lastNotifiedVer)
+					{
+						AppConfig.Set("advanced", "lastUpdateNotification", possibleLatestRelease.Value.ToString());
+						NotifyUpdate();
+					}
+					updateBtn.Visible = true;
+				}
+
+				recentReleases = [.. futureReleases, ..recentReleases];
+				//show recent releases
+				for (int i = 0; i < recentReleases.Length; i++)
 				{
 					if (i >= releaseEntries.Count)
 					{
@@ -116,22 +87,22 @@ public partial class UpdateChecker : Control
 						releaseEntries.Add(newRelease);
 					}
 					var curReleaseEntry = releaseEntries[i];
+					var release = recentReleases[i];
 					curReleaseEntry.Visible = true;
-					curReleaseEntry.GetNode<Label>("%Name").Text = filteredReleases[i].name;
+					curReleaseEntry.GetNode<Label>("%Name").Text = (release.Version == currentVer ? "(Current) " : "") + release.name;
 					//curReleaseEntry.GetNode<Label>("%Tag").Text = filteredReleases[i].tag_name;
 					var link = curReleaseEntry.GetNode<LinkButton>("%TagAndLink");
-					link.Text = filteredReleases[i].tag_name;
-					link.Uri = filteredReleases[i].html_url;
-					curReleaseEntry.GetNode<Label>("%Body").Text = filteredReleases[i].body.FixNewlines();
-					curReleaseEntry.GetNode<Control>("%Separator").Visible = i != (filteredReleases.Length - 1);
+					link.Text = release.tag_name;
+					link.Uri = release.html_url;
+					curReleaseEntry.GetNode<Label>("%Body").Text = release.body.FixNewlines();
+					curReleaseEntry.GetNode<Control>("%Separator").Visible = i != (recentReleases.Length - 1);
 				}
-				for (int i = filteredReleases.Length; i < releaseEntries.Count; i++)
+				for (int i = recentReleases.Length; i < releaseEntries.Count; i++)
 				{
 					releaseEntries[i].Visible = false;
 				}
 
 				failMsg.Visible = false;
-				updateBtn.Visible = true;
 				releaseParent.Visible = true;
 			}
 			catch (Exception ex)
@@ -144,6 +115,30 @@ public partial class UpdateChecker : Control
 		{
 			isChecking = false;
 		}
+	}
+
+	void NotifyUpdate()
+	{
+		if (possibleLatestRelease is not ReleaseData release)
+			return;
+#if GODOT_WINDOWS
+		PromptUpdate();
+#elif GODOT_ANDROID
+		PromptUpdate();
+#else
+		var result = GenericConfirmationWindow.ShowConfirmation("Update Available", "Open GitHub", "Later", allowCancel: false, contextText: $"PegLeg {release.Version} is available to download from GitHub");
+		if (result == true)
+			OS.ShellOpen(release.html_url);
+#endif
+	}
+
+	async void PromptUpdate()
+	{
+		if (possibleLatestRelease is not ReleaseData release)
+			return;
+		var result = await GenericConfirmationWindow.ShowConfirmation("Update Available", "Update", "Later", allowCancel: false,  contextText: $"PegLeg {release.Version} is available! Do you want to Update now?");
+		if (result == true)
+			DownloadAndRunInstaller();
 	}
 
 	[GeneratedRegex("`Flags:\\[(?:(\\w+(?:=\\w+)?),?)*\\]`")]
