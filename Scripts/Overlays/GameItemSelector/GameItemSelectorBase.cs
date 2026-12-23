@@ -31,10 +31,11 @@ public abstract partial class GameItemSelectorBase<T> : ModalWindow,
 	protected Dictionary<GameItem, int> selectedItems = [];
 	protected RecycleListContainer activeContainer;
 
-	public static Func<GameItem, bool> CreateRecycleFilter()
+	public static Func<GameItem, bool> CreateRecycleFilter(GameAccount forAccount = null)
 	{
-		if (GameAccount.ActiveAccount.GetProfile(FnProfileTypes.AccountItems).GetFirstTemplateItem("HomebaseNode:questreward_recyclecollection") is null)
-			return i => false;
+		forAccount ??= GameAccount.ActiveAccount;
+		if (forAccount.GetProfile(FnProfileTypes.AccountItems).GetFirstTemplateItem("HomebaseNode:questreward_recyclecollection") is null)
+			return _ => false;
 		return RecyclableFilter;
 	}
 
@@ -44,11 +45,16 @@ public abstract partial class GameItemSelectorBase<T> : ModalWindow,
 		item.attributes?["squad_id"] is null &&
 		item.profile?.HeroesInLoadouts.Contains(item) != true;
 
-	public static Func<GameItem, bool> CreateAutorecycleFilter()
+	public static Func<GameItem, bool> CreateAutorecycleFilter(GameAccount forAccount = null)
 	{
-		var recycleFilter = GameAccount.ActiveAccount.GetLocalData("RecycleFilter")?.ToString() ?? "Common | Uncommon | Rare";
+		forAccount ??= GameAccount.ActiveAccount;
+		if (forAccount.GetProfile(FnProfileTypes.AccountItems).GetFirstTemplateItem("HomebaseNode:questreward_recyclecollection") is null)
+			return _ => false;
+		var recycleFilter = forAccount.GetLocalData("RecycleFilter")?.ToString() ?? "Common | Uncommon | Rare";
 		var autoselectInstructions = PLSearch.GenerateSearchInstructions(recycleFilter);
-		return item => autoselectInstructions is not null && PLSearch.EvaluateInstructions(autoselectInstructions, item);
+		return autoselectInstructions is not null ? 
+			item => item is not null && PLSearch.EvaluateInstructions(autoselectInstructions, item) : 
+			_ => false;
 	}
 
 	public override void _Ready()

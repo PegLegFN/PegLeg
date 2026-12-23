@@ -74,11 +74,19 @@ public static class GameLauncher
 
 	public static (string, string) ReadManifest()
 	{
+		string[] manifestFiles = [];
+
 		var manifestFolder = System.IO.Path.Join(OS.GetEnvironment("PROGRAMDATA"), "Epic/EpicGamesLauncher/Data/Manifests");
-		var manifestFiles = DirAccess.GetFilesAt(manifestFolder);
+		if(DirAccess.DirExistsAbsolute(manifestFolder))
+			manifestFiles = [..DirAccess.GetFilesAt(manifestFolder).Select(file=> System.IO.Path.Join(manifestFolder, file))];
+
+		var newManifestFolder = System.IO.Path.Join(OS.GetEnvironment("LOCALAPPDATA"), "com.epicgames.eglv2/import-scan/v1-items");
+		if (DirAccess.DirExistsAbsolute(newManifestFolder))
+			manifestFiles = [..manifestFiles, .. DirAccess.GetFilesAt(newManifestFolder).Select(file => System.IO.Path.Join(newManifestFolder, file))];
+
 		foreach (var filePath in manifestFiles)
 		{
-			using var file = FileAccess.Open(System.IO.Path.Join(manifestFolder, filePath), FileAccess.ModeFlags.Read);
+			using var file = FileAccess.Open(filePath, FileAccess.ModeFlags.Read);
 			var data = JsonSerializer.Deserialize<ManifestData>(file.GetAsText());
 			if (data.LaunchExecutable?.StartsWith("FortniteGame") != true)
 				continue;

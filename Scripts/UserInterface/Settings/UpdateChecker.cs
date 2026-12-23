@@ -117,28 +117,23 @@ public partial class UpdateChecker : Control
 		}
 	}
 
-	void NotifyUpdate()
+	static readonly bool canAutoUpdate = OS.HasFeature("windows") || OS.HasFeature("android");
+	async void NotifyUpdate()
 	{
 		if (possibleLatestRelease is not ReleaseData release)
 			return;
-#if GODOT_WINDOWS
-		PromptUpdate();
-#elif GODOT_ANDROID
-		PromptUpdate();
-#else
-		var result = GenericConfirmationWindow.ShowConfirmation("Update Available", "Open GitHub", "Later", allowCancel: false, contextText: $"PegLeg {release.Version} is available to download from GitHub");
-		if (result == true)
-			OS.ShellOpen(release.html_url);
-#endif
-	}
 
-	async void PromptUpdate()
-	{
-		if (possibleLatestRelease is not ReleaseData release)
+		var result = canAutoUpdate ?
+			await GenericConfirmationWindow.ShowConfirmation("Update Available", "Update", "Later", allowCancel: false,  contextText: $"PegLeg {release.Version} is available! Do you want to Update now?") :
+			await GenericConfirmationWindow.ShowConfirmation("Update Available", "Open GitHub", "Later", allowCancel: false, contextText: $"PegLeg {release.Version} is available to download from GitHub");
+
+		if (result != true)
 			return;
-		var result = await GenericConfirmationWindow.ShowConfirmation("Update Available", "Update", "Later", allowCancel: false,  contextText: $"PegLeg {release.Version} is available! Do you want to Update now?");
-		if (result == true)
+
+		if (canAutoUpdate)
 			DownloadAndRunInstaller();
+		else
+			OS.ShellOpen(release.html_url);
 	}
 
 	[GeneratedRegex("`Flags:\\[(?:(\\w+(?:=\\w+)?),?)*\\]`")]

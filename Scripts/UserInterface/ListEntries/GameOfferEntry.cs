@@ -247,7 +247,8 @@ public partial class GameOfferEntry : Control
 		EmitSignalIsLimitedStockChanged(currentStockLimit > -1);
 		EmitSignalIsFreeChanged(price == 0);
 		EmitSignalIsAffordableChanged(price == 0 || (pricePerPurchase?.quantity ?? 0) <= currentPriceInInventory);
-		EmitSignalIsLimitedTimeChanged(currentOffer.OfferId == "D46EC225FA1149ADB00B4B17B2ABAB70"); //offerId of random free llamas which only last 1 hour
+		bool limitedHour = currentOffer.OfferId == "D46EC225FA1149ADB00B4B17B2ABAB70"; //offerId of random free llamas which only last 1 hour
+		EmitSignalIsLimitedTimeChanged(limitedHour); 
 																												 //8339003D26B24F70878EE280B70C340D: offerId of Winter free llamas that restock daily for (14?) days
 
 		if (currentStockLimit >= (showSoldOutAmount ? 0 : 1))
@@ -264,10 +265,15 @@ public partial class GameOfferEntry : Control
 			EmitSignalStockChanged("");
 		}
 
-		var name = currentOffer.Title ??
+		var name = 
+			//currentOffer.Title ??
 			grantedItem?.template?.ItemName ??
 			currentOffer.itemGrants.FirstOrDefault().templateId.Split(":")[1] ??
 			"Offer Name";
+
+		if (limitedHour)
+			name += " (1 Hour Only)";
+
 		if (includeAmountInName)
 		{
 			if (currentStockLimit > (showSingleStockAmount ? 1 : 0))

@@ -258,6 +258,8 @@ public partial class MissionInterfaceNew : Control
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (!IsVisibleInTree())
+			return;
 		if (@event is InputEventKey key)
 		{
 			if (key.Keycode == Key.F && selectedMission is not null)

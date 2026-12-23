@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://rx1wks4gx4sj" path="res://Scripts/SubViewportScreenshotter.cs" id="1_tlki3"]
 [ext_resource type="PackedScene" uid="uid://ckgomc13aefaq" path="res://Scenes/PegLegWatermark.tscn" id="2_br0at"]
 [ext_resource type="Script" uid="uid://bpaceopmh5sqo" path="res://Scripts/UserInterface/Dashboard/DashboardLlamasController.cs" id="3_i0f23"]
-[ext_resource type="PackedScene" uid="uid://pcyuj0ewudy3" path="res://Scenes/ViewElements/Llamas/llama_highlight_db_style.tscn" id="4_flk0i"]
+[ext_resource type="PackedScene" uid="uid://d2sah8mggjcus" path="res://Scenes/ViewElements/Llamas/llama_highlight.tscn" id="4_tlki3"]
 [ext_resource type="PackedScene" uid="uid://2iou6v2uijh8" path="res://Scenes/small_loading_icon.tscn" id="5_axdv7"]
 [ext_resource type="Texture2D" uid="uid://bg8tqds2ynv72" path="res://Images/TextureResources/GradientShadow.tres" id="6_obgha"]
 [ext_resource type="Texture2D" uid="uid://bs2rkwdm3joj1" path="res://Images/InterfaceIcons/FNIconLib/T_UI_IconLibrary_Caution_128.png" id="7_lemwf"]
@@ -32,7 +32,7 @@ theme_type_variation = &"Panel5PadB"
 script = ExtResource("3_i0f23")
 loadingIcon = NodePath("VBoxContainer/PanelContainer/SmallLoadingIcon")
 errorIcon = NodePath("VBoxContainer/PanelContainer/Error")
-llamaEntryContainer = NodePath("VBoxContainer/PanelContainer/VBoxContainer")
+llamaEntryContainer = NodePath("VBoxContainer/PanelContainer/GridContainer")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop" unique_id=1234156065]
 layout_mode = 2
@@ -53,22 +53,31 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"Panel3Pad"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer" unique_id=1209478018]
+[node name="GridContainer" type="GridContainer" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer" unique_id=1051757647]
 layout_mode = 2
+columns = 3
 
-[node name="LlamaHighlightDBStyle" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1350653986 instance=ExtResource("4_flk0i")]
+[node name="LlamaHighlight" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/GridContainer" unique_id=1845427810 instance=ExtResource("4_tlki3")]
 visible = false
 layout_mode = 2
 
-[node name="LlamaHighlightDBStyle2" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1604711414 instance=ExtResource("4_flk0i")]
+[node name="LlamaHighlight2" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/GridContainer" unique_id=695419670 instance=ExtResource("4_tlki3")]
 visible = false
 layout_mode = 2
 
-[node name="LlamaHighlightDBStyle3" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1983140776 instance=ExtResource("4_flk0i")]
+[node name="LlamaHighlight3" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/GridContainer" unique_id=274142168 instance=ExtResource("4_tlki3")]
 visible = false
 layout_mode = 2
 
-[node name="LlamaHighlightDBStyle4" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/VBoxContainer" unique_id=802744086 instance=ExtResource("4_flk0i")]
+[node name="LlamaHighlight4" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/GridContainer" unique_id=549586670 instance=ExtResource("4_tlki3")]
+visible = false
+layout_mode = 2
+
+[node name="LlamaHighlight5" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/GridContainer" unique_id=1199624989 instance=ExtResource("4_tlki3")]
+visible = false
+layout_mode = 2
+
+[node name="LlamaHighlight6" parent="LlamaSummaryViewport/PegLegWatermark/LlamaShop/VBoxContainer/PanelContainer/GridContainer" unique_id=655076441 instance=ExtResource("4_tlki3")]
 visible = false
 layout_mode = 2
 

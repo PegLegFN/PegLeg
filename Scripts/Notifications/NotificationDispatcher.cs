@@ -3,6 +3,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -141,7 +142,7 @@ public partial class NotificationDispatcher : Node
 
 		return [
             //if week is new, send 160 reward as notif
-            CheckWeeklyLlamas(ct),
+            //CheckWeeklyLlamas(ct), // this is only used for bday & winter smorgasbord llamas, better to check for those individually
             //check weekly/event shop
         ];
 	}
@@ -167,6 +168,7 @@ public partial class NotificationDispatcher : Node
 	NotificationData FreeLlamaNotif => freeLlamaNotif ??= LlamaNotif with
 	{
 		header = "Free Llamas",
+		nativeBody = "1h Free Llamas",
 		body = "Random Free Llamas are only available for 1hr at at time",
 		//superAction = "Claim All",
 	};
@@ -246,6 +248,7 @@ public partial class NotificationDispatcher : Node
 			notifs.Add(FreeLlamaNotif with
 			{
 				body = "These Llamas are available for 24 hours, and return at the start of each month.",
+				nativeBody = "24h Free Llamas",
 				expires = RefreshTimerController.GetRefreshTime(RefreshTimeType.Daily),
 				HandleAction = CreateLlamaHandler(freeOffer),
 				items = [.. contents.GetPrerollItems().Select(i => new NotificationItemData() { item = i })]
@@ -291,8 +294,8 @@ public partial class NotificationDispatcher : Node
 			var contents = await weeklyOffer.GetXRayLlamaData(GameAccount.ActiveAccount);
 			return [WeeklyLlamaNotif with
 			{
-				header = "{Weekly Llama}",
-				body = "A free {Weekly Llama} is available until the next weekly reset",
+				header = weeklyOffer.itemGrants[0].template.ItemName,
+				body = $"A free {weeklyOffer.itemGrants[0].template.ItemName} is available until the next weekly reset",
 				icon = weeklyOffer.itemGrants[0].GetTexture(),
 				expires = RefreshTimerController.GetRefreshTime(RefreshTimeType.Weekly),
 				items = [.. contents.GetPrerollItems().Select(i => new NotificationItemData() { item = i })]
@@ -314,11 +317,11 @@ public partial class NotificationDispatcher : Node
 		secondaryItemPrefix = "Ventures:",
 	};
 
-	static readonly FrozenSet<string> targetMissionRewardIds = FrozenSet.ToFrozenSet(
-	[
-		"AccountResource:currency_mtxswap",
-		"Worker:workerbasic_sr_t01"
-	], StringComparer.OrdinalIgnoreCase);
+	//static readonly FrozenSet<string> targetMissionRewardIds = FrozenSet.ToFrozenSet(
+	//[
+	//	"AccountResource:currency_mtxswap",
+	//	"Worker:workerbasic_sr_t01"
+	//], StringComparer.OrdinalIgnoreCase);
 
 	async Task<NotificationData[]> CheckMissions(CancellationToken ct)
 	{
@@ -393,6 +396,42 @@ public partial class NotificationDispatcher : Node
 		mainItems = [.. MissionRewardsController.OrderByNotable(mainItems)];
 		ventItems = [.. MissionRewardsController.OrderByNotable(ventItems)];
 
+		int vbucks = mainItems.Count(i => i.item.template.VBucksOrXRayTickets);
+		int mythics = mainItems.Count(i => i.item.template.RarityLevel == 6);
+		int survivors = mainItems.Count(i => i.item.templateId == "Worker:workerbasic_sr_t01");
+		int ventMythics = ventItems.Count(i => i.item.template.RarityLevel == 6);
+		int ventSurvivors = ventItems.Count(i => i.item.templateId == "Worker:workerbasic_sr_t01");
+
+		StringBuilder nativeBody = new();
+
+		if (vbucks > 0 || mythics > 0 || survivors > 0)
+			nativeBody.Append("Main: ");
+		if (vbucks > 0)
+			nativeBody.Append($"V-Bucks: {vbucks * 50}");
+		if (mythics > 0)
+		{
+			if (vbucks > 0)
+				nativeBody.Append(", ");
+			nativeBody.Append($"Mythics: {mythics}");
+		}
+		if (survivors>0)
+		{
+			if (vbucks > 0 || mythics > 0)
+				nativeBody.Append(", ");
+			nativeBody.Append($"Legendary Survivors: {survivors}");
+		}
+
+		if ((ventMythics > 0 || ventSurvivors > 0) && nativeBody.Length > 0)
+			nativeBody.Append("\nVentures: ");
+		if (ventMythics > 0)
+			nativeBody.Append($"Mythics: {mythics}");
+		if (ventSurvivors > 0)
+		{
+			if (ventMythics > 0)
+				nativeBody.Append(", ");
+			nativeBody.Append($"Legendary Survivors: {survivors}");
+		}
+
 		if (mainItems.Count > 20)
 			mainItems = mainItems[..20];
 		if (ventItems.Count > 20)
@@ -401,7 +440,8 @@ public partial class NotificationDispatcher : Node
 		return [MissionNotif with {
 			items = ConvertMissionPairs(mainItems),
 			secondaryItems = ConvertMissionPairs(ventItems),
-			expires = GameMission.missionReset
+			expires = GameMission.missionReset,
+			nativeBody = nativeBody.ToString()
 		}];
 	}
 

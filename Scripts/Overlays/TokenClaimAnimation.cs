@@ -94,10 +94,10 @@ public partial class TokenClaimAnimation : Control
 	CancellationTokenSource claimCTSource;
 
 	public static void StartClaiming(GameOffer[] offers) => instance?.StartClaimingInst(offers);
-	static string[] debugTypes = ["CosmeticMimosa"];
 	async void StartClaimingInst(GameOffer[] offers)
 	{
-
+		//claim bundles first to save time
+		offers = [.. offers.OrderByDescending(o => o.IsDynamicBundle)];
 		progressLabel.Text = $"0/{offers.Length} Offers Claimed";
 		warningLabel.Visible = false;
 

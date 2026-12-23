@@ -694,7 +694,7 @@ public partial class GameAccount
 		{
 			if (!MatchesFulfillmentRequirements(offer) || !MatchesItemRequirements(offer))
 			{
-				GD.Print($"offer {offer.OfferId} already claimed earlier");
+				//GD.Print($"offer {offer.OfferId} already claimed earlier");
 				curProgress++;
 				successProgress++;
 				offer.NotifyChanged();
@@ -731,7 +731,7 @@ public partial class GameAccount
 			results.Add(result);
 			if (ct.IsCancellationRequested)
 			{
-				GD.Print("cancelled");
+				GD.Print("token claim cancelled");
 				break;
 			}
 		}

@@ -41,8 +41,6 @@ public partial class ItemInbox : Control
 	[Export]
 	Control inboxContainer;
 
-	
-
 	public override void _Ready()
 	{
 		RefreshTimerController.OnSecondChanged += OnSecondChanged;
@@ -123,6 +121,39 @@ public partial class ItemInbox : Control
 		GD.Print($"Recycled {recycleIds.Length} rewards");
 	}
 
+	static void AddItemsToInbox(GameAccount account, GameItem.ItemReward[] rewards, bool preventRecycle = false)
+	{
+		bool recycleImmediate = account.GetLocalData("autoClaimRecycleImmediate")?.GetValue<bool>() ?? false;
+		if (recycleImmediate && !preventRecycle)
+		{
+			var autorecycleFilter = SimpleItemSelector.CreateAutorecycleFilter(account);
+			var toRecycle = rewards.Where(r => 
+				r.FindItem(account) is { } item &&
+				item.template?.Unrecyclable == false &&
+				autorecycleFilter(r.FindItem(account))
+			).ToArray();
+			rewards = [.. rewards.Except(toRecycle)];
+			RecycleRewardsAs(account, toRecycle);
+		}
+
+		if (!itemInbox.TryGetValue(account.accountId, out var inbox))
+			itemInbox[account.accountId] = inbox = [];
+		inbox.AddRange(rewards);
+		SaveInboxes();
+		GD.Print($"Inbox of {account.DisplayName} now at {inbox.Count} items");
+		InboxUpdated?.Invoke();
+	}
+
+	static async void RecycleRewardsAs(GameAccount account, GameItem.ItemReward[] toRecycle)
+	{
+		JsonObject recycleContent = new()
+		{
+			["targetItemIds"] = new JsonArray([.. toRecycle.Select(r=>r.itemGuid)])
+		};
+		account.GetProfile(FnProfileTypes.AccountItems).PerformOperation("RecycleItemBatch", recycleContent).StartTask();
+		GD.Print($"Recycled {toRecycle.Length} rewards");
+	}
+
 	static void OnSecondChanged()
 	{
 		if (!GameAccount.ActiveAccount.isOwned)
@@ -185,12 +216,7 @@ public partial class ItemInbox : Control
 					continue;
 
 				GD.Print($"Claimed {limit} free Llamas with {rewards.Count} items");
-				if (!itemInbox.TryGetValue(account.accountId, out var inbox))
-					itemInbox[account.accountId] = inbox = [];
-				inbox.AddRange(rewards);
-				SaveInboxes();
-				GD.Print($"Inbox of {account.DisplayName} now at {inbox.Count} items");
-				InboxUpdated?.Invoke();
+				AddItemsToInbox(account, [..rewards]);
 			}
 		}
 	}
@@ -242,12 +268,7 @@ public partial class ItemInbox : Control
 
 			var remainingGold = account.GetProfile(FnProfileTypes.AccountItems).GetFirstTemplateItem("AccountResource:eventcurrency_scaling")?.quantity ?? 0;
 			GD.Print($"Redeemed {filteredOffers.Length} offers with {rewards.Count} items, gold balance at {remainingGold}");
-			if (!itemInbox.TryGetValue(account.accountId, out var inbox))
-				itemInbox[account.accountId] = inbox = [];
-			inbox.AddRange(rewards);
-			SaveInboxes();
-			GD.Print($"Inbox of {account.DisplayName} now at {inbox.Count} items");
-			InboxUpdated?.Invoke();
+			AddItemsToInbox(account, [.. rewards], preventRecycle: true);
 		}
 	}
 
@@ -415,17 +436,12 @@ public partial class ItemInbox : Control
 
 		if (rewards.Count == 0)
 		{
-			GD.Print("No rewards claimed");
+			GD.Print("No mission rewards claimed");
 			return false;
 		}
 
-		GD.Print($"Claimed {rewards.Count} rewards");
-		if (!itemInbox.TryGetValue(account.accountId, out var inbox))
-			itemInbox[account.accountId] = inbox = [];
-		inbox.AddRange(rewards);
-		SaveInboxes();
-		GD.Print($"Inbox of {account.DisplayName} now at {inbox.Count} items");
-		InboxUpdated?.Invoke();
+		GD.Print($"Claimed {rewards.Count} mission rewards");
+		AddItemsToInbox(account, [.. rewards]);
 		return true;
 	}
 }

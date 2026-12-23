@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://bhgnqhybnnlvq" path="res://Images/InterfaceIcons/T_CardPack_Weapon_IconMask.png" id="4_fotjd"]
 [ext_resource type="Script" uid="uid://b2rq4djulgv6m" path="res://Scripts/UIElements/Signal Logic/BooleanPair.cs" id="4_qhdba"]
 [ext_resource type="Script" uid="uid://cf1wi6mkqvf8" path="res://Scripts/ShaderHook.cs" id="6_vnib3"]
+[ext_resource type="Script" uid="uid://cti7ijxybv3iw" path="res://Scripts/ContextMenu/ContextMenuHook.cs" id="10_3feik"]
+[ext_resource type="Resource" uid="uid://bsnrx6wq1cj3o" path="res://Scripts/ContextMenu/ComponentLists/LlamaOfferCtxList.tres" id="11_tqv0a"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mijsb"]
 resource_local_to_scene = true
@@ -67,9 +69,10 @@ vertical_alignment = 1
 
 [node name="Control" type="Control" parent="." unique_id=347091763]
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 
 [node name="LlamaName" type="Label" parent="Control" unique_id=67823296]
+custom_minimum_size = Vector2(1, 40)
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 1.0
@@ -80,22 +83,37 @@ grow_horizontal = 2
 grow_vertical = 0
 size_flags_vertical = 8
 theme_override_constants/line_spacing = -2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "Smorgasbord Llama"
 horizontal_alignment = 1
-vertical_alignment = 1
+vertical_alignment = 2
 autowrap_mode = 3
+text_overrun_behavior = 3
 
 [node name="LlamaStock" type="Label" parent="Control" unique_id=543074544]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = -1
 anchor_right = 1.0
-offset_bottom = 32.0
 grow_horizontal = 2
 size_flags_vertical = 8
 theme_override_constants/line_spacing = -2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "x2"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="LlamaPriority" type="Label" parent="Control" unique_id=47127401]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_top = 13.0
+grow_horizontal = 2
+size_flags_vertical = 8
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 10
 horizontal_alignment = 2
 autowrap_mode = 3
 
@@ -116,17 +134,31 @@ text = "FREE"
 horizontal_alignment = 1
 vertical_alignment = 2
 
+[node name="Ctx" type="Node" parent="Control" unique_id=1157976476 node_paths=PackedStringArray("itemSource", "offerSource")]
+script = ExtResource("10_3feik")
+itemSource = NodePath("../../LlamaItem")
+offerSource = NodePath("../..")
+componentList = ExtResource("11_tqv0a")
+
 [node name="Responsive Button Area" parent="." unique_id=1649684783 instance=ExtResource("2_2wjsr")]
 visible = false
 layout_mode = 2
+
+[node name="Ctx" type="Node" parent="Responsive Button Area" unique_id=838206590 node_paths=PackedStringArray("itemSource", "offerSource")]
+script = ExtResource("10_3feik")
+itemSource = NodePath("../../LlamaItem")
+offerSource = NodePath("../..")
+componentList = ExtResource("11_tqv0a")
 
 [connection signal="IsFreeChanged" from="." to="IsFree" method="EmitValues"]
 [connection signal="NameChanged" from="." to="Control/LlamaName" method="set_text"]
 [connection signal="StockChanged" from="." to="Control/LlamaStock" method="set_text"]
 [connection signal="IconChanged" from="LlamaItem" to="LlamaItem/TextureRect" method="set_texture"]
+[connection signal="InteractableChanged" from="LlamaItem" to="Responsive Button Area" method="set_visible"]
 [connection signal="SubtypeIconChanged" from="LlamaItem" to="LlamaItem/TextureRect" method="SetShaderTexture" binds= ["packIcon"]]
 [connection signal="TooltipChanged" from="LlamaItem" to="." method="set_tooltip_text"]
 [connection signal="InvertedValue" from="IsFree" to="Price" method="set_visible"]
 [connection signal="Value" from="IsFree" to="Control/FreeMarker" method="set_visible"]
 [connection signal="AmountChanged" from="Price" to="Price/Label" method="set_text"]
 [connection signal="IconChanged" from="Price" to="Price/TextureRect" method="set_texture"]
+[connection signal="pressed" from="Responsive Button Area" to="LlamaItem" method="Inspect"]

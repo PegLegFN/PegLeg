@@ -185,13 +185,14 @@ public partial class MissionInterface : Control, IRecyclableElementProvider<Game
 		};
 		NotificationManager.Push([unexpectedReset with {
 			expires = DateTime.UtcNow.AddSeconds(5),
-			body = "Last 5 seconds"
+			body = "Lasts 5 seconds",
+			flipbookSlice = new(2,2)
 		}]);
 		NotificationManager.PushOne(unexpectedReset);
 		await Helpers.WaitForTimer(1.5f);
 		NotificationManager.Push([unexpectedReset with {
 			expires = DateTime.UtcNow.AddSeconds(10),
-			body = "Last 10 seconds"
+			body = "Lasts 10 seconds"
 		}]);
 	}
 

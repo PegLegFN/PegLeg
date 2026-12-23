@@ -53,7 +53,7 @@ public partial class NotificationManager : Control
 		window = GetWindow();
 		UpdateWindowTangibility();
 		baseSize = window.Size;
-		window.Visible = AppConfig.Get("experimental", "notifications", false);
+		window.Visible = AppConfig.Get("experimental", "advanced_notifications", false);
 		RefreshPositionAndScale();
 
 		foreach (var notification in notificationInstances)
@@ -106,8 +106,14 @@ public partial class NotificationManager : Control
 	{
 		if (node is not JsonValue value)
 			return;
-		if (section == "experimental" && key == "notifications" && value.TryGetValue(out bool notifsVisible))
+		if (section == "experimental" && key == "advanced_notifications" && value.TryGetValue(out bool notifsVisible))
+		{
 			window.Visible = notifsVisible;
+			if (notifsVisible)
+			{
+				RefreshPositionAndScale();
+			}
+		}
 		if (section == "notification" && key == "scale")
 			SetScale(value.TryGetValue(out double scale) ? (float)scale : 1);
 	}
@@ -122,6 +128,8 @@ public partial class NotificationManager : Control
 	void RefreshPositionAndScale() => SetScale((float)AppConfig.Get("notification", "scale", 1.0));
 	void SetScale(float scaleAmt)
 	{
+		if (!window.Visible)
+			return;
 		var targetSize = (Vector2I)((Vector2)baseSize * scaleAmt);
 		window.ContentScaleFactor = scaleAmt;
 
@@ -153,11 +161,68 @@ public partial class NotificationManager : Control
 		//GD.Print(scaleAmt);
 	}
 
+	Dictionary<int, Action> nativeNotifTriggers = [];
+	void HandleNativeToast(int id, DisplayServer.NotificationStatus status)
+	{
+		switch (status)
+		{
+			case DisplayServer.NotificationStatus.Activated:
+				if (nativeNotifTriggers.TryGetValue(id, out var trigger))
+					trigger?.Invoke();
+				break;
+			default:
+				nativeNotifTriggers.Remove(id);
+				break;
+		}
+	}
+
+	AtlasTexture NativeAtlasTexture(Texture2D source, Vector2I slices)
+	{
+		var regionSize = source.GetSize() / slices;
+		return new()
+		{
+			Atlas = source,
+			Region = new()
+			{
+				Position = regionSize*(slices-Vector2I.One),
+				Size = regionSize
+			}
+		};
+	}
+
+	Callable? NativeToastCallback => field ?? new(this, MethodName.HandleNativeToast);
+
 	bool isAppendQueued = false;
 	bool isListChanging = false;
 	bool allowOutOfRange = false;
 	async void AppendFromQueue()
 	{
+		if(!AppConfig.Get("experimental", "advanced_notifications", false))
+		{
+			if (isListChanging)
+			{
+				isAppendQueued = true;
+				instance.queueTimer.Start(1);
+				return;
+			}
+			isAppendQueued = false;
+			isListChanging = true;
+			while (notificationQueue.TryDequeue(out var notif))
+			{
+				var icon = notif.flipbookSlice == Vector2.Zero ? notif.icon : NativeAtlasTexture(notif.icon, notif.flipbookSlice);
+				var notifId = DisplayServer.SendToastNotification(notif.header, notif.nativeBody ?? notif.body, icon, NativeToastCallback.Value);
+				if (notif.HandleAction is { } notifHandler)
+				{
+					var actionType = notif.nativeActionType;
+					nativeNotifTriggers.Add(notifId, () => notifHandler.Invoke(actionType));
+				}
+				if (notificationQueue.Count > 0)
+					await Helpers.WaitForTimer(1);
+			}
+			isListChanging = false;
+			return;
+		}
+
 		if (listTarget != _listProgress || isListChanging)
 		{
 			isAppendQueued = true;
@@ -250,6 +315,8 @@ public partial class NotificationManager : Control
 	bool isClearQueued;
 	async void ClearExpired()
 	{
+		if (!window.Visible)
+			return;
 		if (isClearQueued)
 			return;
 		isClearQueued = true;
@@ -547,6 +614,7 @@ public record struct NotificationData()
 {
 	public string header;
 	public string body;
+	public string nativeBody;
 	public DateTime expires = DateTime.MaxValue;
 	public bool HasExpired => DateTime.UtcNow > expires;
 	public bool urgent = false;
@@ -569,6 +637,7 @@ public record struct NotificationData()
 	public string secondAction;
 	public string superAction;
 	public Func<NotifAction, bool> HandleAction;//first, second, super
+	public NotifAction nativeActionType = NotifAction.FirstAction;
 
 	public bool SubmitAction(NotifAction action)
 	{

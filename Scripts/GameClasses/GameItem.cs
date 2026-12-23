@@ -280,8 +280,8 @@ public partial class GameItem
 	public (int level, int tier, bool capped) ResolveDesiredLevelAndTier(GameAccount forAccount = null, bool ignoreLevelCap = false)
 	{
 		var level = ignoreLevelCap ? DesiredLevel : ResolveDesiredLevel(forAccount);
-		//var tier = ((level - 1) / 10) + 1;		// Lv35 => T4, Lv40 => T4, Lv45 => T5 (incorrect)
-		var tier = Mathf.Min((level / 10) + 1, 5);	// Lv35 => T4, Lv40 => T5, Lv45 => T5 (correct)
+		var tier = ((level - 1) / 10) + 1;		// Lv35 => T4, Lv40 => T4, Lv45 => T5 (this was the correct one the whole time, dumbass tomato)
+		//var tier = Mathf.Min((level / 10) + 1, 5);	// Lv35 => T4, Lv40 => T5, Lv45 => T5 (not correct)
 		return (level, tier, level < DesiredLevel);
 	}
 
