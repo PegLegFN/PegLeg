@@ -257,9 +257,10 @@ public partial class AppConfig
 		if (_configData is not null)
 			return _configData;
 		using var configFile = FileAccess.Open(configPath, FileAccess.ModeFlags.Read);
-		if (configFile?.GetError() != Error.Ok)
+		var error = FileAccess.GetOpenError();
+		if (error != Error.Ok)
 		{
-			GD.PushWarning($"config load failed: {configFile?.GetError()}");
+			GD.PushWarning($"Config load failed: {error}");
 			return [];
 		}
 		//var configStructure = JsonSerializer.Deserialize<AppConfig>(configFile.GetAsText(), jsonOptions);

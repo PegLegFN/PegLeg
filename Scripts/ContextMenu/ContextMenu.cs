@@ -82,6 +82,8 @@ public partial class ContextMenu : Window
 		else
 		{
 			MousePassthroughPolygon = visible ? noPassthrough : fullPassthrough;
+			if (!visible)
+				scaleAnimation.Scale = Vector2.Zero;
 		}
 	}
 

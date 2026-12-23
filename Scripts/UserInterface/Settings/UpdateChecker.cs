@@ -187,7 +187,7 @@ public partial class UpdateChecker : Control
 		}
 		try
 		{
-            var updatePath = Helpers.GlobalisePath($"user://Updates/Update-{release.Version}.msi");
+			var updatePath = Helpers.GlobalisePath($"user://Updates/Update-{release.Version}.msi");
 			var updateFolder = Helpers.GlobalisePath("user://Updates");
 			try
 			{
@@ -221,24 +221,24 @@ public partial class UpdateChecker : Control
 			await GenericConfirmationWindow.ShowError("Update failed");
 		}
 #elif GODOT_ANDROID
-        var asset = release.assets.FirstOrDefault(a => a.name.EndsWith(".apk"));
+		var asset = release.assets.FirstOrDefault(a => a.name.EndsWith(".apk"));
 		if (asset == default)
-        {
-            await GenericConfirmationWindow.ShowError("No App Package (.apk file) found");
-            return;
-        }
-        try
-        {
-            OS.ShellOpen(asset.browser_download_url);
-            await GenericConfirmationWindow.ShowError("The App Package (.apk file) is being downloaded in your browser. Running it will install the update", "Download Started");
-        }
+		{
+			await GenericConfirmationWindow.ShowError("No App Package (.apk file) found");
+			return;
+		}
+		try
+		{
+			OS.ShellOpen(asset.browser_download_url);
+			await GenericConfirmationWindow.ShowError("The App Package (.apk file) is being downloaded in your browser. Running it will install the update", "Download Started");
+		}
 		catch(Exception e)
-        {
-            GD.PushError(e);
-            await GenericConfirmationWindow.ShowError("Update failed");
-        }
+		{
+			GD.PushError(e);
+			await GenericConfirmationWindow.ShowError("Update failed");
+		}
 #else
-        await GenericConfirmationWindow.ShowError("Update unavailable on this platform", "Error     ");
+		await GenericConfirmationWindow.ShowError("Update unavailable on this platform", "Error     ");
 #endif
 	}
 

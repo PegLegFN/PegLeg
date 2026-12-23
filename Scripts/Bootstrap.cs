@@ -145,6 +145,7 @@ public partial class Bootstrap : Node
 			window.TransparentBg = true;
 			window.Borderless = true;
 			window.Unfocusable = false;
+			window.Position = Vector2I.One * -10000;
 
 			AppConfig.MigrateAndPreloadConfig();
 
@@ -155,7 +156,6 @@ public partial class Bootstrap : Node
 				return;
 			}
 #endif
-
 			PaletteHelper.Initialise();
 			var preferredScreen = AppConfig.Get("ui", "preferred_screen", -1);
 			if (preferredScreen <= -1)
@@ -178,8 +178,8 @@ public partial class Bootstrap : Node
 			{
 				GD.Print($"Preferred Screen: {preferredScreen}");
 			}
-			window.Position = Vector2I.One * -10000;
 			window.CurrentScreen = preferredScreen;
+			window.Position = Vector2I.One * -10000;
 			BufferKeySetting.LoadLocalOrgsAndChannels();
 			CatalogRequests.CleanCosmeticResourceCache();
 
@@ -338,7 +338,7 @@ public partial class Bootstrap : Node
 
 	async void Initialise()
 	{
-#if GODOT_WINDOWS
+#if GODOT_PC
 		if (isFirstBoot)
 		{
 			await Helpers.WaitForFrames(5);
@@ -576,6 +576,7 @@ public partial class Bootstrap : Node
 			window.Borderless = false;
 			window.Unfocusable = false;
 			await Helpers.WaitForFrame();
+			window.MoveToCenter();
 			window.Mode = oldMode;
 		}
 
