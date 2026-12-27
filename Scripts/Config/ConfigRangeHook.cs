@@ -1,7 +1,7 @@
 using Godot;
 using System.Text.Json.Nodes;
 
-public partial class ConfigRangeHook : Node
+public partial class ConfigRangeHook : Control
 {
 	[Signal]
 	public delegate void ConfigValueChangedEventHandler(double newValue);
@@ -31,9 +31,16 @@ public partial class ConfigRangeHook : Node
 	[Export]
 	bool printWithoutApply = false;
 
+	[Export]
+	string[] requiresFeatures;
+
 
 	public override void _Ready()
 	{
+		Visible = Helpers.ValidateFeatures(requiresFeatures);
+		if (!Visible)
+			return;
+
 		if (tryBind)
 		{
 			if (HasSignal("value_changed"))

@@ -319,7 +319,7 @@ public partial class GameAccount
 
 	public static void ClearActiveAccount() => _activeAccount = emptyAccount;
 
-	public static TriggerInstance refreshTrigger = new("refreshActiveAccount", async () =>
+	public static readonly TriggerInstance refreshTrigger = new("refreshActiveAccount", async () =>
 	{
 		using var _ = LoadingOverlay.CreateToken();
 		await RefreshActiveAccount();

@@ -59,7 +59,7 @@ public class PegLegResourceManager
 		public void ClearOutdatedPackages()
 		{
 			using DirAccess packageDir = DirAccess.Open(globalPackageFolderPath);
-			var files = packageDir.GetFiles().Where(f => f.EndsWith(".pck")).ToList();
+			var files = packageDir.GetFiles().Where(f => f.EndsWith(".pck") || f.EndsWith(".tmp")).ToList();
 			files.Remove("ExtraPatch.pck");
 			files.Remove(PackageFilename);
 			if (version.patch > 0)

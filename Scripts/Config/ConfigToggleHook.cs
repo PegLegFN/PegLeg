@@ -30,6 +30,9 @@ public partial class ConfigToggleHook : Control
 	[Export]
 	bool disabled = false;
 
+	[Export]
+	string[] requiresFeatures;
+
 	bool valueIsChanging;
 
 	public void UpdateTargetSetting(string section, string key)
@@ -44,6 +47,11 @@ public partial class ConfigToggleHook : Control
 
 	public override void _Ready()
 	{
+		Visible = Helpers.ValidateFeatures(requiresFeatures);
+		if (!Visible)
+			return;
+		
+		// requiresFeatures probably makes the disabled property unneeded
 		if (disabled)
 			return;
 

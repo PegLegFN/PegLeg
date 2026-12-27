@@ -9,42 +9,6 @@
 [node name="AdvancedPage" type="VBoxContainer" unique_id=172606478]
 theme_override_constants/separation = 6
 
-[node name="AutoDismantle" type="VBoxContainer" parent="." unique_id=1385807091]
-visible = false
-layout_mode = 2
-
-[node name="AutoDismantleLabel" type="Label" parent="AutoDismantle" unique_id=1260443878]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/line_spacing = 0
-text = "Auto-Dismantle Parameters"
-
-[node name="AutoRecycleParams" type="TextEdit" parent="AutoDismantle" unique_id=641078251]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "!\"Trap\" | quantity=..3 
-Common | Uncommon | Rare"
-placeholder_text = "eg: !\"Trap\" | quantity=..3 
-Common | Uncommon"
-context_menu_enabled = false
-emoji_menu_enabled = false
-wrap_mode = 1
-scroll_fit_content_height = true
-script = ExtResource("1_32dbh")
-section = "automation"
-key = "dismantle_filter"
-defaultValue = "Common | Uncommon | Rare"
-
-[node name="MissionAutoDismantle" type="CheckBox" parent="AutoDismantle" unique_id=1827642513]
-layout_mode = 2
-layout_direction = 3
-tooltip_text = "Prevents PegLeg from running ClientQuestLogin, which allows for quests to be claimed after they wouldve been removed from your inventory"
-text = "Auto Dismantle every 10 mins"
-alignment = 2
-script = ExtResource("2_ktmhl")
-section = "advanced"
-key = "auto_dismantle_on_timer"
-
 [node name="Offset" type="CheckBox" parent="." unique_id=942822940]
 layout_mode = 2
 layout_direction = 3
@@ -56,6 +20,7 @@ script = ExtResource("2_ktmhl")
 section = "advanced"
 key = "offset_refresh"
 defaultValue = true
+requiresFeatures = PackedStringArray("account")
 
 [node name="SuspendQuests" type="CheckBox" parent="." unique_id=1924265873]
 layout_mode = 2
@@ -66,6 +31,7 @@ alignment = 2
 script = ExtResource("2_ktmhl")
 section = "advanced"
 key = "suspend_quests"
+requiresFeatures = PackedStringArray("account")
 
 [node name="BulkRefreshQuests" type="CheckBox" parent="." unique_id=1412551357]
 layout_mode = 2
@@ -76,6 +42,7 @@ alignment = 2
 script = ExtResource("2_ktmhl")
 section = "advanced"
 key = "bulk_quest_refresh"
+requiresFeatures = PackedStringArray("account")
 
 [node name="OpaqueImages" type="CheckBox" parent="." unique_id=447608998]
 layout_mode = 2
@@ -209,13 +176,15 @@ custom_minimum_size = Vector2(95, 0)
 layout_mode = 2
 text = "Fortnite EXE"
 
-[node name="LineEdit" type="LineEdit" parent="LauncherSettings/VBoxContainer/InstallPath" unique_id=1275878076]
+[node name="LineEdit" type="LineEdit" parent="LauncherSettings/VBoxContainer/InstallPath" unique_id=1275878076 node_paths=PackedStringArray("visibilityNode")]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Auto Detect"
 script = ExtResource("1_32dbh")
 section = "launcher"
 key = "launchExe"
+requiresFeatures = PackedStringArray("account")
+visibilityNode = NodePath("../../..")
 
 [node name="AppIdpath" type="HBoxContainer" parent="LauncherSettings/VBoxContainer" unique_id=2106384579]
 layout_mode = 2
@@ -254,7 +223,6 @@ script = ExtResource("2_ktmhl")
 section = "advanced"
 key = "beastmode"
 
-[connection signal="ConfigValueChanged" from="AutoDismantle/MissionAutoDismantle" to="HBoxContainer" method="set_visible"]
 [connection signal="ConfigValueChanged" from="AutoRestartToggle" to="HBoxContainer" method="set_visible"]
 [connection signal="AppliedChanged" from="TimeTravel/HSlider" to="TimeTravel/Button" method="set_disabled"]
 [connection signal="ConfigValueChanged" from="TimeTravel/HSlider" to="TimeTravel/HSlider" method="SetValue"]

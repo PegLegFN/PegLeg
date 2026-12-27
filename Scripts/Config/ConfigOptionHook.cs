@@ -12,11 +12,22 @@ public partial class ConfigOptionHook : OptionButton
 	[Export]
 	bool serialiseId = true;
 
+	[Export]
+	string[] requiresFeatures;
+
+	[Export]
+	Control visibilityNode;
+
 	bool valueIsChanging;
 	int defaultIndex = -1;
 
 	public override void _Ready()
 	{
+		visibilityNode ??= this;
+		visibilityNode.Visible = Helpers.ValidateFeatures(requiresFeatures);
+		if (!visibilityNode.Visible)
+			return;
+
 		defaultIndex = Selected;
 		AppConfig.OnConfigChanged += OnConfigChanged;
 		ItemSelected += _ => WriteToConfig();

@@ -5,39 +5,14 @@
 [ext_resource type="PackedScene" uid="uid://xvc01jygcwse" path="res://Scenes/responsive_button_area.tscn" id="2_4wbbm"]
 [ext_resource type="Script" uid="uid://b5oshbajlo4j7" path="res://Scripts/ShellOpen.cs" id="3_8a8id"]
 
-[node name="MiscPage" type="VBoxContainer" unique_id=1874196611 node_paths=PackedStringArray("accountImportButton", "collectionBookSpinbox")]
+[node name="MiscPage" type="VBoxContainer" unique_id=1874196611 node_paths=PackedStringArray("accountImportButton", "collectionBookSpinbox", "exchangeTokenBtn")]
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 script = ExtResource("1_u4265")
 loginSceneFilePath = "res://Scenes/Desktop/desktopLogin.tscn"
 accountImportButton = NodePath("VBoxContainer/MarginContainer/Responsive Button Area")
 collectionBookSpinbox = NodePath("HBoxContainer/SpinBox")
-
-[node name="Banjo" type="Button" parent="." unique_id=1419632038]
-visible = false
-layout_mode = 2
-text = "Extract Game Assets"
-
-[node name="SkipLlamaRewards" type="CheckBox" parent="." unique_id=854074333]
-visible = false
-layout_mode = 2
-layout_direction = 3
-text = "Skip all Llama rewards"
-alignment = 2
-
-[node name="ClaimFreeLlamas" type="CheckBox" parent="." unique_id=822165593]
-visible = false
-layout_mode = 2
-layout_direction = 3
-text = "Auto-Claim free Llamas"
-alignment = 2
-
-[node name="RecycleFreeRewards" type="CheckBox" parent="." unique_id=1631057433]
-visible = false
-layout_mode = 2
-layout_direction = 3
-text = "Auto-Recycle free Llama rewards"
-alignment = 2
+exchangeTokenBtn = NodePath("VBoxContainer/ExchangeToken")
 
 [node name="AutoCreatorCode" type="CheckBox" parent="." unique_id=1491636516]
 layout_mode = 2
@@ -47,19 +22,9 @@ alignment = 2
 script = ExtResource("1_8gj08")
 section = "automation"
 key = "creatorcode"
+requiresFeatures = PackedStringArray("account")
 
-[node name="AutoDetectMissionReset" type="CheckBox" parent="." unique_id=1361826122]
-layout_mode = 2
-layout_direction = 3
-button_pressed = true
-text = "Detect multiple Mission Resets"
-alignment = 2
-script = ExtResource("1_8gj08")
-section = "missions"
-key = "reset_detection"
-defaultValue = true
-
-[node name="ShowMissionBackgrounds2" type="CheckBox" parent="." unique_id=1694764873]
+[node name="TodayCosmeticFilter" type="CheckBox" parent="." unique_id=1694764873]
 layout_mode = 2
 layout_direction = 3
 text = "Filter Cosmetics added to the Shop"
@@ -67,17 +32,6 @@ alignment = 2
 script = ExtResource("1_8gj08")
 section = "item_shop"
 key = "auto_filter_new"
-
-[node name="FilterMissionPower" type="CheckBox" parent="." unique_id=753307577]
-layout_mode = 2
-layout_direction = 3
-button_pressed = true
-text = "Filter Missions by Power Level"
-alignment = 2
-script = ExtResource("1_8gj08")
-section = "missions"
-key = "filter_power_default"
-defaultValue = true
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=666001406]
 visible = false
@@ -103,16 +57,6 @@ text = "Go"
 layout_mode = 2
 size_flags_vertical = 3
 alignment = 2
-
-[node name="ReportButton" type="Button" parent="VBoxContainer" unique_id=2021986333]
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Report Issue"
-
-[node name="ReportLink" type="Node" parent="VBoxContainer/ReportButton" unique_id=183850390]
-script = ExtResource("3_8a8id")
-defaultURI = "https://github.com/PegLegFN/PegLeg/issues"
 
 [node name="MarginContainer" type="MarginContainer" parent="VBoxContainer" unique_id=1199043766]
 visible = false
@@ -167,20 +111,7 @@ defaultURI = "res://"
 globalise = true
 helperGlobalise = true
 
-[node name="CloseAppButton" type="Button" parent="VBoxContainer" unique_id=1892774698]
-visible = false
-layout_mode = 2
-size_flags_vertical = 8
-text = "Close PegLeg"
-
-[node name="ImportButtonOld" type="Button" parent="VBoxContainer" unique_id=1311553537]
-visible = false
-layout_mode = 2
-text = "Import accounts from PegLeg (Release)"
-
-[connection signal="pressed" from="VBoxContainer/ReportButton" to="VBoxContainer/ReportButton/ReportLink" method="ShellOpenDefault"]
 [connection signal="HoldPressed" from="VBoxContainer/MarginContainer/Responsive Button Area" to="." method="ImportAccounts"]
 [connection signal="pressed" from="VBoxContainer/ExchangeToken" to="." method="CopyExchange"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer2/UserDataButton" to="VBoxContainer/HBoxContainer2/UserDataButton/AppdataLink" method="ShellOpenDefault"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer2/InstallFolderButton" to="VBoxContainer/HBoxContainer2/InstallFolderButton/ExeLink" method="ShellOpenDefault"]
-[connection signal="pressed" from="VBoxContainer/CloseAppButton" to="." method="CloseApp"]

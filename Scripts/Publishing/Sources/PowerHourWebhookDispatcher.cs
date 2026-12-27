@@ -200,7 +200,7 @@ public partial class PowerHourWebhookDispatcher : Node
 		{
 			"Discord" => new(
 				template.Replace("{timestamp}", isStartStamp ? 
-					$"{timestamp.Discordify()} ({timestamp.Discordify(Helpers.DiscordTimeFormat.ShortTime)}-({endStamp.Discordify(Helpers.DiscordTimeFormat.ShortTime)}))" : 
+					$"{timestamp.Discordify()} ({timestamp.Discordify(Helpers.DiscordTimeFormat.ShortTime)}-{endStamp.Discordify(Helpers.DiscordTimeFormat.ShortTime)})" : 
 					$"{timestamp.Discordify()} ({timestamp.Discordify(Helpers.DiscordTimeFormat.ShortTime)})"
 				) + discordSuffix, 
 				images: [noImage ? null : await transparant.GetOrCapture()]

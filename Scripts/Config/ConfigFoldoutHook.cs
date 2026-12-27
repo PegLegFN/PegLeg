@@ -15,6 +15,9 @@ public partial class ConfigFoldoutHook : FoldableContainer
 	[Export]
 	bool logChanges = false;
 
+	[Export]
+	string[] requiresFeatures;
+
 	bool valueIsChanging;
 
 	public void UpdateTargetSetting(string section, string key)
@@ -29,6 +32,9 @@ public partial class ConfigFoldoutHook : FoldableContainer
 
 	public override void _Ready()
 	{
+		Visible = Helpers.ValidateFeatures(requiresFeatures);
+		if (!Visible)
+			return;
 		FoldingChanged += SetInvertedValue;
 		AppConfig.OnConfigChanged += UpdateValue;
 		valueIsChanging = true;

@@ -169,128 +169,6 @@ public static partial class Helpers
 		catch (Exception e) { GD.PushError($"Unhandled async exception in RunWithDelay: {e}"); }
 	}
 
-	//public static void GetNodeOrNull<T>(this Node owner, NodePath path, out T result) where T : Node
-	//{
-	//    result = owner.GetNodeOrNull<T>(path);
-	//}
-	//public static void GetNodesOrNull<T>(this Node owner, NodePath[] paths, out T[] result) where T : Node
-	//{
-	//    result = new T[paths.Length];
-	//    for (int i = 0; i < paths.Length; i++)
-	//    {
-	//        result[i] = owner.GetNodeOrNull<T>(paths[i]);
-	//    }
-	//}
-
-	/* Old Web Request system
-	public static async Task<JsonNode> MakeRequest(HttpMethod method, System.Net.Http.HttpClient endpoint, string uri, string body, AuthenticationHeaderValue authentication, string mediaType = "application/x-www-form-urlencoded", bool addCosmeticHeader = false)
-	{
-		using StringContent content = mediaType != "" ? new(body, Encoding.UTF8, mediaType) : null;
-		using var request = new HttpRequestMessage(method, uri) { Content = content };
-		if (authentication is not null)
-			request.Headers.Authorization = authentication;
-		if (addCosmeticHeader)
-			request.Headers.Add("x-api-key", cosmeticSalsa);
-		return await MakeRequest(endpoint, request);
-	}
-
-	public static async Task<JsonNode> MakeRequest(System.Net.Http.HttpClient endpoint, HttpRequestMessage request)
-	{
-		using var result = await MakeRequestRaw(endpoint, request);
-		var resultText = result is not null ? await result.Content.ReadAsStringAsync() : null;
-
-		JsonNode resultNode = null;
-		try
-		{
-			resultNode = JsonNode.Parse(resultText);
-		}
-		catch (JsonException)
-		{
-			GD.Print("result was not json: " + resultText);
-			resultNode = new JsonObject()
-			{
-				["success"] = result.IsSuccessStatusCode,
-				["code"] = (int)result.StatusCode,
-				["response"] = resultText,
-			};
-			if (result.StatusCode == System.Net.HttpStatusCode.GatewayTimeout)
-				resultNode["offline"] = true;
-		}
-		catch (ArgumentNullException)
-		{
-			GD.Print("result text was null");
-			resultNode = new JsonObject()
-			{
-				["success"] = result?.IsSuccessStatusCode ?? false,
-			};
-			if(result is not null)
-				resultNode["code"] = (int)result.StatusCode;
-			if (result?.StatusCode == System.Net.HttpStatusCode.GatewayTimeout)
-				resultNode["offline"] = true;
-		}
-
-		if (result?.IsSuccessStatusCode == true)
-			resultNode ??= new JsonObject() { ["success"] = true };
-		//todo: throw exception when encountering a response with an errorMessage
-
-		if (resultNode is JsonObject && resultNode["numericErrorCode"]?.GetValue<int>() == 1031)
-		{
-			//todo: move this web stuff around so that we know which account is making the request
-			GameAccount.activeAccount.ForceExpireToken();
-		}
-
-		return resultNode;
-	}
-
-	public static async Task<HttpResponseMessage> MakeRequestRaw(System.Net.Http.HttpClient endpoint, HttpRequestMessage request)
-	{
-		//GD.Print("Debug: "+request.ToString());
-		HttpResponseMessage response = null;
-		try
-		{
-			response = await endpoint.SendAsync(request);
-			response.EnsureSuccessStatusCode();
-		}
-		catch (HttpRequestException ex)
-		{
-			if (await IsOffline())
-			{
-				GD.Print($"Offline ({response})");
-				return new() { Content = new StringContent("Offline"), StatusCode = System.Net.HttpStatusCode.GatewayTimeout };
-			}
-			try
-			{
-				var resultText = response is not null ? await response.Content.ReadAsStringAsync() : null;
-				if(resultText is not null)
-				{
-					var resultNode = JsonNode.Parse(resultText);
-					if (resultNode["numericErrorCode"]?.GetValue<int>() == 1012)
-					{
-						// silences Device Code check fails
-						return response;
-					}
-				}
-			}
-			catch (JsonException) { }
-			catch (Exception e)
-			{
-				GD.PushError("Exception in web request: "+e.Message);
-			}
-			GD.Print($"\nException Caught! ({ex.HttpRequestError})");
-			GD.Print($"Message :{ex.Message} ");
-			GD.Print($"Response :{(response is not null ? (await response.Content.ReadAsStringAsync()) : "null response")} ");
-		}
-		return response;
-	}
-	*/
-
-	//assumes google is online
-	public static async Task<bool> IsOffline()
-	{
-		var reply = await new Ping().SendPingAsync("8.8.8.8", 500);
-		return reply.Status != IPStatus.Success;
-	}
-
 	public static string JoinString(this IEnumerable<object> objects, string separator = ", ") => string.Join(separator, objects);
 
 	static char[] compactNumberMilestones = "KMBT".ToCharArray();
@@ -429,6 +307,20 @@ public static partial class Helpers
 		}
 	}
 
+	public static bool ValidateFeatures(string[] requiredFeatures)
+	{
+		if ((requiredFeatures?.Length ?? 0) == 0)
+			return true;
+		if (requiredFeatures.Contains("litemode") && !AppConfig.Get("core", "litemode", false))
+			return false;
+		if (requiredFeatures.Contains("account") && AppConfig.Get("core", "litemode", false))
+			return false;
+		requiredFeatures = [.. requiredFeatures.Except(["litemode", "account"])];
+		if (requiredFeatures.Any(f => !OS.HasFeature(f)))
+			return false;
+		return true;
+	}
+
 	public static async void StartTask(this Task task)
 	{
 		try { await task; }
@@ -534,6 +426,7 @@ public static partial class Helpers
 			node.Disconnect(signalName, callable);
 	}
 
+#pragma warning disable CS8632 // The annotation for nullable reference types should only be used in code within a '#nullable' annotations context.
 	//runs each invocation safely in a try catch statement. Not useful here, but prob will be in BlakebeardLib
 	internal static void SafeInvoke<T>(this T deleagte, params object?[]? parameters) where T : Delegate
 	{
@@ -546,6 +439,7 @@ public static partial class Helpers
 			catch { }
 		}
 	}
+#pragma warning restore CS8632 // The annotation for nullable reference types should only be used in code within a '#nullable' annotations context.
 
 	public static T GetMetaOrDefault<[MustBeVariant] T>(this Node node, string name)
 	{

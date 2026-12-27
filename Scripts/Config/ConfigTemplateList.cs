@@ -39,7 +39,7 @@ public partial class ConfigTemplateList : Button
 	TooltipMode tooltipMode;
 
 	[Export]
-	Texture2D swapIcon;
+	string[] requiresFeatures;
 
 	enum TooltipMode
 	{
@@ -55,6 +55,10 @@ public partial class ConfigTemplateList : Button
 	int listEndOffset = 0;
 	public override void _Ready()
 	{
+		Visible = Helpers.ValidateFeatures(requiresFeatures);
+		if (!Visible)
+			return;
+
 		menu ??= GetChildOrNull<PopupMenu>(0);
 		if(menu is null)
 		{
@@ -69,7 +73,7 @@ public partial class ConfigTemplateList : Button
 		allOptions = [.. allOptions.OrderBy(t => t.SortingName)];
 		menu.Clear();
 
-		menu.AddIconItem(swapIcon, "Invert Selection");
+		menu.AddIconItem(ResourceLoader.Load<Texture2D>("uid://fu8u7pasyjfx"), "Invert Selection");
 		menu.AddSeparator();
 
 		for (int i = 0; i < allOptions.Length; i++)

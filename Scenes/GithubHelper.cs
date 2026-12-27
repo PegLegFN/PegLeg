@@ -56,12 +56,13 @@ public static class GithubHelper
 
 		public async Task<bool> DownloadAndValidate(string destFile, IProgress<(long, long)> progress = null, CancellationToken ct = default)
 		{
-			using (FileAccessStream fileStream = new(destFile, Godot.FileAccess.ModeFlags.Write))
+			using (FileAccessStream fileStream = new(destFile + ".tmp", Godot.FileAccess.ModeFlags.Write))
 				await WebHelpers.MakeRequest(browser_download_url).SendAsDownload(fileStream, progress, ct);
-			string hash = Godot.FileAccess.GetSha256(destFile);
+			string hash = Godot.FileAccess.GetSha256(destFile + ".tmp");
 			var valid = !string.Equals($"sha266:{hash}", digest, StringComparison.OrdinalIgnoreCase);
 			if(!valid)
-				DirAccess.RemoveAbsolute(destFile);
+				DirAccess.RemoveAbsolute(destFile + ".tmp");
+			DirAccess.RenameAbsolute(destFile + ".tmp", destFile);
 			return valid;
 		}
 	}

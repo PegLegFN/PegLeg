@@ -126,15 +126,23 @@ size_flags_vertical = 0
 layout_mode = 2
 size_flags_vertical = 0
 
-[node name="Winterfest" type="FoldableContainer" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer" unique_id=1500453944]
+[node name="WinterfestContainer" type="MarginContainer" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer" unique_id=1319190420]
+layout_mode = 2
+
+[node name="Winterfest" type="FoldableContainer" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer/WinterfestContainer" unique_id=1500453944]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_61r2g")
 title = "Winterfest Presents"
 title_alignment = 1
+script = ExtResource("7_8j6oq")
+section = "dashboard"
+key = "winterfest"
+requiresFeatures = PackedStringArray("account")
 
-[node name="DashboardWinterfest" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer/Winterfest" unique_id=654609388 instance=ExtResource("5_61r2g")]
+[node name="DashboardWinterfest" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer/WinterfestContainer/Winterfest" unique_id=654609388 node_paths=PackedStringArray("root") instance=ExtResource("5_61r2g")]
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 2
+root = NodePath("../..")
 
 [node name="Shops" type="FoldableContainer" parent="ScrollContainer/HSplitContainer/BeastDashboard/MarginContainer/VBoxContainer" unique_id=475068518]
 layout_mode = 2

@@ -72,7 +72,13 @@ public partial class VerticalTab : Control
 	{
 		triggerButton?.Text = pageNode?.Name ?? "";
 		EmitSignalIsUpdate(triggerButton.Text == "Updates");
-		Visible = pageNode?.IsInGroup("HideTab") == false;
+		Visible =
+			pageNode?.IsInGroup("HideTab") == false &&
+			(
+				Engine.IsEditorHint() ||
+				pageNode?.TryGetMeta("requiresFeatures", out string[] requirements) != true ||
+				Helpers.ValidateFeatures(requirements)
+			);
 		Name = (pageNode?.Name ?? "Blank") + "Tab";
 	}
 

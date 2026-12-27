@@ -24,6 +24,12 @@ public partial class ConfigTextHook : Control
 	[Export]
 	double cooldown = 0.5;
 
+	[Export]
+	string[] requiresFeatures;
+
+	[Export]
+	Control visibilityNode;
+
 
 	public void UpdateTargetSetting(string section, string key)
 	{
@@ -34,6 +40,11 @@ public partial class ConfigTextHook : Control
 
 	public override void _Ready()
 	{
+		visibilityNode ??= this;
+		visibilityNode.Visible = Helpers.ValidateFeatures(requiresFeatures);
+		if (!visibilityNode.Visible)
+			return;
+
 		if (tryBind)
 		{
 			if ((string)Get("text") is not null)

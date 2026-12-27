@@ -424,12 +424,12 @@ public partial class NotificationDispatcher : Node
 		if ((ventMythics > 0 || ventSurvivors > 0) && nativeBody.Length > 0)
 			nativeBody.Append("\nVentures: ");
 		if (ventMythics > 0)
-			nativeBody.Append($"Mythics: {mythics}");
+			nativeBody.Append($"Mythics: {ventMythics}");
 		if (ventSurvivors > 0)
 		{
 			if (ventMythics > 0)
 				nativeBody.Append(", ");
-			nativeBody.Append($"Legendary Survivors: {survivors}");
+			nativeBody.Append($"Legendary Survivors: {ventSurvivors}");
 		}
 
 		if (mainItems.Count > 20)

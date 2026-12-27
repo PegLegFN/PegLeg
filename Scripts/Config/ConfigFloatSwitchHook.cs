@@ -16,6 +16,11 @@ public partial class ConfigFloatSwitchHook : SwitchController
 
 	bool valueIsChanging;
 
+	public override void _Ready()
+	{
+		base._Ready();
+	}
+
 	protected override void Initialise(int defaultIndex)
 	{
 		if ((values?.Length ?? 0) == 0)

@@ -132,8 +132,11 @@ public partial class ItemInbox : Control
 				item.template?.Unrecyclable == false &&
 				autorecycleFilter(r.FindItem(account))
 			).ToArray();
-			rewards = [.. rewards.Except(toRecycle)];
-			RecycleRewardsAs(account, toRecycle);
+			if (toRecycle.Length > 0)
+			{
+				rewards = [.. rewards.Except(toRecycle)];
+				RecycleRewardsAs(account, toRecycle);
+			}
 		}
 
 		if (!itemInbox.TryGetValue(account.accountId, out var inbox))

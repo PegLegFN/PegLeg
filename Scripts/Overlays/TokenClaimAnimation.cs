@@ -96,8 +96,8 @@ public partial class TokenClaimAnimation : Control
 	public static void StartClaiming(GameOffer[] offers) => instance?.StartClaimingInst(offers);
 	async void StartClaimingInst(GameOffer[] offers)
 	{
-		//claim bundles first to save time
-		offers = [.. offers.OrderByDescending(o => o.IsDynamicBundle)];
+		//claim larger bundles first to save time
+		offers = [.. offers.OrderByDescending(o => o.itemGrants.Length)];
 		progressLabel.Text = $"0/{offers.Length} Offers Claimed";
 		warningLabel.Visible = false;
 

@@ -12,6 +12,18 @@
 offset_right = 334.0
 offset_bottom = 198.0
 
+[node name="FilterMissionPower" type="CheckBox" parent="." unique_id=430114614]
+layout_mode = 2
+layout_direction = 3
+button_pressed = true
+text = "Filter Missions by Power Level"
+alignment = 2
+script = ExtResource("1_p4q3c")
+section = "missions"
+key = "filter_power_default"
+defaultValue = true
+requiresFeatures = PackedStringArray("account")
+
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=257004908]
 visible = false
 layout_mode = 2
@@ -96,16 +108,27 @@ script = ExtResource("1_p4q3c")
 section = "missions"
 key = "split_grouped_stacks"
 
-[node name="FoldableContainer" type="FoldableContainer" parent="." unique_id=93952813]
+[node name="ShowMissionBackgrounds" type="CheckBox" parent="." unique_id=546791083]
+layout_mode = 2
+layout_direction = 3
+button_pressed = true
+text = "Show mission background images"
+alignment = 2
+script = ExtResource("1_p4q3c")
+section = "missions"
+key = "show_background"
+defaultValue = true
+
+[node name="NotableFilterAccount" type="FoldableContainer" parent="." unique_id=93952813]
 layout_mode = 2
 folded = true
 title = "Notable Item Filter (per-account)"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="FoldableContainer" unique_id=141283485]
+[node name="VBoxContainer" type="VBoxContainer" parent="NotableFilterAccount" unique_id=141283485]
 visible = false
 layout_mode = 2
 
-[node name="GroupVBucks" type="CheckBox" parent="FoldableContainer/VBoxContainer" unique_id=1185557558]
+[node name="GroupVBucks" type="CheckBox" parent="NotableFilterAccount/VBoxContainer" unique_id=1185557558]
 visible = false
 layout_mode = 2
 layout_direction = 3
@@ -115,7 +138,7 @@ script = ExtResource("1_p4q3c")
 section = "missions"
 key = "simpleFilter"
 
-[node name="NotableFilter" type="TextEdit" parent="FoldableContainer/VBoxContainer" unique_id=1383090912]
+[node name="NotableFilter" type="TextEdit" parent="NotableFilterAccount/VBoxContainer" unique_id=1383090912 node_paths=PackedStringArray("visibilityNode")]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "eg: Mythic | \"X-Ray Tickets\" | (Legendary Hero)"
@@ -127,27 +150,18 @@ script = ExtResource("2_s2kuj")
 section = "missions"
 key = "notable_mission_filter"
 accountMode = true
+requiresFeatures = PackedStringArray("account")
+visibilityNode = NodePath("../..")
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="." unique_id=2141917151]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="DefaultMissionSearchLabel" type="Label" parent="VBoxContainer2" unique_id=134436572]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/line_spacing = 0
-text = "Notable Item Filter (Per Account)"
-
-[node name="NotableItemCap" type="HBoxContainer" parent="." unique_id=1427632394]
+[node name="NotableItemCap" type="HBoxContainer" parent="NotableFilterAccount/VBoxContainer" unique_id=1427632394]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="NotableItemCap" unique_id=1815566311]
+[node name="Label" type="Label" parent="NotableFilterAccount/VBoxContainer/NotableItemCap" unique_id=1815566311]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Max Notable Items  "
 
-[node name="HSlider" type="HSlider" parent="NotableItemCap" unique_id=2065745797]
+[node name="HSlider" type="HSlider" parent="NotableFilterAccount/VBoxContainer/NotableItemCap" unique_id=2065745797]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 30.0
@@ -163,21 +177,21 @@ asInt = true
 defaultValue = 20.0
 requireApply = false
 
-[node name="Label2" type="Label" parent="NotableItemCap" unique_id=450573100]
+[node name="Label2" type="Label" parent="NotableFilterAccount/VBoxContainer/NotableItemCap" unique_id=450573100]
 custom_minimum_size = Vector2(35, 0)
 layout_mode = 2
 text = "20"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Button" type="Button" parent="NotableItemCap" unique_id=1688864720]
+[node name="Button" type="Button" parent="NotableFilterAccount/VBoxContainer/NotableItemCap" unique_id=1688864720]
 visible = false
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme_type_variation = &"LargeButton"
 text = "Apply"
 
-[node name="TextureRect" type="TextureRect" parent="NotableItemCap/Button" unique_id=1030555280]
+[node name="TextureRect" type="TextureRect" parent="NotableFilterAccount/VBoxContainer/NotableItemCap/Button" unique_id=1030555280]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -188,16 +202,87 @@ grow_vertical = 2
 texture = ExtResource("4_n30m0")
 expand_mode = 1
 
-[node name="ShowMissionBackgrounds" type="CheckBox" parent="." unique_id=546791083]
+[node name="NotableFilterLite" type="FoldableContainer" parent="." unique_id=403759142]
+layout_mode = 2
+folded = true
+title = "Notable Item Filter"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="NotableFilterLite" unique_id=330512086]
+visible = false
+layout_mode = 2
+
+[node name="GroupVBucks" type="CheckBox" parent="NotableFilterLite/VBoxContainer" unique_id=895666106]
+visible = false
 layout_mode = 2
 layout_direction = 3
-button_pressed = true
-text = "Show mission background images"
+text = "Simple Filter Mode"
 alignment = 2
 script = ExtResource("1_p4q3c")
 section = "missions"
-key = "show_background"
-defaultValue = true
+key = "simpleFilter"
+
+[node name="NotableFilter" type="TextEdit" parent="NotableFilterLite/VBoxContainer" unique_id=441554841 node_paths=PackedStringArray("visibilityNode")]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "eg: Mythic | \"X-Ray Tickets\" | (Legendary Hero)"
+context_menu_enabled = false
+emoji_menu_enabled = false
+wrap_mode = 1
+scroll_fit_content_height = true
+script = ExtResource("2_s2kuj")
+section = "missions"
+key = "lite_notable_filter"
+requiresFeatures = PackedStringArray("litemode")
+visibilityNode = NodePath("../..")
+
+[node name="NotableItemCap" type="HBoxContainer" parent="NotableFilterLite/VBoxContainer" unique_id=1785014238]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="NotableFilterLite/VBoxContainer/NotableItemCap" unique_id=894033791]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Max Notable Items  "
+
+[node name="HSlider" type="HSlider" parent="NotableFilterLite/VBoxContainer/NotableItemCap" unique_id=1379251233]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 30.0
+value = 20.0
+rounded = true
+scrollable = false
+tick_count = 7
+ticks_on_borders = true
+script = ExtResource("3_qiwkn")
+section = "missions"
+key = "notable_count"
+asInt = true
+defaultValue = 20.0
+requireApply = false
+
+[node name="Label2" type="Label" parent="NotableFilterLite/VBoxContainer/NotableItemCap" unique_id=572991502]
+custom_minimum_size = Vector2(35, 0)
+layout_mode = 2
+text = "20"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Button" type="Button" parent="NotableFilterLite/VBoxContainer/NotableItemCap" unique_id=1208904626]
+visible = false
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_type_variation = &"LargeButton"
+text = "Apply"
+
+[node name="TextureRect" type="TextureRect" parent="NotableFilterLite/VBoxContainer/NotableItemCap/Button" unique_id=211857074]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_n30m0")
+expand_mode = 1
 
 [node name="PowerHourHeadsUp" type="HBoxContainer" parent="." unique_id=2095635053]
 layout_mode = 2
@@ -296,7 +381,6 @@ section = "missions"
 key = "todo_sort_mode"
 
 [node name="ShowClickbait" type="CheckBox" parent="." unique_id=1729017766]
-visible = false
 layout_mode = 2
 layout_direction = 3
 button_pressed = true
@@ -306,6 +390,7 @@ script = ExtResource("1_p4q3c")
 section = "ui"
 key = "show_ph_clickbait"
 defaultValue = true
+requiresFeatures = PackedStringArray("litemode")
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="." unique_id=1959425577]
 layout_mode = 2
@@ -327,10 +412,14 @@ tooltip_text = "Adjusts style elements to make a self proclaimed \"Satisfied Cli
 texture = ExtResource("7_4u2l4")
 expand_mode = 1
 
-[connection signal="AppliedChanged" from="NotableItemCap/HSlider" to="NotableItemCap/Button" method="set_disabled"]
-[connection signal="ConfigValueChanged" from="NotableItemCap/HSlider" to="NotableItemCap/HSlider" method="SetValue"]
-[connection signal="UnappliedLabelChanged" from="NotableItemCap/HSlider" to="NotableItemCap/Label2" method="set_text"]
-[connection signal="pressed" from="NotableItemCap/Button" to="NotableItemCap/HSlider" method="ApplyValue"]
+[connection signal="AppliedChanged" from="NotableFilterAccount/VBoxContainer/NotableItemCap/HSlider" to="NotableFilterAccount/VBoxContainer/NotableItemCap/Button" method="set_disabled"]
+[connection signal="ConfigValueChanged" from="NotableFilterAccount/VBoxContainer/NotableItemCap/HSlider" to="NotableFilterAccount/VBoxContainer/NotableItemCap/HSlider" method="SetValue"]
+[connection signal="UnappliedLabelChanged" from="NotableFilterAccount/VBoxContainer/NotableItemCap/HSlider" to="NotableFilterAccount/VBoxContainer/NotableItemCap/Label2" method="set_text"]
+[connection signal="pressed" from="NotableFilterAccount/VBoxContainer/NotableItemCap/Button" to="NotableFilterAccount/VBoxContainer/NotableItemCap/HSlider" method="ApplyValue"]
+[connection signal="AppliedChanged" from="NotableFilterLite/VBoxContainer/NotableItemCap/HSlider" to="NotableFilterLite/VBoxContainer/NotableItemCap/Button" method="set_disabled"]
+[connection signal="ConfigValueChanged" from="NotableFilterLite/VBoxContainer/NotableItemCap/HSlider" to="NotableFilterLite/VBoxContainer/NotableItemCap/HSlider" method="SetValue"]
+[connection signal="UnappliedLabelChanged" from="NotableFilterLite/VBoxContainer/NotableItemCap/HSlider" to="NotableFilterLite/VBoxContainer/NotableItemCap/Label2" method="set_text"]
+[connection signal="pressed" from="NotableFilterLite/VBoxContainer/NotableItemCap/Button" to="NotableFilterLite/VBoxContainer/NotableItemCap/HSlider" method="ApplyValue"]
 [connection signal="AppliedChanged" from="PowerHourHeadsUp/HSlider" to="PowerHourHeadsUp/Button" method="set_disabled"]
 [connection signal="ConfigValueChanged" from="PowerHourHeadsUp/HSlider" to="PowerHourHeadsUp/HSlider" method="SetValue"]
 [connection signal="UnappliedLabelChanged" from="PowerHourHeadsUp/HSlider" to="PowerHourHeadsUp/Label2" method="set_text"]
