@@ -53,7 +53,7 @@ public partial class NotificationManager : Control
 		window = GetWindow();
 		UpdateWindowTangibility();
 		baseSize = window.Size;
-		window.Visible = AppConfig.Get("experimental", "advanced_notifications", false);
+		window.Visible = AppConfig.Get("core", "notifications", true) && AppConfig.Get("experimental", "advanced_notifications", false);
 		RefreshPositionAndScale();
 
 		foreach (var notification in notificationInstances)
@@ -106,13 +106,11 @@ public partial class NotificationManager : Control
 	{
 		if (node is not JsonValue value)
 			return;
-		if (section == "experimental" && key == "advanced_notifications" && value.TryGetValue(out bool notifsVisible))
+		if ((section == "core" && key == "notifications") || (section == "experimental" && key == "advanced_notifications"))
 		{
-			window.Visible = notifsVisible;
-			if (notifsVisible)
-			{
+			window.Visible = AppConfig.Get("core", "notifications", true) && AppConfig.Get("experimental", "advanced_notifications", false);
+			if (window.Visible)
 				RefreshPositionAndScale();
-			}
 		}
 		if (section == "notification" && key == "scale")
 			SetScale(value.TryGetValue(out double scale) ? (float)scale : 1);
@@ -197,7 +195,9 @@ public partial class NotificationManager : Control
 	bool allowOutOfRange = false;
 	async void AppendFromQueue()
 	{
-		if(!AppConfig.Get("experimental", "advanced_notifications", false))
+		if (!AppConfig.Get("core", "notifications", true))
+			return;
+		if (!AppConfig.Get("experimental", "advanced_notifications", false))
 		{
 			if (isListChanging)
 			{

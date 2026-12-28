@@ -143,6 +143,14 @@ public partial class CosmoRequests
 			"1024x1024"
 		);
 
+	public static CosmoImageData GetItemTurntableTest(string templateId) =>
+		GetImageData(
+			templateId,
+			"store_turntable",
+			null,
+			"webm-sm"
+		);
+
 	public static CosmoImageData GetImageData(
 		string templateId,
 		string descriptorSuffix,

@@ -158,29 +158,6 @@ public partial class Bootstrap : Node
 			}
 #endif
 			PaletteHelper.Initialise();
-			var preferredScreen = AppConfig.Get("ui", "preferred_screen", -1);
-			if (preferredScreen <= -1)
-			{
-				preferredScreen = DisplayServer.GetScreenFromRect(
-					new(
-						DisplayServer.MouseGetPosition(),
-						Vector2.One
-					)
-				);
-				if (preferredScreen <= -1)
-				{
-					preferredScreen = 0;
-					GD.Print($"Fallback Screen: {preferredScreen}");
-				}
-				else
-					GD.Print($"Auto Screen: {preferredScreen}");
-			}
-			else
-			{
-				GD.Print($"Preferred Screen: {preferredScreen}");
-			}
-			window.CurrentScreen = preferredScreen;
-			window.Position = Vector2I.One * -10000;
 			BufferKeySetting.LoadLocalOrgsAndChannels();
 			CatalogRequests.CleanCosmeticResourceCache();
 
@@ -321,9 +298,9 @@ public partial class Bootstrap : Node
 			if (await a.SetAsActiveAccount())
 				break;
 		}
-
-		GetWindow().Win64SetVisible(true);
-		GetWindow().MoveToCenter();
+		var win = GetWindow();
+		win.Win64SetVisible(true);
+		CenterOnPreferredScreen(win);
 		launchContent.Visible = true;
 		launchAccountList.AccountSelectedUnauthed += LaunchAsAccount;
 		launchAccountList.PopulateAccounts();
@@ -337,6 +314,33 @@ public partial class Bootstrap : Node
 		GetTree().Quit();
 	}
 
+	void CenterOnPreferredScreen(Window window)
+	{
+		var preferredScreen = AppConfig.Get("ui", "preferred_screen", -1);
+		if (preferredScreen <= -1)
+		{
+			preferredScreen = DisplayServer.GetScreenFromRect(
+				new(
+					DisplayServer.MouseGetPosition(),
+					Vector2.One
+				)
+			);
+			if (preferredScreen <= -1)
+			{
+				preferredScreen = 0;
+				GD.Print($"Fallback Screen: {preferredScreen}");
+			}
+			else
+				GD.Print($"Auto Screen: {preferredScreen}");
+		}
+		else
+		{
+			GD.Print($"Preferred Screen: {preferredScreen}");
+		}
+		window.CurrentScreen = preferredScreen;
+		window.MoveToCenter();
+	}
+
 	async void Initialise()
 	{
 #if GODOT_PC
@@ -344,8 +348,7 @@ public partial class Bootstrap : Node
 		{
 			await Helpers.WaitForFrames(5);
 			var win = GetWindow();
-			win.MoveToCenter();
-			win.GrabFocus();
+			CenterOnPreferredScreen(win);
 		}
 #endif
 		liteContent.Visible = false;
@@ -393,6 +396,7 @@ public partial class Bootstrap : Node
 			CosmoRequests.GetImageData("AthenaCharacter:character_techtomato", "locker_preview_image").Print();
 			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:dav2_cid_817_m_dirtydocks", "preview_image", [1]).Print();
 			CosmoRequests.GetImageData("AthenaItemShopOfferDisplayData:DAv2_Bundle_Featured_Wheel_EvilOrnament01", "store_image").Print();
+			CosmoRequests.GetItemTurntableTest("AthenaCharacter:character_mouse").Print();
 #endif
 
 			//PrintDistinctIconCount("Hero", "Defender");

@@ -3,10 +3,8 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 public static class GameLauncher
@@ -72,23 +70,62 @@ public static class GameLauncher
 		public string InstallLocation { get; init; }
 	}
 
-	public static (string, string) ReadManifest()
+	struct NewInstallationData
 	{
-		string[] manifestFiles = [];
+		public string itemId { get; init; }
+		public string launchCommand { get; init; }
+		public string launchExecutable { get; init; }
+		public string dir { get; init; }
+	}
+
+	public static (string, string) FindInstallation()
+	{
+		var newInstallDataPath = System.IO.Path.Join(OS.GetEnvironment("LOCALAPPDATA"), "com.epicgames.eglv2/installations.jsonl");
+		if (FileAccess.FileExists(newInstallDataPath))
+		{
+			IEnumerable<string> installConfigStrings = [];
+			using (var file = FileAccess.Open(newInstallDataPath, FileAccess.ModeFlags.Read))
+			{
+				var len = file.GetLength();
+				List<string> lines = [];
+				//skip first line
+				file.GetLine();
+				while (file.GetPosition() < len)
+				{
+					lines.Add(file.GetLine());
+				}
+				lines.Reverse();
+				installConfigStrings = lines;
+			}
+			
+			foreach (var configString in installConfigStrings)
+			{
+				var config = JsonSerializer.Deserialize<NewInstallationData>(configString.Trim());
+				if (config.itemId != "4fe75bbc5a674f4f9b356b5c90567da5") //hopefully ok to hardcode this
+					continue;
+				string launchExe = System.IO.Path.Combine(config.dir, config.launchExecutable);
+				string obfId = config.launchCommand?.StartsWith(" -obfuscationid=") == true ? config.launchCommand[16..] : null;
+				AppConfig.Set("launcher", "launchExe", launchExe);
+				AppConfig.Set("launcher", "obfuscationId", obfId);
+				return (launchExe, obfId);
+			}
+
+			return (null, null);
+		}
 
 		var manifestFolder = System.IO.Path.Join(OS.GetEnvironment("PROGRAMDATA"), "Epic/EpicGamesLauncher/Data/Manifests");
-		if(DirAccess.DirExistsAbsolute(manifestFolder))
-			manifestFiles = [..DirAccess.GetFilesAt(manifestFolder).Select(file=> System.IO.Path.Join(manifestFolder, file))];
+		if(!DirAccess.DirExistsAbsolute(manifestFolder))
+			return (null, null);
 
-		var newManifestFolder = System.IO.Path.Join(OS.GetEnvironment("LOCALAPPDATA"), "com.epicgames.eglv2/import-scan/v1-items");
-		if (DirAccess.DirExistsAbsolute(newManifestFolder))
-			manifestFiles = [..manifestFiles, .. DirAccess.GetFilesAt(newManifestFolder).Select(file => System.IO.Path.Join(newManifestFolder, file))];
+		string[] manifestFiles = [.. DirAccess.GetFilesAt(manifestFolder).Select(file => System.IO.Path.Join(manifestFolder, file))];
 
 		foreach (var filePath in manifestFiles)
 		{
 			using var file = FileAccess.Open(filePath, FileAccess.ModeFlags.Read);
 			var data = JsonSerializer.Deserialize<ManifestData>(file.GetAsText());
-			if (data.LaunchExecutable?.StartsWith("FortniteGame") != true)
+			if (data.LaunchExecutable is null)
+				continue;
+			if (!data.LaunchExecutable.StartsWith("FortniteGame") || data.LaunchExecutable.Contains("UnrealEditorFortnite"))
 				continue;
 
 			string launchExe = System.IO.Path.Combine(data.InstallLocation, data.LaunchExecutable);
@@ -120,7 +157,7 @@ public static class GameLauncher
 
 		if (launchExe is null || !FileAccess.FileExists(launchExe))
 		{
-			(launchExe, obfId) = ReadManifest();
+			(launchExe, obfId) = FindInstallation();
 			if (launchExe is null || !FileAccess.FileExists(launchExe))
 			{
 				if (!quicklaunch)
