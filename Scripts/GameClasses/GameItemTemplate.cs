@@ -152,12 +152,12 @@ public partial class GameItemTemplate
 		importedTemplates?
 		.Where(kvp =>
 			kvp.Key.StartsWith(templateType + ":") &&
-			filter.Try(kvp.Value
-		))?
+			filter?.Invoke(kvp.Value) != false
+		)?
 		.Union(customTemplates
 			.Where(kvp =>
 				kvp.Key.StartsWith(templateType + ":") &&
-				filter.Try(kvp.Value)
+			filter?.Invoke(kvp.Value) != false
 			)
 		)?
 		.Select(kvp => kvp.Value) ?? [];
@@ -736,7 +736,7 @@ public partial class GameItemTemplate
 		if (commanderTemplate?.Type != "Hero" || (Type != "Hero" && Type != "TeamPerk"))
 			return false;
 		commanderReq ??= rawData[Type == "TeamPerk" ? "CommanderRequirement" : "HeroPerkRequirement"]?
-			.Deserialize<CommanderRequirement>(Helpers.JsonOptions.Fields);
+			.Deserialize<CommanderRequirement>(JsonHelpers.Presets.Fields);
 		if (commanderReq?.IsMatch(commanderTemplate) != false)
 			return true;
 		warning = commanderReq?.Description;
@@ -749,13 +749,13 @@ public partial class GameItemTemplate
 		if (heroTemplate?.Type != "Hero" || Type != "TeamPerk")
 			return false;
 		teamperkReq ??= rawData["SupportRequirements"]?
-			.Deserialize<TeamPerkSupportRequirements>(Helpers.JsonOptions.Fields);
+			.Deserialize<TeamPerkSupportRequirements>(JsonHelpers.Presets.Fields);
 		if (teamperkReq?.IsMatch(heroTemplate) == true)
 			return true;
 		return false;
 	}
 
-	public int TeamPerkMinRequirements => (teamperkReq ??= rawData["SupportRequirements"]?.Deserialize<TeamPerkSupportRequirements>(Helpers.JsonOptions.Fields)).Value.MinimumQuantity;
+	public int TeamPerkMinRequirements => (teamperkReq ??= rawData["SupportRequirements"]?.Deserialize<TeamPerkSupportRequirements>(JsonHelpers.Presets.Fields)).Value.MinimumQuantity;
 
 	struct CommanderRequirement
 	{

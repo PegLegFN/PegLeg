@@ -641,7 +641,7 @@ public partial class GameMission
 				return KeyValuePair.Create(pair.eventFlagName, GameItemTemplate.Get("GameplayModifier:" + pair.gameplayModifier.Split('.')[^1][..^1]));
 			}).DistinctBy(kvp => kvp.Key).ToDictionary();
 		}
-		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
+		public override string ToString() => JsonSerializer.Serialize(this, JsonHelpers.Presets.Fields);
 	}
 
 	[JsonSerializable(typeof(MissionData))]
@@ -669,8 +669,8 @@ public partial class GameMission
 		public static GameItemTemplate GetMissionGenerator(string generatorPath) => GameItemTemplate.Get($"MissionGen:{generatorPath[(generatorPath.LastIndexOf('.') + 1)..]}");
 		public string DifficultyRow => missionDifficultyInfo.rowName;
 		public DifficultyInfo GetDifficultyInfo() => GetDifficultyInfo(DifficultyRow);
-		public static DifficultyInfo GetDifficultyInfo(string row) => PegLegResourceManager.DifficultyInfo?[row]?.Deserialize<DifficultyInfo>(Helpers.JsonOptions.Fields);
-		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
+		public static DifficultyInfo GetDifficultyInfo(string row) => PegLegResourceManager.DifficultyInfo?[row]?.Deserialize<DifficultyInfo>(JsonHelpers.Presets.Fields);
+		public override string ToString() => JsonSerializer.Serialize(this, JsonHelpers.Presets.Fields);
 	}
 
 	[JsonSerializable(typeof(DifficultyInfo))]
@@ -681,7 +681,7 @@ public partial class GameMission
 		public int MaximumRating;
 		public int RecommendedRating;
 		public int RequiredRating;
-		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
+		public override string ToString() => JsonSerializer.Serialize(this, JsonHelpers.Presets.Fields);
 	}
 
 	[JsonSerializable(typeof(AlertData))]
@@ -692,7 +692,7 @@ public partial class GameMission
 		public DateTime availableUntil;
 		public ItemCollection missionAlertRewards;
 		public ItemCollection missionAlertModifiers;
-		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
+		public override string ToString() => JsonSerializer.Serialize(this, JsonHelpers.Presets.Fields);
 	}
 
 	[JsonSerializable(typeof(Tile))]
@@ -712,7 +712,7 @@ public partial class GameMission
 		int yCoordinate { get; init; }
 		[JsonIgnore]
 		public Vector2I Coordinates => new(xCoordinate, yCoordinate);
-		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
+		public override string ToString() => JsonSerializer.Serialize(this, JsonHelpers.Presets.Fields);
 	}
 
 	[JsonSerializable(typeof(Region))]
@@ -731,7 +731,7 @@ public partial class GameMission
 		}
 		public Requirements requirements;
 		//display mission weights to user?
-		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
+		public override string ToString() => JsonSerializer.Serialize(this, JsonHelpers.Presets.Fields);
 	}
 
 	static string TheaterNameToCat(string name) => name switch
@@ -778,7 +778,7 @@ public partial class GameMission
 			string theaterName = nameNode.GetValueKind() == JsonValueKind.String ? nameNode.ToString() : nameNode["en"]?.ToString();
 			string theaterCat = TheaterNameToCat(theaterName);
 			bool isVentures = theaterCat == "v";
-			var theaterInfo = theater["runtimeInfo"].Deserialize<TheaterInfo>(Helpers.JsonOptions.Fields) with
+			var theaterInfo = theater["runtimeInfo"].Deserialize<TheaterInfo>(JsonHelpers.Presets.Fields) with
 			{
 				displayName = theaterName,
 				category = theaterCat,
@@ -789,22 +789,22 @@ public partial class GameMission
 			var theaterMissionData = allMissions
 				.FirstOrDefault(t => t["theaterId"].ToString() == theaterID)
 				["availableMissions"]
-				.Deserialize<MissionData[]>(Helpers.JsonOptions.Fields);
+				.Deserialize<MissionData[]>(JsonHelpers.Presets.Fields);
 
 			//Mission Alerts (indexed by Tile Index, as that is the common factor between missions and mission alerts)
 			var missionAlertDict = allMissionAlerts
 				.FirstOrDefault(t => t["theaterId"].ToString() == theaterID)
 				["availableMissionAlerts"]
-				.Deserialize<AlertData[]>(Helpers.JsonOptions.Fields)
+				.Deserialize<AlertData[]>(JsonHelpers.Presets.Fields)
 				.Reverse()
 				.DistinctBy(a => a.tileIndex)
 				.ToDictionary(a => a.tileIndex);
 
 			theaterInfo.uniqueId = theater["uniqueId"].ToString();
-			theaterInfo.tiles = theater["tiles"].Deserialize<Tile[]>(Helpers.JsonOptions.Fields);
+			theaterInfo.tiles = theater["tiles"].Deserialize<Tile[]>(JsonHelpers.Presets.Fields);
 			for (int i = 0; i < theaterInfo.tiles.Length; i++)
 				theaterInfo.tiles[i]._tileIndex = i;
-			theaterInfo.regions = theater["regions"].Deserialize<Region[]>(Helpers.JsonOptions.Fields);
+			theaterInfo.regions = theater["regions"].Deserialize<Region[]>(JsonHelpers.Presets.Fields);
 
 			List<GameMission> theaterMissions = [];
 			foreach (var missionData in theaterMissionData)

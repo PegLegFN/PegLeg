@@ -236,7 +236,7 @@ public partial class PartyLoadoutsInterface : Control
 			//    .MakeRequest($"/party/api/v1/Fortnite/user/{GameAccount.activeAccount.accountId}")
 			//    .SetAuthorisation(GameAccount.activeAccount.AuthHeader)
 			//    .Send();
-			//var partyData = await partyResponse.Content.ReadFromJsonAsync<PartyCollection>(Helpers.JsonOptions.Fields);
+			//var partyData = await partyResponse.Content.ReadFromJsonAsync<PartyCollection>(JsonHelpers.Presets.Fields);
 			//if (partyData.current.Length == 0)
 			//{
 			//    Clear();
@@ -271,7 +271,7 @@ public partial class PartyLoadoutsInterface : Control
 					.Send();
 				if (!await displayNameResponse.CheckForError())
 				{
-					var newDisplayNames = await displayNameResponse.ReadJson<DisplayNameData[]>(Helpers.JsonOptions.Fields);
+					var newDisplayNames = await displayNameResponse.ReadJson<DisplayNameData[]>(JsonHelpers.Presets.Fields);
 					foreach (var nameData in newDisplayNames)
 					{
 						var username = nameData.externalAuths.Select(e => e.Value.externalDisplayName).FirstOrDefault(e => e is not null) ?? nameData.displayName;

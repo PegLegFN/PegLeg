@@ -337,7 +337,7 @@ public partial class CosmeticShopOfferEntry : Control, IRecyclableEntry
 
 		imageDisplayAssetPath = entryData["fallbackDisplayAsset"]?.ToString();
 
-		JsonObject[] allItems = entryData.MergeCosmeticItems()?.Select(n => n.AsObject())?.ToArray() ?? [];
+		JsonObject[] allItems = [];
 		string firstTemplate = null;
 
 		foreach (var item in allItems)

@@ -189,7 +189,7 @@ public partial class HeroLoadoutEntry : GameItemEntry
 		}
 
 		var commanderNode = currentItem.attributes?["crew_members"]?["commanderslot"];
-		var commanderTemplate = commanderNode?.Deserialize<GameAccount.LoadoutBlueprintHero?>(Helpers.JsonOptions.Fields)?.displayTemplate;
+		var commanderTemplate = commanderNode?.Deserialize<GameAccount.LoadoutBlueprintHero?>(JsonHelpers.Presets.Fields)?.displayTemplate;
 		GameItem commanderItem = GameItemTemplate.Get(commanderTemplate)?.CreateInstance();
 		commander.SetItem(commanderItem);
 		commander.SetInteractable(interactable);
@@ -204,7 +204,7 @@ public partial class HeroLoadoutEntry : GameItemEntry
 		for (int i = 0; i < support.Length; i++)
 		{
 			var supportNode = currentItem.attributes["crew_members"][$"followerslot{i + 1}"];
-			var supportTemplate = supportNode?.Deserialize<GameAccount.LoadoutBlueprintHero?>(Helpers.JsonOptions.Fields)?.displayTemplate;
+			var supportTemplate = supportNode?.Deserialize<GameAccount.LoadoutBlueprintHero?>(JsonHelpers.Presets.Fields)?.displayTemplate;
 			var supportHero = GameItemTemplate.Get(supportTemplate)?.CreateInstance();
 			support[i].SetItem(supportHero);
 			support[i].SetInteractable(interactable);
@@ -232,7 +232,7 @@ public partial class HeroLoadoutEntry : GameItemEntry
 		for (int i = 0; i < defenders.Length; i++)
 		{
 			var supportNode = currentItem.attributes["crew_members"][$"defenderslot{i + 1}"];
-			var supportTemplate = supportNode?.Deserialize<GameAccount.LoadoutBlueprintDefender?>(Helpers.JsonOptions.Fields)?.displayTemplate;
+			var supportTemplate = supportNode?.Deserialize<GameAccount.LoadoutBlueprintDefender?>(JsonHelpers.Presets.Fields)?.displayTemplate;
 			var supportDefender = GameItemTemplate.Get(supportTemplate)?.CreateInstance();
 			defenders[i].SetItem(supportDefender);
 			defenders[i].SetInteractable(interactable);

@@ -21,7 +21,7 @@ public partial class CollectionRewardsParser : Control
 	{
 		var doc = PegLegResourceManager.LoadResourceArray("timeline.json");
 		collectionRewards = [.. doc[0]["Rows"]
-			.Deserialize<Dictionary<string, CollectionLevel>>(Helpers.JsonOptions.Fields)
+			.Deserialize<Dictionary<string, CollectionLevel>>()
 			.Select(kvp=>kvp.Value with { level = int.Parse(kvp.Key)})
 			.OrderBy(cbl=>cbl.level)
 		];

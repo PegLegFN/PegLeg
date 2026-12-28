@@ -58,7 +58,7 @@ public static class ExternalCosmetics
 		//	];
 		//	newDisplayAssets = newDisplayAssets.Union(
 		//		unknownNewDisplayAssets
-		//		.Deserialize<FNDotDisplayAsset[]>(Helpers.JsonOptions.Fields)
+		//		.Deserialize<FNDotDisplayAsset[]>(JsonHelpers.Presets.Fields)
 		//		.ToDictionary(da => da.id)
 		//	).ToDictionary();
 		//}
@@ -127,7 +127,7 @@ public static class ExternalCosmetics
 		if (FileAccess.FileExists($"user://cosmetic_meta/{filename}.json"))
 		{
 			using var metaFile = FileAccess.Open($"user://cosmetic_meta/{filename}.json", FileAccess.ModeFlags.ReadWrite);
-			var localDisplayAsset = JsonSerializer.Deserialize<RawDisplayAsset>(metaFile.GetAsText(), Helpers.JsonOptions.Fields);
+			var localDisplayAsset = JsonSerializer.Deserialize<RawDisplayAsset>(metaFile.GetAsText(), JsonHelpers.Presets.Fields);
 			//make a fake modification to change the modified date when the file is disposed
 			metaFile.SeekEnd(-1);
 			byte temp = metaFile.Get8();
@@ -163,7 +163,7 @@ public static class ExternalCosmetics
 		if (await assetResponse.CheckForError())
 			return null;
 
-		var displayAsset = await assetResponse.ReadJson<RawDisplayAsset>(Helpers.JsonOptions.Fields);
+		var displayAsset = await assetResponse.ReadJson<RawDisplayAsset>(JsonHelpers.Presets.Fields);
 
 		if (!DirAccess.DirExistsAbsolute("user://cosmetic_images"))
 			DirAccess.MakeDirAbsolute("user://cosmetic_images");
@@ -225,14 +225,14 @@ public static class ExternalCosmetics
 				return null;
 			var rawObjArray = (await rawResponse.ReadJson())?["jsonOutput"]?.AsArray();
 			var rawCosmeticNode = rawObjArray.FirstOrDefault(n => n["Name"].ToString().Equals(itemId, StringComparison.InvariantCultureIgnoreCase));
-			var rawCosmetic = rawCosmeticNode.Deserialize<RawCosmetic>(Helpers.JsonOptions.Fields) with
+			var rawCosmetic = rawCosmeticNode.Deserialize<RawCosmetic>(JsonHelpers.Presets.Fields) with
 			{
 				variants = [
 					..rawObjArray.Select(n =>
 					{
 						try
 						{
-							return n.Deserialize<RawCosmetic.VariantChannel>(Helpers.JsonOptions.Fields);
+							return n.Deserialize<RawCosmetic.VariantChannel>(JsonHelpers.Presets.Fields);
 						}
 						catch { }
 						return null;

@@ -8,7 +8,7 @@ public static class Timeline
 {
 	static TLData timelineData;
 
-	public static void LazyLoadTimeline() => timelineData ??= PegLegResourceManager.LoadResourceObj<TLData>("timeline.json", options: Helpers.JsonOptions.Fields);
+	public static void LazyLoadTimeline() => timelineData ??= PegLegResourceManager.LoadResourceObj<TLData>("timeline.json", options: JsonHelpers.Presets.Fields);
 
 	public static DateTime Anchor
 	{

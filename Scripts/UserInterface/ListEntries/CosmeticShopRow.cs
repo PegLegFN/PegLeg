@@ -72,6 +72,6 @@ public partial class CosmeticShopRow : Control
 		loadingCubes.Visible = false;
 	}
 
-	public bool FilterPage(Predicate<CosmeticShopOfferEntry> predicate) =>
-		Visible = activeEntries.Any(predicate.ToFunc());
+	public bool FilterPage(Func<CosmeticShopOfferEntry, bool> predicate) =>
+		Visible = activeEntries.Any(predicate);
 }

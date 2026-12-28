@@ -76,7 +76,7 @@ public partial class RecycleListContainer : ScrollContainer
 		try
 		{
 			var elementSize = basis.BasisSize;
-			if (elementParent.FirstChildOfType<Control>() is Control firstControlChild)
+			if (elementParent.GetFirstChild<Control>() is Control firstControlChild)
 				elementSize = firstControlChild.GetCombinedMinimumSize();
 			float elementHeight = elementSize.Y;
 			int columns = linkedGrid?.GetColCount(elementSize.X) ?? 1;

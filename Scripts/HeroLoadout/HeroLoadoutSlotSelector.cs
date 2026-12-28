@@ -140,17 +140,17 @@ public partial class HeroLoadoutSlotSelector : Control, IRecyclableElementProvid
 		JsonObject newAttributes = [];
 		JsonObject crewMembers = new()
 		{
-			["commanderslot"] = selectionTarget.attributes["crew_members"]?["commanderslot"].Deserialize<GameAccount.LoadoutBlueprintHero>(Helpers.JsonOptions.Fields).ResolveHeroUUID(profile) ?? profile.GetFirstItem("Hero")?.uuid
+			["commanderslot"] = selectionTarget.attributes["crew_members"]?["commanderslot"].Deserialize<GameAccount.LoadoutBlueprintHero>(JsonHelpers.Presets.Fields).ResolveHeroUUID(profile) ?? profile.GetFirstItem("Hero")?.uuid
 		};
 		for (int i = 0; i < 5; i++)
 		{
 			crewMembers[$"followerslot{i + 1}"] = selectionTarget.attributes["crew_members"]?[$"followerslot{i + 1}"]?
-				.Deserialize<GameAccount.LoadoutBlueprintHero>(Helpers.JsonOptions.Fields).ResolveHeroUUID(profile) ?? "";
+				.Deserialize<GameAccount.LoadoutBlueprintHero>(JsonHelpers.Presets.Fields).ResolveHeroUUID(profile) ?? "";
 		}
 		for (int i = 0; i < 3; i++)
 		{
 			crewMembers[$"defenderslot{i + 1}"] = selectionTarget.attributes["crew_members"]?[$"defenderslot{i + 1}"]?
-				.Deserialize<GameAccount.LoadoutBlueprintDefender>(Helpers.JsonOptions.Fields).ResolveDefenderUUID(profile) ?? "";
+				.Deserialize<GameAccount.LoadoutBlueprintDefender>(JsonHelpers.Presets.Fields).ResolveDefenderUUID(profile) ?? "";
 		}
 		newAttributes["crew_members"] = crewMembers;
 		if (profile.GetFirstTemplateItem(selectionTarget.attributes["team_perk"]?.ToString()) is GameItem tPerk)

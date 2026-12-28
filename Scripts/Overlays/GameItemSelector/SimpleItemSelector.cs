@@ -317,7 +317,7 @@ public partial class SimpleItemSelector : GameItemSelectorBase<SimpleItemSelecto
 
 	public override Color GetSelectableColor(GameItem item)
 	{
-		if (!CurrentConfig.selectableFilter.Try(item))
+		if (CurrentConfig.selectableFilter?.Invoke(item) == false)
 			return CurrentConfig.unselectableTintColor;
 		if (!IsSelected(item))
 			return Colors.Transparent;
@@ -328,7 +328,7 @@ public partial class SimpleItemSelector : GameItemSelectorBase<SimpleItemSelecto
 
 	public override Texture2D GetSelectableIcon(GameItem item)
 	{
-		if (!CurrentConfig.selectableFilter.Try(item))
+		if (CurrentConfig.selectableFilter?.Invoke(item) == false)
 			return CurrentConfig.unselectableMarkerTex;
 		if (!IsSelected(item))
 			return null;

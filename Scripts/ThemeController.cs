@@ -174,7 +174,7 @@ public class AppTheme : IJsonOnDeserialized
 			if (pref >= 0 && pref < backgroundFiles.Length)
 				return backgroundFiles[pref];
 		}
-		return backgroundFiles.PickFromWeights(p => p.Weight, prev, weights);
+		return PickFromWeights(backgroundFiles, p => p.Weight, prev, weights);
 	}
 
 	public MusicPlaylist PickPlaylist(MusicPlaylist prev = null, float[] weights = null)
@@ -185,7 +185,7 @@ public class AppTheme : IJsonOnDeserialized
 			if (pref >= 0 && pref < musicPlaylists.Length)
 				return musicPlaylists[pref];
 		}
-		return musicPlaylists.PickFromWeights(p => p.weight, prev, weights);
+		return PickFromWeights(musicPlaylists, p => p.weight, prev, weights);
 	}
 
 	public class TextureFile : ThemeFile<Texture2D>
@@ -230,10 +230,10 @@ public class AppTheme : IJsonOnDeserialized
 		}
 
 		public MusicFile PickIntro(MusicFile prev = null, float[] weights = null) =>
-			introFiles.PickFromWeights(p => p.Weight, prev, weights);
+			PickFromWeights(introFiles, p => p.Weight, prev, weights);
 
 		public MusicTrack PickTrack(MusicTrack prev = null, float[] weights = null) =>
-			musicTracks.PickFromWeights(p => p.weight, prev, weights);
+			PickFromWeights(musicTracks, p => p.weight, prev, weights);
 	}
 
 	public class MusicTrack : IJsonOnDeserialized
@@ -257,7 +257,7 @@ public class AppTheme : IJsonOnDeserialized
 			Array.ForEach(layerFiles, l => l.SetRoot(themePath));
 
 		public MusicFile PickLayer(MusicFile prev = null, float[] weights = null) =>
-			layerFiles.PickFromWeights(p => p.Weight, prev, weights);
+			PickFromWeights(layerFiles, p => p.Weight, prev, weights);
 
 		public int IndexOf(MusicFile file) => Array.IndexOf(layerFiles, file);
 	}
@@ -286,5 +286,43 @@ public class AppTheme : IJsonOnDeserialized
 		public float Weight => File is null ? 0 : weight;
 		[JsonIgnore]
 		public T File => file ??= PegLegResourceManager.LoadResourceAsset<T>(Path.Combine(themeRoot, path));
+	}
+
+	static T PickFromWeights<T>(T[] source, Func<T, float> weightPicker, T prev = null, float[] weights = null) where T : class
+	{
+		if ((source?.Length ?? 0) == 0)
+			return null;
+		weights ??= [.. source.Select(weightPicker)];
+		if (weights.Length < source.Length)
+			weights = [.. weights.Union(source[weights.Length..].Select(weightPicker))];
+		if (weights.Length > source.Length)
+			weights = weights[..source.Length];
+		int lastIdx = Array.IndexOf(source, prev);
+		return source[RandomIndexFromWeights(weights, lastIdx)];
+	}
+
+	static int RandomIndexFromWeights(float[] weights, int preventRepeat = -1)
+	{
+		//remove negative weights
+		weights = weights.Select(w => w >= 0 ? w : 0).ToArray();
+
+		if (preventRepeat >= 0 && preventRepeat < weights.Length)
+		{
+			float backup = weights[preventRepeat];
+			weights[preventRepeat] = 0;
+			if (weights.All(w => w == 0))
+				weights[preventRepeat] = backup;
+		}
+
+		float totalRange = weights.Sum();
+		float roll = (float)GD.RandRange(0, totalRange);
+		float total = 0;
+		for (int i = 0; i < weights.Length; i++)
+		{
+			total += weights[i];
+			if (roll < total)
+				return i;
+		}
+		return weights.Length - 1;
 	}
 }

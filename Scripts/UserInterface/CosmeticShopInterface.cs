@@ -95,7 +95,7 @@ public partial class CosmeticShopInterface : Control
 		//        ["names"] = outNames,
 		//        ["weights"] = outWeights,
 		//        ["totalWeights"] = sum,
-		//    }.ToJsonString(Helpers.JsonOptions.Fields);
+		//    }.ToJsonString(JsonHelpers.Presets.Fields);
 		//    var outFile = FileAccess.Open(regionFile, FileAccess.ModeFlags.Write);
 		//    outFile.StoreString(text);
 		//}

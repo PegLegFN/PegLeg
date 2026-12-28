@@ -131,7 +131,7 @@ public partial class Bootstrap : Node
 	}
 
 	static PublisherProxy logPublisher = PublisherProxy.GetOrCreatePublisher(new("appLogs", "PegLeg Log File"));
-	public static readonly TriggerInstance closeAppTrigger = new("closeApp", () => Helpers.MainLoopSceneTree.Quit());
+	public static readonly TriggerInstance closeAppTrigger = new("closeApp", () => GDHelpers.MainTree.Quit());
 
 	public override void _Ready()
 	{

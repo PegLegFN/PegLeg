@@ -6,27 +6,18 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-public static partial class Helpers
+public static partial class JsonHelpers
 {
-	public static class JsonOptions
+	public static class Presets
 	{
-		public static JsonSerializerOptions Indented { get; private set; } = new()
+		public static JsonSerializerOptions Indented { get; } = new()
 		{
 			WriteIndented = true
 		};
-		public static JsonSerializerOptions Fields { get; private set; } = new()
+		[Obsolete("Dont serialise into fields any more please, this will be removed soon")]
+		public static JsonSerializerOptions Fields { get; } = new()
 		{
 			IncludeFields = true,
-			WriteIndented = true
-		};
-		public static JsonSerializerOptions FieldsCompact { get; private set; } = new()
-		{
-			IncludeFields = true
-		};
-		public static JsonSerializerOptions CamelCase { get; private set; } = new()
-		{
-			IncludeFields = true,
-			PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
 			WriteIndented = true
 		};
 	}

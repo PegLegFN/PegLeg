@@ -89,7 +89,7 @@ public partial class XmppBridge : Control
 
 		var scrollH = memberData.ScrollHorizontal;
 		var scrollV = memberData.ScrollVertical;
-		memberData.Text = JsonSerializer.Serialize(member, Helpers.JsonOptions.CamelCase);
+		memberData.Text = JsonSerializer.Serialize(member, JsonHelpers.Presets.CamelCase);
 		memberData.ScrollHorizontal = scrollH;
 		memberData.ScrollVertical = scrollV;
 	}

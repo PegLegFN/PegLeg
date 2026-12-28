@@ -120,7 +120,7 @@ public static class WebHelpers
 
 	public static T AddCosmeticHeader<T>(this T msg) where T : HttpRequestMessage
 	{
-		msg.Headers.Add("x-api-key", Helpers.cosmeticSalsa);
+		msg.Headers.Add("x-api-key", "676b8175-a049-4f03-b829-323c95153a43");
 		return msg;
 	}
 

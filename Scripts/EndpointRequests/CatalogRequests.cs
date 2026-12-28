@@ -498,7 +498,7 @@ static class CatalogRequests
 			.Send();
 		if (await res.CheckForError())
 			return null;
-		var responseDict = (await res.ReadJson<Dictionary<string, BestsellerData>>(Helpers.JsonOptions.CamelCase)) ?? [];
+		var responseDict = (await res.ReadJson<Dictionary<string, BestsellerData>>(JsonHelpers.Presets.Fields)) ?? [];
 		return responseDict.ToFrozenDictionary(kvp => kvp.Key, kvp => kvp.Value.offerList ?? []);
 	}
 
@@ -520,7 +520,7 @@ static class CatalogRequests
 			.Send();
 		if (await res.CheckForError())
 			return null;
-		var responseObj = await res.ReadJson<JsonObject>(Helpers.JsonOptions.CamelCase);
+		var responseObj = await res.ReadJson<JsonObject>();
 		responseObj.Remove("_title");
 		responseObj.Remove("_noIndex");
 		responseObj.Remove("_activeDate");
@@ -528,7 +528,7 @@ static class CatalogRequests
 		responseObj.Remove("_locale");
 		responseObj.Remove("_templateName");
 		responseObj.Remove("_suggestedPrefetch");
-		var responseTracks = responseObj.Deserialize<Dictionary<string, JamTrackData.JamTrackContainer>>(Helpers.JsonOptions.Fields).Select(kvp => kvp.Value.track);
+		var responseTracks = responseObj.Deserialize<Dictionary<string, JamTrackData.JamTrackContainer>>(JsonHelpers.Presets.Fields).Select(kvp => kvp.Value.track);
 		return responseTracks.ToFrozenDictionary(track => track.songTemplateId);
 	}
 

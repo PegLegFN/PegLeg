@@ -230,7 +230,7 @@ public abstract partial class GameItemSelectorBase<T> : ModalWindow,
 		SortItems();
 	}
 
-	public bool IsSelectable(GameItem item) => CurrentConfig.selectableFilter.Try(item);
+	public bool IsSelectable(GameItem item) => CurrentConfig.selectableFilter?.Invoke(item) != false;
 	public bool IsSelected(GameItem item) => multiselectMode && selectedItems.ContainsKey(item);
 	public int GetSelectionQuantity(GameItem item) =>
 		multiselectMode &&
@@ -249,7 +249,7 @@ public abstract partial class GameItemSelectorBase<T> : ModalWindow,
 
 	public async void OnElementSelected(int index, string context)
 	{
-		if (!isSelecting || !CurrentConfig.selectableFilter.Try(filteredItems[index]))
+		if (!isSelecting || CurrentConfig.selectableFilter?.Invoke(filteredItems[index]) == false)
 			return;
 
 		var quantity = filteredItems[index].quantity;

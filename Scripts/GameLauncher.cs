@@ -60,7 +60,7 @@ public static class GameLauncher
 		}
 		if (targetAccount is not null)
 			await LaunchGame(targetAccount, true);
-		Helpers.MainLoopSceneTree.Quit();
+		GDHelpers.MainTree.Quit();
 	}
 
 	struct ManifestData

@@ -187,7 +187,7 @@ public partial class InventoryInterface : Control, IRecyclableElementProvider<Ga
 	{
 		if (currentProfile is null || await currentProfile.Query(true, true) is null)
 			return;
-		string content = JsonSerializer.Serialize(currentProfile.lastOp, Helpers.JsonOptions.Indented);
+		string content = JsonSerializer.Serialize(currentProfile.lastOp, JsonHelpers.Presets.Indented);
 		using var exportedFile = FileAccess.Open(path, FileAccess.ModeFlags.Write);
 		exportedFile.StoreString(content);
 	}

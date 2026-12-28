@@ -87,7 +87,7 @@ public partial class GameItem
 	{
 		public GameItem ToItem() => new(GameItemTemplate.Get(templateId), quantity, attributes.SafeDeepClone(), templateId: templateId);
 
-		public override string ToString() => JsonSerializer.Serialize(this, Helpers.JsonOptions.Fields);
+		public override string ToString() => JsonSerializer.Serialize(this, JsonHelpers.Presets.Fields);
 
 		//assumes that item types are distinct
 		public static ItemData[] Add(ItemData[] first, ItemData[] second)

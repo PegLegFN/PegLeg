@@ -74,7 +74,7 @@ public class XmppManager
 				.Send();
 			if (await partyReq.CheckForError())
 				return;
-			var partyContainer = await partyReq.ReadJson<PartyContainer>(Helpers.JsonOptions.CamelCase);
+			var partyContainer = await partyReq.ReadJson<PartyContainer>(JsonHelpers.Presets.CamelCase);
 			party = partyContainer.current.Length > 0 ? partyContainer.current[0] : null;
 			if (party is not null)
 			{
@@ -140,26 +140,26 @@ public class XmppManager
 					string type = jElement.GetProperty("type").GetString();
 					XmppEpicMsg parsedMsg = type switch
 					{
-						"com.epicgames.friends.core.apiobjects.Friend" => jElement.Deserialize<XmppEpicMsg.FriendRequest>(Helpers.JsonOptions.CamelCase),
-						"FRIENDSHIP_REMOVE" => jElement.Deserialize<XmppEpicMsg.FriendshipRemoval>(Helpers.JsonOptions.CamelCase),
-						"USER_BLOCKLIST_UPDATE" => jElement.Deserialize<XmppEpicMsg.UserBlockState>(Helpers.JsonOptions.CamelCase),
+						"com.epicgames.friends.core.apiobjects.Friend" => jElement.Deserialize<XmppEpicMsg.FriendRequest>(JsonHelpers.Presets.CamelCase),
+						"FRIENDSHIP_REMOVE" => jElement.Deserialize<XmppEpicMsg.FriendshipRemoval>(JsonHelpers.Presets.CamelCase),
+						"USER_BLOCKLIST_UPDATE" => jElement.Deserialize<XmppEpicMsg.UserBlockState>(JsonHelpers.Presets.CamelCase),
 
-						"com.epicgames.social.party.notification.v0.PING" => jElement.Deserialize<XmppEpicMsg.PartyInvite>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.INITIAL_INTENTION" => jElement.Deserialize<XmppEpicMsg.PartyJoinRequest>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.INTENTION_EXPIRED" => jElement.Deserialize<XmppEpicMsg.ExpiredJoinRequest>(Helpers.JsonOptions.CamelCase),
+						"com.epicgames.social.party.notification.v0.PING" => jElement.Deserialize<XmppEpicMsg.PartyInvite>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.INITIAL_INTENTION" => jElement.Deserialize<XmppEpicMsg.PartyJoinRequest>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.INTENTION_EXPIRED" => jElement.Deserialize<XmppEpicMsg.ExpiredJoinRequest>(JsonHelpers.Presets.CamelCase),
 
-						"com.epicgames.social.party.notification.v0.MEMBER_CONNECTED" => jElement.Deserialize<XmppEpicMsg.PartyMemberConnected>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_JOINED" => jElement.Deserialize<XmppEpicMsg.PartyMemberJoined>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_STATE_UPDATED" => jElement.Deserialize<XmppEpicMsg.PartyMemberUpdate>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_NEW_CAPTAIN" => jElement.Deserialize<XmppEpicMsg.PartyMemberPromoted>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_REQUIRE_CONFIRMATION" => jElement.Deserialize<XmppEpicMsg.PartyMemberConfirmation>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_EXPIRED" => jElement.Deserialize<XmppEpicMsg.PartyMemberTimeout>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_LEFT" => jElement.Deserialize<XmppEpicMsg.PartyMemberLeft>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_KICKED" => jElement.Deserialize<XmppEpicMsg.PartyMemberKicked>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.party.notification.v0.MEMBER_DISCONNECTED" => jElement.Deserialize<XmppEpicMsg.PartyMemberDisconnected>(Helpers.JsonOptions.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_CONNECTED" => jElement.Deserialize<XmppEpicMsg.PartyMemberConnected>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_JOINED" => jElement.Deserialize<XmppEpicMsg.PartyMemberJoined>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_STATE_UPDATED" => jElement.Deserialize<XmppEpicMsg.PartyMemberUpdate>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_NEW_CAPTAIN" => jElement.Deserialize<XmppEpicMsg.PartyMemberPromoted>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_REQUIRE_CONFIRMATION" => jElement.Deserialize<XmppEpicMsg.PartyMemberConfirmation>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_EXPIRED" => jElement.Deserialize<XmppEpicMsg.PartyMemberTimeout>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_LEFT" => jElement.Deserialize<XmppEpicMsg.PartyMemberLeft>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_KICKED" => jElement.Deserialize<XmppEpicMsg.PartyMemberKicked>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.party.notification.v0.MEMBER_DISCONNECTED" => jElement.Deserialize<XmppEpicMsg.PartyMemberDisconnected>(JsonHelpers.Presets.CamelCase),
 
-						"com.epicgames.social.party.notification.v0.PARTY_UPDATED" => jElement.Deserialize<XmppEpicMsg.PartyUpdate>(Helpers.JsonOptions.CamelCase),
-						"com.epicgames.social.interactions.notification.v2" => jElement.Deserialize<XmppEpicMsg.InteractionNotif>(Helpers.JsonOptions.CamelCase),
+						"com.epicgames.social.party.notification.v0.PARTY_UPDATED" => jElement.Deserialize<XmppEpicMsg.PartyUpdate>(JsonHelpers.Presets.CamelCase),
+						"com.epicgames.social.interactions.notification.v2" => jElement.Deserialize<XmppEpicMsg.InteractionNotif>(JsonHelpers.Presets.CamelCase),
 						_ => jElement.Deserialize<XmppEpicMsg.GenericXmppEpicMessage>()
 					};
 					OnEpicMsgRecieved(parsedMsg);
@@ -200,7 +200,7 @@ public class XmppManager
 				OnUserStatusChanged?.Invoke(presence.From.Local, presenceData["Status"]?.ToString());
 				if (presence.From.Local == client.Jid.Local)
 				{
-					GD.Print(presenceData.ToJsonString(Helpers.JsonOptions.Fields));
+					GD.Print(presenceData.ToJsonString(JsonHelpers.Presets.Fields));
 				}
 				//set presence of friend
 			}
@@ -387,12 +387,12 @@ public class XmppManager
 		if (party is null)
 			return;
 		PartyPatch patch = new(party.revision, toPatch);
-		GD.Print("Patching: " + JsonSerializer.Serialize(patch, Helpers.JsonOptions.Fields));
+		GD.Print("Patching: " + JsonSerializer.Serialize(patch, JsonHelpers.Presets.Fields));
 
 		var patchReq = await FnWebAddresses.EpicParty
 			.MakeRequest($"/party/api/v1/Fortnite/parties/{party.id}", System.Net.Http.HttpMethod.Patch)
 			.SetAccount(account)
-			.SetJsonContent(JsonSerializer.Serialize(patch, Helpers.JsonOptions.Fields))
+			.SetJsonContent(JsonSerializer.Serialize(patch, JsonHelpers.Presets.Fields))
 			.Send();
 
 		if (await patchReq.CheckForError())
@@ -409,12 +409,12 @@ public class XmppManager
 		if (party is null)
 			return;
 		PartyMemberPatch patch = new(party.revision, toPatch);
-		GD.Print("Patching: " + JsonSerializer.Serialize(patch, Helpers.JsonOptions.Fields));
+		GD.Print("Patching: " + JsonSerializer.Serialize(patch, JsonHelpers.Presets.Fields));
 
 		var patchReq = await FnWebAddresses.EpicParty
 			.MakeRequest($"/party/api/v1/Fortnite/parties/{party.id}/members/{account.accountId}", System.Net.Http.HttpMethod.Patch)
 			.SetAccount(account)
-			.SetJsonContent(JsonSerializer.Serialize(patch, Helpers.JsonOptions.Fields))
+			.SetJsonContent(JsonSerializer.Serialize(patch, JsonHelpers.Presets.Fields))
 			.Send();
 
 		if (await patchReq.CheckForError())

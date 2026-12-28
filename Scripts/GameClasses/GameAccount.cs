@@ -402,7 +402,7 @@ public partial class GameAccount
 		if (await res.CheckForError())
 			return;
 		//GD.Print(await res.Content.ReadAsStringAsync());
-		var displayNames = await res.ReadJson<AccountDisplayNames[]>(Helpers.JsonOptions.Fields);
+		var displayNames = await res.ReadJson<AccountDisplayNames[]>(JsonHelpers.Presets.Fields);
 		var displayNameDict = displayNames.ToDictionary(d => d.id);
 		foreach (var acc in accounts)
 		{
@@ -429,7 +429,7 @@ public partial class GameAccount
 			.Send();
 		if (await res.CheckForError())
 			return;
-		var friendData = await res.ReadJson<FriendSummary>(Helpers.JsonOptions.Fields);
+		var friendData = await res.ReadJson<FriendSummary>(JsonHelpers.Presets.Fields);
 		//GD.Print(await res.Content.ReadAsStringAsync());
 		friends = friendData.friends.ToDictionary(f => f.accountId ?? "");
 		var userIds =
@@ -1419,7 +1419,7 @@ public partial class GameAccount
 
 	public const string HeroLoadoutBlueprintTID = "PLHeroLoadoutBlueprint:blueprint";
 	Dictionary<string, GameItem> heroLoadoutBlueprintDict;
-	Dictionary<string, GameItem> HeroLoadoutBlueprintDict => heroLoadoutBlueprintDict ??= GetLocalData("heroLoadoutBlueprints")?.Deserialize<Dictionary<string, JsonNode>>(Helpers.JsonOptions.Fields).ToDictionary(kvp => kvp.Key, kvp => new GameItem(null, 1, kvp.Value.AsObject().SafeDeepClone(), templateId: HeroLoadoutBlueprintTID).SetUUID(kvp.Key)) ?? [];
+	Dictionary<string, GameItem> HeroLoadoutBlueprintDict => heroLoadoutBlueprintDict ??= GetLocalData("heroLoadoutBlueprints")?.Deserialize<Dictionary<string, JsonNode>>(JsonHelpers.Presets.Fields).ToDictionary(kvp => kvp.Key, kvp => new GameItem(null, 1, kvp.Value.AsObject().SafeDeepClone(), templateId: HeroLoadoutBlueprintTID).SetUUID(kvp.Key)) ?? [];
 	public GameItem[] HeroLoadoutBlueprints => [.. HeroLoadoutBlueprintDict.Values];
 	public void CreateHeroLoadoutBlueprint(GameItem loadoutSlot)
 	{
@@ -1432,7 +1432,7 @@ public partial class GameAccount
 		JsonObject crewMembers = [];
 		var commanderGuid = loadoutCrew[$"commanderslot"]?.ToString();
 		var commanderHero = commanderGuid is not null ? loadoutSlot.profile.GetItem(commanderGuid) : null;
-		crewMembers[$"commanderslot"] = JsonSerializer.SerializeToNode(LoadoutBlueprintHero.FromHero(commanderHero.template), Helpers.JsonOptions.Fields);
+		crewMembers[$"commanderslot"] = JsonSerializer.SerializeToNode(LoadoutBlueprintHero.FromHero(commanderHero.template), JsonHelpers.Presets.Fields);
 
 		var teamPerkGuid = loadoutSlot.attributes["team_perk"]?.ToString();
 		var teamPerk = teamPerkGuid is not null ? loadoutSlot.profile.GetItem(teamPerkGuid) : null;
@@ -1441,7 +1441,7 @@ public partial class GameAccount
 		{
 			var supportGuid = loadoutCrew[$"followerslot{i + 1}"]?.ToString();
 			var supportHero = supportGuid is not null ? loadoutSlot.profile.GetItem(supportGuid) : null;
-			crewMembers[$"followerslot{i + 1}"] = JsonSerializer.SerializeToNode(LoadoutBlueprintHero.FromHero(supportHero?.template), Helpers.JsonOptions.Fields);
+			crewMembers[$"followerslot{i + 1}"] = JsonSerializer.SerializeToNode(LoadoutBlueprintHero.FromHero(supportHero?.template), JsonHelpers.Presets.Fields);
 		}
 
 		var gadgetTemplates = loadoutSlot.attributes["gadgets"]?.AsArray().OrderBy(g => (int)g["slot_index"]).Select(g => g["gadget"].ToString()).ToArray() ?? [];
@@ -1452,7 +1452,7 @@ public partial class GameAccount
 			{
 				var supportGuid = loadoutCrew[$"defenderslot{i + 1}"]?.ToString();
 				var supportDefender = supportGuid is not null ? loadoutSlot.profile.GetItem(supportGuid) : null;
-				crewMembers[$"defenderslot{i + 1}"] = JsonSerializer.SerializeToNode(LoadoutBlueprintDefender.FromDefender(supportDefender?.template), Helpers.JsonOptions.Fields);
+				crewMembers[$"defenderslot{i + 1}"] = JsonSerializer.SerializeToNode(LoadoutBlueprintDefender.FromDefender(supportDefender?.template), JsonHelpers.Presets.Fields);
 			}
 		}
 
